@@ -12,7 +12,7 @@
   ·
   <a href="https://docs.kan.bn">Docs</a>
   ·
-  <a href="https://discord.gg/e6ejRb6CmT">Discord</a>
+  <a href="https://github.com/kanbn/kan/discussions">Discussions</a>
 </p>
 
 <div align="center">
@@ -124,10 +124,10 @@ Kan ships with a [Model Context Protocol](https://modelcontextprotocol.io) (MCP)
 Run it with `npx`, no clone or global install required:
 
 ```bash
-npx -y @kan/mcp
+npx -y @kan.bn/mcp
 ```
 
-Configure it with two environment variables: `KAN_BASE_URL` (your Kan instance) and `KAN_API_TOKEN` (from **Settings → API Keys**). Then point your client's MCP config at the `npx -y @kan/mcp` command.
+Configure it with two environment variables: `KAN_BASE_URL` (your Kan instance) and `KAN_API_TOKEN` (from **Settings → API Keys**). Then point your client's MCP config at the `npx -y @kan.bn/mcp` command.
 
 See the [MCP Server docs](https://docs.kan.bn/integrations/mcp-server) for per-client config (Claude Desktop, Codex, and others), example prompts, the full tool reference, and troubleshooting.
 
@@ -153,4 +153,4 @@ Kan is licensed under the [AGPLv3 license](LICENSE).
 
 ## Contact
 
-For support or to get in touch, please email [henry@kan.bn](mailto:henry@kan.bn) or join our [Discord server](https://discord.gg/e6ejRb6CmT).
+For support or to get in touch, please email [henry@kan.bn](mailto:henry@kan.bn) or start a [GitHub Discussion](https://github.com/kanbn/kan/discussions).

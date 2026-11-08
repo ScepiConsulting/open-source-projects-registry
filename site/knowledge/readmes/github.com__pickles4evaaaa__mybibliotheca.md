@@ -2,18 +2,18 @@
 
 MyBibliotheca is a self-hosted library manager and reading tracker. Organize books, track reading progress, record reading sessions, and keep your collection on infrastructure you control.
 
-## Release 3.0.0
+## Release 3.0.1
 
-Version **3.0.0** uses PostgreSQL as its primary database. New installations use PostgreSQL automatically. Existing Kuzu installations need to be migrated with the in-app database migration wizard.
+Version **3.0.1** uses PostgreSQL as its primary database. New installations use PostgreSQL automatically. Existing Kuzu installations need to be migrated with the in-app database migration wizard.
 
 ## Documentation
 
-The [MyBibliotheca documentation](https://docs.mybibliotheca.org/) is the source of truth for installing, configuring, upgrading, and maintaining the application. It includes the Docker Compose installation guide, the 3.0.0 image tag, and the Kuzu-to-PostgreSQL migration wizard instructions.
+The [MyBibliotheca documentation](https://docs.mybibliotheca.org/) is the source of truth for installing, configuring, upgrading, and maintaining the application. It includes the Docker Compose installation guide, the 3.0.1 image tag, and the Kuzu-to-PostgreSQL migration wizard instructions.
 
-- [Quick start with Docker Compose](DOCKER.md)
-- [Install or upgrade MyBibliotheca](https://docs.mybibliotheca.org/stable/install/)
+- [Install or upgrade with Docker Compose](https://docs.mybibliotheca.org/stable/install/)
 - [Migrate from Kuzu to PostgreSQL](https://docs.mybibliotheca.org/stable/migration/)
 - [Backups and restore](https://docs.mybibliotheca.org/stable/backups/)
+- [Importing books](https://docs.mybibliotheca.org/stable/importing-books/)
 
 ## Features
 

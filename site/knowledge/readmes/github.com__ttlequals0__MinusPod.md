@@ -2,17 +2,19 @@
   <img src="frontend/public/logo.png" alt="MinusPod" width="400" />
 </p>
 
-MinusPod is a self-hosted server that removes ads from podcasts before you ever hit play. It transcribes episodes locally with faster-whisper or Parakeet (or through a remote API), uses an LLM to detect and cut ad segments, and builds cross-episode ad patterns from your corrections so repeat sponsors get caught without re-asking the LLM. Bring your own LLM: Claude, Ollama, OpenRouter, OpenAI-compatible providers, or System One.
+MinusPod is a self-hosted server that strips ads from podcasts and YouTube shows before you hit play. Point it at an RSS feed, playlist or channel and subscribe to the feed it serves. Podcasts are transcribed locally (faster-whisper, Parakeet or a remote API) and an LLM cuts the ads. Your corrections become patterns that catch repeat sponsors without another LLM call. YouTube audio comes through yt-dlp and SponsorBlock marks decide the cuts. Bring your own LLM: Claude, Ollama, OpenRouter, OpenAI-compatible providers or System One.
+
+Website: [minuspod.app](https://minuspod.app). Documentation: [docs.minuspod.app](https://docs.minuspod.app). Demo: [demo.minuspod.app](https://demo.minuspod.app).
 
 <p align="center">
-  <img src="docs/screenshots/dashboard-desktop-hulu.png" alt="MinusPod dashboard on desktop" width="600" />
+  <img src="docs/screenshots/dashboard-desktop-nord.png" alt="MinusPod dashboard on desktop" width="600" />
   &nbsp;
-  <img src="docs/screenshots/dashboard-mobile-hulu.png" alt="MinusPod dashboard on mobile" width="185" />
+  <img src="docs/screenshots/dashboard-mobile-nord.png" alt="MinusPod dashboard on mobile" width="185" />
 </p>
 
 A tour of the web UI. More videos, portrait cuts and the files themselves in [docs/videos](docs/videos/README.md).
 
-https://github.com/user-attachments/assets/3c64b0eb-5b52-457a-bd94-17b7ecdeef2c
+https://github.com/user-attachments/assets/2078724e-ca79-4368-a901-3817f9a0d213
 
 ## Features
 
@@ -53,7 +55,7 @@ https://github.com/user-attachments/assets/3c64b0eb-5b52-457a-bd94-17b7ecdeef2c
 
 The transcriber turns the episode into text, an LLM marks the ad segments, FFmpeg cuts them, and Flask serves the modified feed and audio. One episode, end to end:
 
-https://github.com/user-attachments/assets/d2f2ad13-71b9-4712-a872-de3c8e867a2a
+https://github.com/user-attachments/assets/cf3d38d7-3df6-4e8d-bac1-c5dd720dc4b6
 
 The full pipeline, including the verification pass, sliding windows, pattern learning, and audio analysis, is in [docs/how-it-works.md](docs/how-it-works.md).
 
@@ -108,7 +110,7 @@ The [full docs index](docs/README.md) covers the rest: audio cues, community pat
 
 ## Contributing
 
-Bug reports, feature requests, and pull requests are welcome. Open an issue first for larger changes so we can agree on the approach. Ad patterns go through [Community Patterns](patterns/README.md) and benchmark results through [Benchmark Contributing](benchmarks/llm/CONTRIBUTING.md). Fork-derived features and community bug reports are credited in the CHANGELOG entry that ships them.
+Bug reports, feature requests, and pull requests are welcome. Open an issue first for larger changes so we can agree on the approach. See the [contributor guide](docs/CONTRIBUTING.md) for development setup, build instructions, and tests. Ad patterns go through [Community Patterns](patterns/README.md) and benchmark results through [Benchmark Contributing](benchmarks/llm/CONTRIBUTING.md). Fork-derived features and community bug reports are credited in the CHANGELOG entry that ships them.
 
 ## Disclaimer
 

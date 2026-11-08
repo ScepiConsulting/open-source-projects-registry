@@ -2,19 +2,16 @@
 
 ![Stargazers](https://img.shields.io/github/stars/aleksilassila/reiverr)
 ![GitHub issues](https://img.shields.io/github/issues/aleksilassila/reiverr)
-![Discord](https://img.shields.io/discord/923259625145524354)
 ![Version](https://ghcr-badge.egpl.dev/aleksilassila/reiverr/latest_tag?color=%2344cc11&ignore=latest&label=version&trim=)
 ![Size](https://ghcr-badge.egpl.dev/aleksilassila/reiverr/size?color=%2344cc11&tag=latest&label=image+size&trim=)
 
-Reiverr is a project that aims to create a single UI for interacting with TMDB, streaming content from various sources and be an alternative to Overseerr.
+Reiverr is a self hosted, TVs-first replacement for the arr stack (Jellyfin, Sonarr, Radarr, Seerr, a torrent client). See [installation](#installation) and [user guide](./docs/user-guide.md) to get started.
 
 This project is still in early stages, and many features are still missing / being tested and changed. Contributions are welcome! See [contributing](#Contributing) for more information.
 
-![Demo Video](images/reiverr-demo.gif)
+> For the old, desktop-only version that connects to Jellyfin, Radarr and Sonarr, see [1.0 branch](https://github.com/aleksilassila/reiverr/tree/v1).
 
-## Reiverr 1.0
-
-This is the page for Reiverr 2.0, which is a rewrite of the project with TVs in mind. It still lacks many features of the previous version. If you want a more stable experience, or only care about the web app, you might want to check out the [1.0 branch](https://github.com/aleksilassila/reiverr/tree/reiverr-1.0) for now.
+<https://github.com/user-attachments/assets/ec2df6fd-6c06-47a3-9d1f-5ff16f424f04>
 
 # List of major features
 
@@ -25,36 +22,36 @@ TMDB Discovery:
 - View details about movies and TV shows, such as cast, crew, ratings & a trailer.
 - Movie & TV show search
 
-Content Playback Plugins
+Requests & downloads:
 
-- Offers a plugin API that allows users to access media from various external sources
-- Currently built-in plugins for streaming content are:
-  - [Jellyfin plugin](backend/packages/jellyfin.plugin/README.md)
-  - [Torrent-Stream plugin](backend/packages/torrent-stream.plugin/README.md) (requires Jackett)
+- Built-in torrent client for downloading media using a requesting system
+- Can be configured to download episodes only as they are needed and automatically delete them after watching
+- Storage usage quotas per user
+- ~~Discovery of new content via RSS~~
+- ~~Limit # of concurrent downloads and download speed~~
 
-For a list of planned features & known bugs, see [Reiverr Taskboard](https://github.com/users/aleksilassila/projects/5).
+Library:
+
+- External files are automatically discovered from disk
+- Supports multiple library folders and is compatible with jellyfin libraries
+
+Playback:
+
+- Direct playback (see [your browser compatibility](https://cconcolato.github.io/media-mime-support/))
+- ~~Transcoding/HLS~~
+- ~~Streaming from torrents~~
+- Audio track selection (Tizen, or [audioTracks](https://caniuse.com/audiotracks))
+- Subtitles (VTT/SRT as sidecar files)
+
+For a list of planned features & known bugs, see [Reiverr Taskboard](https://github.com/users/aleksilassila/projects/7).
 
 # Installation
 
-The easiest and the recommended way to install Reiverr is via Docker. Make sure to update the api keys and base URLs to match your setup.
+The easiest and the recommended way to install Reiverr is via Docker. After installation, see [post-installation](#post-installation).
 
-### Docker CLI
-
-```sh
-docker run -it --init \
-  --name reiverr \
-  --restart unless-stopped \
-  -p 9494:9494 \
-  -v /path/to/appdata/config:/config \
-  -v /path/to/appdata/plugins:/plugins \
-  ghcr.io/aleksilassila/reiverr:latest
-```
-
-### Docker compose
+## Docker compose
 
 ```yaml
-version: '3.8'
-
 name: reiverr
 
 services:
@@ -64,66 +61,109 @@ services:
     ports:
       - 9494:9494
     environment:
-      - SECRET=your_secret_here # optional, used to sign JWT tokens for authentication. If not set, sessions will not persist between server restarts. Use a random string.
-      - ADMIN_USERNAME=admin # optional
-      - ADMIN_PASSWORD=admin # optional
+      # Optional variables:
+      # - JWT_SECRET=your_secret_here # used to sign JWT tokens for authentication. If not set, defaults to a random string and sessions will not persist between server restarts. Use a random string.
+      # - ADMIN_USERNAME=admin
+      # - ADMIN_PASSWORD=very_strong_password
+      # - TORRENT_PORT=51413 # The port that torrent client listens on. If not set, a random port is used. It's recommend to forward this in your VPN
+      # - TORRENT_DHT_PORT=51414 # DHT nodes UDP port. If not set, a random port is used. Forward as well
+      # - TORRENT_UPNP=true # Enable UPnP, off by default
+      # - TORRENT_NAT_PMP=true # Enable NAT-PMP, off by default
+      # - TORRENT_WEBRTC=false # Disable WebRTC peers. On by default
+      # - TZ=Europe/Helsinki # Time zone of the nightly cleanup and scans. UTC by default
     volumes:
       - /path/to/appdata/config:/config
-      - /path/to/appdata/plugins:/plugins
+      - /path/to/data:/data
+      # - /path/to/downloads:/data/downloads # Optional
     restart: unless-stopped
 ```
 
-### Building from Source
+## Docker CLI
+
+```sh
+docker run -it --init \
+  --name reiverr \
+  --restart unless-stopped \
+  -p 9494:9494 \
+  -v /path/to/appdata/config:/config \
+  -v /path/to/data:/data \
+  ghcr.io/aleksilassila/reiverr:latest
+```
+
+The `/data` volume holds the downloads (`/data/downloads`) and is meant to hold the media library too, for example `/data/tv` and `/data/movies`. When both are on the same volume, finished downloads are hard linked into the library and take no extra space; across volumes they are copied.
+
+## Building from Source
 
 1. Requirements(ish):
-   - Node v18.14.0 or higher
+   - Node v22.17.0 or higher
    - NPM v9.3.1 or higher
 2. Clone from **master** or download the [latest source](https://github.com/aleksilassila/reiverr/releases)
 3. Build & run the app:\
    `npm install`\
-   `npm install --prefix backend`\
-   `npm run preview`
+   `npm run build`\
+   `npm run start:prod`
 
-#### Reiverr will be accessible via port 9494 by default.
+### Reiverr will be accessible via port 9494 by default.
+
+## Smart TVs
+
+To be able to use Reiverr on TVs, you'll **still need to host the backend server** on a separate device. See the above methods for instructions on how to set up the backend / web app.
 
 ### Tizen / Samsung Smart TVs
 
-To be able to use Reiverr on TVs, you'll still need to host the backend server on a separate device. See the above methods for instructions on how to set up the backend / web app.
+Installing on a Samsung TV needs [developer mode on the TV](https://developer.samsung.com/smarttv/develop/getting-started/using-sdk/tv-device.html), with the computer you install from as its Host PC IP.
 
-There are plans to attempt getting the app to the official store. In the meantime, you have to manually build and install the app using Tizen Studio or the CLI, following roughly these steps:
+Each release has a ready-built `Reiverr.wgt` on the [releases page](https://github.com/aleksilassila/reiverr/releases), signed with the Tizen SDK's generic developer certificate. Older TVs accept it as is, but newer TVs need the package to to be signed with a [Samsung certificate made for the TV](https://developer.samsung.com/smarttv/develop/getting-started/setting-up-sdk/creating-certificates.html). Installers such as [Apps2Samsung](https://github.com/Apps2Samsung/Apps2Samsung) make the certificate and sign the package for you, or you can re-sign it with the Tizen CLI:
 
-1. Follow the manual installation steps above to install the dependencies (npm install)
-2. Download either Tizen Studio or the CLI tools from the [official website](https://developer.tizen.org/development/tizen-studio/download)
-3. [Connect Tizen Studio to your TV](https://developer.samsung.com/smarttv/develop/getting-started/using-sdk/tv-device.html)
-4. Use the following command to build and install the app on your TV:\
-   \
-   `npm run build:tizen;C:\tizen-studio\tools\ide\bin\tizen.bat build-web -- tizen;C:\tizen-studio\tools\ide\bin\tizen.bat package -t wgt -o .\tizen -- .\tizen\.buildResult\;C:\tizen-studio\tools\ide\bin\tizen.bat install -n .\tizen\Reiverr.wgt -t QE55Q64TAUXXC`.\
-   \
-   You may need to replace the paths for Tizen Studio tools according to your installation location, as well as the device identifier, which was in my case the tv model number.\
-   \
-   Alternatively, you can open the project in Tizen Studio and install the project on a device from there. For more instructions on run a project on a device, see [here](https://docs.tizen.org/application/web/get-started/tv/first-samsung-tv-app/#run-on-a-target-device).
+`tizen package -t wgt -s <certificate profile> -- Reiverr.wgt`
 
-If you have any questions or run into issues or bugs, you can start a [discussion](https://github.com/aleksilassila/reiverr/discussions), open an [issue](https://github.com/aleksilassila/reiverr/issues) or check out the [Discord channel](https://discord.gg/enypPQh6pz). If find a feature request that you'd like to see implemented, you can react to it with a thumbs up.
+Alternatively, you can build and install the app from source with Docker:
 
-## Other Platforms
+1. Obtain your TV's IP address
+2. Run `npm run deploy:tizen <TV_IP>` to build and install the app on your TV
 
-The roadmap includes plans to support the following platforms in the future:
+To sign with your own certificates, put `author.p12` and `distributor.p12` in `tizen/certificates/` and give their password after the IP:
 
-- Android TV / WebOS
-- Windows Desktop App
-- MacOS Desktop App
+`npm run deploy:tizen <TV_IP> <CERTIFICATE_PASSWORD>`
+
+An update has to be signed with the same certificate as the installed app; otherwise, uninstall the app first.
+
+For troubleshooting, see [install-jellyfin-tizen](https://github.com/Georift/install-jellyfin-tizen), which this build method is based on.
+
+### Android TV / Fire TV
+
+The build has only been tested in an Android TV emulator. If you have a real TV, let me know if you run into issues.
+
+Each release has a ready-built `Reiverr.apk` on the [releases page](https://github.com/aleksilassila/reiverr/releases). Download it on the TV with a downloader app and allow that app to install unknown apps, or install it from a computer with `adb install -r Reiverr.apk`. Fire TV models running Vega OS (the Fire TV Stick 4K Select and some newer Fire TV Stick HD models) cannot install Android apps.
+
+In the emulator, files with Dolby (AC-3, E-AC-3) or DTS audio play without sound, and 10-bit HEVC (x265) video plays without a picture. If you try such files on a real TV, let me know how they play.
+
+To build the APK yourself, `npm run build:android` builds the app in Docker and writes `android/Reiverr.apk`, which can be sideloaded on an Android TV or Fire TV device, or installed in the Android TV emulator of Android Studio with `adb install -r android/Reiverr.apk` (from inside the emulator, a backend on the same computer is at `http://10.0.2.2:9494`). To install it on a TV over the network:
+
+1. Enable ADB debugging on the TV (Android TV: Settings > System > Developer options; Fire TV: Settings > My Fire TV > Developer options) and allow the connection on the TV when it asks
+2. Obtain your TV's IP address
+3. Run `npm run deploy:android <TV_IP>`
+
+With Docker Desktop, `npm run deploy:android host.docker.internal` installs into an emulator running on the same computer.
+
+The APK is signed with a key that is stored in `android/keystore/` on the first build. If you want to update the app, it needs to be signed with the same key. To sign with a keystore of your own, put it there as `reiverr.jks` and set `KEYSTORE_PASSWORD`. An APK you build is signed with a different key than the release APKs, so switching between the two means uninstalling the app first.
+
+### WebOS
+
+Planned
+
+> [!NOTE]
+> If you have any questions or run into issues or bugs, you can start a [discussion](https://github.com/aleksilassila/reiverr/discussions) or open an [issue](https://github.com/aleksilassila/reiverr/issues). If find a feature request that you'd like to see implemented, you can react to it with a thumbs up.
 
 # Post Installation
 
-To create the first user account, you can log in with any credentials and an admin account will be created. Alternatively, you can define the admin username and password using environment variables, as seen in the Docker Compose example. A new admin account is only created if there are no previous accounts with the same name.
+To create the first user account, you can log in with any credentials and an admin account will be created. Alternatively, you can define the admin username and password using environment variables, as seen in the Docker Compose example. A new admin account is created on startup if there is no account with that name. If an admin account with that name exists, its password is reset to `ADMIN_PASSWORD` on every startup, which is also how you can recover a forgotten admin password. To change that admin's password in the app, remove `ADMIN_PASSWORD` first.
 
-To get access to media playback, connect to plugins by adding media sources in the settings. Additional plugins can be installed by dropping them in the `/plugins` folder. To get most out of Reiverr, it is recommended to also connect to TMDB.
+To get most out of Reiverr, it is recommended to also connect to TMDB.
 
-> Hint: Jellyfin API key is located under Administration > Dashboard > Advanced > API Keys in the Jellyfin Web UI.
+You can find more detailed documentation in the [wiki](./docs/user-guide.md).
 
 # Contributing
-
-Unlike the most Servarr projects, this one is built with Svelte and NestJS. If you haven't used Svelte before, don't worry, this was my first Svelte project too. I'd recommend reading the official [Svelte tutorial](https://learn.svelte.dev/tutorial/welcome-to-svelte) to get started.
 
 To see a list of missing features & known bugs that you can help with, see [Reiverr Taskboard](https://github.com/users/aleksilassila/projects/7). Feel free to also create your own issues for bug reports or feature requests, as well as discussions for general questions. Issues with the `community` label are issues that I can't or won't work on myself, and are left for the community to pick up. Feel free to work on any issues though, even without the label.
 
@@ -135,47 +175,61 @@ Before you contribute:
 - [Conventional commits](https://www.conventionalcommits.org/en/v1.0.0/) are encouraged.
 - When creating a pull request, please make sure to target the `dev` branch and mark the PR as a draft if it is a work in progress.
 
-I'm not a designer, so if you have any ideas for improving the UI, I'd love to learn about them. If you are a designer and would like to help, contributions are much appreciated! Also the project is still missing a logo :)
-
 # Development
+
+See [docs](./docs/backend-architecture.md) for an overview of the backend architecture.
 
 To get started with development:
 
-1. Clone the repository
-2. Check out the `dev` branch
-3. Install dependencies\
-   `npm install`\
-   `npm install --prefix backend`
-4. To start the frontend: `npm run dev` or `npx vite --host` if you want to expose the server
-5. To start the backend: `npm run --prefix backend start:dev`
+```sh
+# 1. Clone the repository
+# 2. Check out the `dev` branch
+# 3. Install dependencies\
+npm install
+npm install --prefix backend
+# 4. To start the frontend:
+npm run dev # or npx vite --host if you want to expose the server
+# 5. To start the backend:
+npm run --prefix backend start:dev
+```
+
+OR
+
+```sh
+docker compose -f docker-compose.dev.yml up --build
+```
+
+Frontend will run on port 5173 and backend port 9494
 
 ## Notes
 
-- 2.0 will primarily target TVs, so the UI must be optimized with TVs in mind. This means larger text, buttons, etc. [Design Guide for Android TV](https://developer.android.com/design/ui/tv/guides/styles/layouts) is a good resource for how to design for TVs.
+- 3.0 will primarily target TVs, so the UI must be optimized with TVs in mind. This means larger text, buttons, etc. [Design Guide for Android TV](https://developer.android.com/design/ui/tv/guides/styles/layouts) is a good resource for how to design for TVs.
 - The app should support old browsers all the way to Chromium 69, as that's what used in Tizen 5.5. This means that you might not be able to use the latest browser features, or that you'll have to use a polyfill. [caniuse.com](https://caniuse.com/) is a great resource if you need to check compatibility.
-  - Most of the time you don't need to worry about this, but one big feature that's not available in older browsers is css `gap` property. You can use the `space-x` and `space-y` classes from Tailwind CSS to achieve the same effect.
-
-## Plugins
-
-If you'd like to develop your own plugin, easiest way to get started is by getting your hands dirty and checking how things are done in the built-in plugins. Couple of things to note:
-
-- Plugins are npm packages, that contain a `package.json` in a folder with `.plugin` extension.
-- Plugins have to implement (and default export) the `PluginProvider` class that can be imported from the [](backend/packages/reiverr-plugin) package.
-  - To install the [reiverr-plugin package](https://github.com/aleksilassila/reiverr/pkgs/npm/reiverr-plugin) from Github's npm registry, follow the steps outlined here: [Working with the Github npm registry](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-npm-registry#installing-a-package) (you'll need a .npmrc file and an access token to a Github account)
-  - The built-in packages use npm workspaces, which doesn't work if you're developing outisde of the repository
-- For a better understanding of the anatomy of a plugin, see the documentation in the following file: [reiverr-plugin/src/plugin.ts](backend/packages/reiverr-plugin/src/plugin.ts)
+  - For example older browsers don't support `gap` css property. You can use the `space-x` and `space-y` classes from Tailwind CSS to achieve the same effect.
 
 ## Useful resources
 
 - https://developer.themoviedb.org/reference
-- https://api.jellyfin.org/
-- https://github.com/jellyfin/jellyfin-web
 - Network tab in the browser in Jellyfin, Radarr & Sonarr web UIs
 
 # Additional Screenshots
 
-![Landing Page](images/screenshot-1.png)
+![Home page](assets/screenshot-1.png)
 
-![Series Page](images/screenshot-2.png)
+![Library page](assets/screenshot-2.png)
 
-![Library Page](images/screenshot-3.png)
+![Requests page](assets/screenshot-3.png)
+
+![Downloads page](assets/screenshot-4.png)
+
+![Server page](assets/screenshot-5.png)
+
+# Star History
+
+<a href="https://www.star-history.com/#aleksilassila/reiverr&type=date&legend=top-left">
+ <picture>
+   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=aleksilassila/reiverr&type=date&theme=dark&legend=top-left" />
+   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=aleksilassila/reiverr&type=date&legend=top-left" />
+   <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=aleksilassila/reiverr&type=date&legend=top-left" />
+ </picture>
+</a>

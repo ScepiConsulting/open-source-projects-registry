@@ -1,5 +1,8 @@
 <p align="center">
-    <img src="images/ticky_logo.png" width="300" title="Ticky logo">
+    <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="Ticky.Web/wwwroot/assets/ticky-dark.svg">
+        <img src="Ticky.Web/wwwroot/assets/ticky-light.svg" width="300" alt="Ticky logo" title="Ticky logo">
+    </picture>
 </p>
 
 # Ticky
@@ -231,6 +234,10 @@ The project includes GitHub Actions workflows for CI/CD:
 
 - Automated builds and tests on pull requests
 - Docker image publishing to GitHub Container Registry (GHCR) on releases
+
+## 🤖 AI Statement
+
+Ticky was built by hand, long before AI coding tools were part of my workflow. These days I do use AI to help with development, but nothing gets merged without me reviewing every line of code myself. I'm a professional senior software engineer with 12 years of coding experience, and I hold all code in Ticky to the same standard, whoever (or whatever) wrote the first draft.
 
 ## 📝 Contributing
 

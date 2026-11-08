@@ -27,6 +27,7 @@
   <a href="https://www.gnu.org/licenses/agpl-3.0"><img src="https://img.shields.io/badge/License-AGPL%20v3-blue.svg" alt="License: AGPL v3"></a>
   <a href="https://github.com/ovumcy/ovumcy-web/pkgs/container/ovumcy-web"><img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fovumcy%2Fovumcy-web%2Fbadges%2Fpulls.json&logo=docker" alt="GHCR pulls"></a>
   <a href="https://hub.docker.com/r/ovumcy/ovumcy-web"><img src="https://img.shields.io/docker/pulls/ovumcy/ovumcy-web" alt="Docker Hub pulls"></a>
+  <a href="https://mastodon.social/@ovumcy"><img src="https://img.shields.io/badge/Mastodon-@ovumcy-6364FF?logo=mastodon&logoColor=white" alt="Mastodon: @ovumcy"></a>
 </p>
 
 <p align="center">
@@ -45,7 +46,7 @@ Ovumcy is a menstrual cycle tracker you run on your own server. If the thought o
 
 > ⭐ **If Ovumcy is useful to you, star the repository.** Ovumcy is under active development, and stars are how people looking for a private cycle tracker find it. More ways to help: [Support the Project](#support-the-project).
 
-This README describes the current `main` branch. The latest tagged release is `v1.9.2`.
+This README describes the current `main` branch. The latest tagged release is `v2.0.0`.
 
 ## Contents
 
@@ -72,13 +73,13 @@ docker compose up -d
 
 Then open `http://127.0.0.1:8080`.
 
-The compose file pulls the latest tagged release, `ghcr.io/ovumcy/ovumcy-web:v1.9.2`, from GHCR; no GitHub login is needed, and `pull_policy: always` keeps the tag fresh on every restart. The same image is mirrored to Docker Hub as `docker.io/ovumcy/ovumcy-web` under the same tags and at the same digest. Tagged releases from `v0.7.1` onward publish under these names. `:latest` names the newest stable release (a pre-release tag never moves it); `:main` is the moving pre-release channel built from the tip of `main`, signed the same way but not a release, so pin a release tag for anything you rely on. To run a different tag, set `OVUMCY_IMAGE` in `.env` or on the command line:
+The compose file pulls the latest tagged release, `ghcr.io/ovumcy/ovumcy-web:v2.0.0`, from GHCR; no GitHub login is needed, and `pull_policy: always` keeps the tag fresh on every restart. The same image is mirrored to Docker Hub as `docker.io/ovumcy/ovumcy-web` under the same tags and at the same digest. Tagged releases from `v0.7.1` onward publish under these names. `:latest` names the newest stable release (a pre-release tag never moves it); `:main` is the moving pre-release channel built from the tip of `main`, signed the same way but not a release, so pin a release tag for anything you rely on. To run a different tag, set `OVUMCY_IMAGE` in `.env` or on the command line:
 
 ```bash
-OVUMCY_IMAGE=ghcr.io/ovumcy/ovumcy-web:v1.9.2 docker compose up -d
+OVUMCY_IMAGE=ghcr.io/ovumcy/ovumcy-web:v2.0.0 docker compose up -d
 ```
 
-The base compose file binds to loopback. For a deliberate LAN or private-network bind, set `HOST_BIND_ADDRESS` in `.env` to a specific private IP you control; only compose reads it, the binary itself listens on `PORT` on every interface.
+The base compose file binds to loopback. For a deliberate LAN or private-network bind, set `HOST_BIND_ADDRESS` in `.env` to a specific private IP you control; only compose reads it. Inside the container the server listens on `PORT` on every IPv4 interface, which the port publish needs, so leave `LISTEN_ADDRESS` unset under compose.
 
 For production-style setups:
 
@@ -87,6 +88,24 @@ For production-style setups:
 - choose one storage engine per deployment: there is no SQLite-to-Postgres migration tool yet.
 
 > **Upgrading an existing install to v2.0.0 or later? Take the new compose file first.** The new image expects the `ovumcy_fence` volume at `/app/fence`, and the new compose files forward `.env` keys an older copy silently ignored (`REGISTRATION_MODE` among them), so values already sitting in `.env` take effect at the first start. Follow the [Safe Upgrade Procedure](docs/self-hosted.md#safe-upgrade-procedure).
+
+> **Known issues in v2.0.0, until 2.1.0 ships.** Three steps keep a v2.0.0 instance safe:
+> - **Never run the container without the fence volume.** Started with plain `docker run` on a writable container filesystem and no volume at `/app/fence`, v2.0.0 keeps the fence inside the container, and every recreation of the container revokes every local password, recovery code, session and webhook endpoint. The compose file above already runs the container read-only with both volumes; a `docker run` needs `--read-only --tmpfs /tmp -v ovumcy_fence:/app/fence -v ovumcy_data:/app/data`. Fixed in 2.1.0: the image refuses that start instead, naming `CALENDAR_FEED_FENCE_PATH`, and writes nothing.
+> - **Back up only with the server stopped**, and with no `users delete`, `reset-password` or `webhook set` command running. A backup taken while the server ran is restored with the fence file removed, which signs every owner out and revokes every local password on the next start.
+> - **Check the date before you record a day** after signing out or in a new browser: the first page of the session can show the server's date rather than yours.
+>
+> Full commands and recovery steps: [Known Issues in 2.0.0](docs/self-hosted.md#known-issues-in-200).
+
+Running the image with plain `docker run` (Portainer, Watchtower and Kubernetes take the same two mounts) instead of compose? Give it the fence volume as well as the data volume, and **never recreate the container without the fence volume**:
+
+```bash
+docker run -d --name ovumcy --read-only --tmpfs /tmp \
+  -p 127.0.0.1:8080:8080 -e SECRET_KEY="$(openssl rand -hex 32)" \
+  -v ovumcy_fence:/app/fence -v ovumcy_data:/app/data \
+  ghcr.io/ovumcy/ovumcy-web:v2.0.0
+```
+
+Keep the `SECRET_KEY` you generate: a recreated container needs the same one. Without a volume at `/app/fence` the fence would sit on the container's writable layer, which every recreation throws away, and the next start would read the database as a restored backup and revoke every local password. From 2.1.0 the image refuses that start instead, naming `CALENDAR_FEED_FENCE_PATH` — see [Calendar Feed Restore Fence](docs/self-hosted.md#calendar-feed-restore-fence).
 
 <a id="verify-the-image" name="verify-the-image"></a>
 <details>
@@ -99,22 +118,22 @@ Every published image is Cosign-signed (keyless, via GitHub Actions OIDC — no 
 cosign verify \
   --certificate-identity-regexp '^https://github\.com/ovumcy/ovumcy-web/\.github/workflows/docker-image\.yml@refs/tags/v' \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com \
-  ghcr.io/ovumcy/ovumcy-web:v1.9.2
+  ghcr.io/ovumcy/ovumcy-web:v2.0.0
 
 # 2. SLSA build provenance (GitHub attestation)
-gh attestation verify oci://ghcr.io/ovumcy/ovumcy-web:v1.9.2 --repo ovumcy/ovumcy-web
+gh attestation verify oci://ghcr.io/ovumcy/ovumcy-web:v2.0.0 --repo ovumcy/ovumcy-web
 
 # 3. SBOM attached at build time
-docker buildx imagetools inspect ghcr.io/ovumcy/ovumcy-web:v1.9.2 --format '{{ json .SBOM }}'
+docker buildx imagetools inspect ghcr.io/ovumcy/ovumcy-web:v2.0.0 --format '{{ json .SBOM }}'
 ```
 
 The Docker Hub mirror answers to the same checks: substitute `docker.io/ovumcy/ovumcy-web` for the GHCR name. The mirror is a copy of the signed manifest, not a second build; it is signed on Docker Hub itself by the same workflow identity over the same digest, and the release workflow refuses to report the mirror published until it has run the signature check above against Docker Hub. Details: [SECURITY.md](SECURITY.md#verifying-release-authenticity).
 
-The `v1.9.2` tag is mutable and `pull_policy: always` re-pulls it on every restart, so a one-time check does not by itself guarantee later restarts run the same bytes. To pin the exact image you verified, set `OVUMCY_IMAGE` to its digest instead of the tag:
+The `v2.0.0` tag is mutable and `pull_policy: always` re-pulls it on every restart, so a one-time check does not by itself guarantee later restarts run the same bytes. To pin the exact image you verified, set `OVUMCY_IMAGE` to its digest instead of the tag:
 
 ```bash
 # Resolve the digest of the tag you just verified, then pin it in .env:
-docker buildx imagetools inspect ghcr.io/ovumcy/ovumcy-web:v1.9.2 --format '{{ .Manifest.Digest }}'
+docker buildx imagetools inspect ghcr.io/ovumcy/ovumcy-web:v2.0.0 --format '{{ .Manifest.Digest }}'
 # .env → OVUMCY_IMAGE=ghcr.io/ovumcy/ovumcy-web@sha256:<digest>
 ```
 
@@ -125,7 +144,7 @@ docker buildx imagetools inspect ghcr.io/ovumcy/ovumcy-web:v1.9.2 --format '{{ .
 <a id="manual" name="manual"></a>
 ### From source
 
-A binary started this way listens on `PORT` (default `8080`) on every interface; `HOST_BIND_ADDRESS` has no effect outside compose. On a machine other hosts can reach, block the port with a firewall.
+A binary started this way listens on `PORT` (default `8080`) on every IPv4 interface. Set `LISTEN_ADDRESS` to one IP address, such as `127.0.0.1` or `::1`, to listen on that address alone, or to `::` to listen on every IPv4 and IPv6 interface; filter IPv6 in the host firewall before you do. `HOST_BIND_ADDRESS` has no effect outside compose.
 
 Requirements:
 
@@ -167,7 +186,7 @@ Up and running? A ⭐ on the repository helps others find Ovumcy.
 ## Demo and Screenshots
 
 <p align="center">
-  <img src="docs/demo.gif" alt="Ovumcy demo — sign up, onboarding, dashboard, calendar, settings, and dark theme" width="720">
+  <img src="docs/demo.gif" alt="Ovumcy demo — sign up, cycle setup, logging today, the calendar, and the dark theme" width="720">
 </p>
 
 <table>
@@ -176,8 +195,8 @@ Up and running? A ⭐ on the repository helps others find Ovumcy.
     <th>Review the month</th>
   </tr>
   <tr>
-    <td><img src="docs/screenshots/dashboard.jpg" alt="Ovumcy dashboard screen"></td>
-    <td><img src="docs/screenshots/calendar.jpg" alt="Ovumcy calendar screen"></td>
+    <td><img src="docs/screenshots/dashboard.jpg" alt="Ovumcy dashboard with the cycle ring and ribbon, estimate qualifiers, and today's journal"></td>
+    <td><img src="docs/screenshots/calendar.jpg" alt="Ovumcy calendar month with predicted days marked as estimates"></td>
   </tr>
   <tr>
     <th>Export what you need</th>
@@ -185,7 +204,7 @@ Up and running? A ⭐ on the repository helps others find Ovumcy.
   </tr>
   <tr>
     <td><img src="docs/screenshots/settings-export.jpg" alt="Ovumcy export settings screen"></td>
-    <td><img src="docs/screenshots/dark-theme.jpg" alt="Ovumcy dark theme screen"></td>
+    <td><img src="docs/screenshots/dark-theme.jpg" alt="Ovumcy dashboard in the dark theme"></td>
   </tr>
   <tr>
     <th>Get started quickly</th>
@@ -193,7 +212,7 @@ Up and running? A ⭐ on the repository helps others find Ovumcy.
   </tr>
   <tr>
     <td><img src="docs/screenshots/register.jpg" alt="Ovumcy registration screen"></td>
-    <td align="center"><img src="docs/screenshots/install-prompt.png" alt="Ovumcy mobile install prompt" width="300"></td>
+    <td align="center"><img src="docs/screenshots/install-prompt.png" alt="Ovumcy login screen on a phone with the install offer" width="300"></td>
   </tr>
 </table>
 
@@ -354,7 +373,7 @@ The essentials:
 - `DEFAULT_LANGUAGE` accepts `en`, `ru`, `es`, `fr`, `de`, and `it`.
 - `REGISTRATION_MODE` is `open` or `closed`; use `closed` for pre-provisioned or otherwise operator-restricted internet-facing instances where self-service sign-up must stay disabled.
 - Set `COOKIE_SECURE=true` when serving over HTTPS, and enable `TRUST_PROXY_ENABLED` only behind a trusted reverse proxy.
-- `HOST_BIND_ADDRESS=127.0.0.1` keeps the base compose path local. It is a compose setting, not an app setting: the binary ignores it and listens on `PORT` on every interface.
+- `HOST_BIND_ADDRESS=127.0.0.1` keeps the base compose path local. It is a compose setting, not an app setting: the binary ignores it. The app setting is `LISTEN_ADDRESS`, the IP address the binary listens on when run outside a container: unset, it listens on `PORT` on every IPv4 interface; `127.0.0.1` or `::1` keeps it on loopback; `::` adds every IPv6 interface.
 - `AUDIT_LOG_ENABLED` is off by default. Flip it to `true` only while investigating a specific incident: the resulting stream contains `user_id` and is as sensitive as the database. See [docs/security/logging.md](docs/security/logging.md#logging-policy).
 - Keep database storage persistent, whether that is a SQLite volume/bind mount or operator-managed Postgres storage. Postgres requires `DATABASE_URL`.
 
@@ -472,7 +491,7 @@ Want to support Ovumcy with a donation? Crypto options (Bitcoin, Monero, USDT, E
 <a id="roadmap" name="roadmap"></a>
 ## Releases
 
-- Latest tagged release: `v1.9.2`.
+- Latest tagged release: `v2.0.0`.
 - Release notes are published via GitHub Releases and [CHANGELOG.md](CHANGELOG.md).
 - Product planning lives in GitHub Issues and the `Ovumcy Roadmap` project board. This README describes functionality that exists today, not roadmap items.
 

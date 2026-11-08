@@ -81,6 +81,7 @@ Prior versions of Jackett are no longer supported.
 
  * ØMagnet
  * 1337x
+ * 1TamilMV
  * 52BT
  * ACG.RIP
  * Anibt
@@ -559,6 +560,7 @@ Prior versions of Jackett are no longer supported.
  * RacingForMe (RFM)
  * RailgunPT
  * Rastastugan
+ * Red Angel
  * Red Star Torrent (RST) [![(invite needed)][inviteneeded]](#)
  * Redacted (PassTheHeadphones)
  * ReelFlix (HD4Free,LegacyHD)
@@ -582,6 +584,7 @@ Prior versions of Jackett are no longer supported.
  * seedpool
  * SewerPT (下水道) [![(invite needed)][inviteneeded]](#)
  * SexTorrent
+ * Shadow
  * Shadowbit
  * ShaKaw [![(invite needed)][inviteneeded]](#)
  * Shareisland
@@ -679,7 +682,6 @@ Prior versions of Jackett are no longer supported.
  * Xingyung (星陨阁) [![(invite needed)][inviteneeded]](#)
  * xloli (ilolicon PT)
  * XSpeeds (XS)
- * xTorrenty [![(invite needed)][inviteneeded]](#)
  * XtremeBytes (TorrentSurf)
  * XWT-Classics
  * XWTorrents (XWT)
@@ -688,6 +690,7 @@ Prior versions of Jackett are no longer supported.
  * Zappateers
  * Zenith [![(invite needed)][inviteneeded]](#)
  * ZmPT (织梦)
+ * ZooToons [![(invite needed)][inviteneeded]](#)
  * ZRPT (自然) [![(invite needed)][inviteneeded]](#)
 </details>
 

@@ -6,7 +6,28 @@ A self-hosted subscription management application built with Go and HTMX. Track 
 
 ![SubTrackr Calendar View](calendar-screenshot.png)
 
-![SubTrackr Mobile View](mobile-screenshot.png)
+<img src="mobile-screenshot.png" alt="SubTrackr Mobile View" width="320"/>
+
+## ✨ What's New
+
+### v0.7.0
+- **To Cancel reminders**: mark a subscription you plan to cancel and get a reminder 3, 5 or 14 days before the last day you can cancel. See [To Cancel reminders](#to-cancel-reminders).
+- **ntfy and Gotify notifications**: send reminders and alerts to ntfy.sh or your own ntfy or Gotify server. See [ntfy and Gotify Notifications](#ntfy-and-gotify-notifications).
+- **European date format**: `DD.MM.YYYY` joins the existing date preferences.
+- **HTMX 4**: the interface runs on HTMX 4, served from SubTrackr itself rather than a CDN. Errors show beside the form that caused them, an expired session sends you to the login page, and the add/edit form works fully from the keyboard.
+- **Safer database**: SQLite now runs in WAL mode, which fixes "database is locked" errors. Back up before upgrading; see [Upgrading and backing up existing installations](#upgrading-and-backing-up-existing-installations).
+- Saved notification tokens are no longer shown in Settings.
+
+![Subscriptions marked To cancel, with cancel-by deadlines](screenshots/v0.7.0-to-cancel.png)
+
+### v0.6.11
+- Security fixes for password reset links and email headers. Password reset emails now build their link only from **Settings → Base URL**, so set it if SubTrackr runs behind a reverse proxy.
+
+### v0.6.10
+- High-cost alert thresholds above 10,000 are now accepted.
+- Security hardening for the calendar and settings pages, and a [security policy](SECURITY.md) for reporting vulnerabilities.
+
+See the [releases page](https://github.com/bscott/subtrackr/releases) for full notes.
 
 ## 🎨 Themes
 
@@ -41,7 +62,7 @@ Personalize your SubTrackr experience with 5 beautiful themes:
 Themes persist across all pages and are saved per user. Change themes anytime from Settings → Appearance.
 
 ![Version](https://img.shields.io/github/v/release/bscott/subtrackr?logo=github&label=version)
-![Go Version](https://img.shields.io/badge/go-%3E%3D1.21-00ADD8)
+![Go Version](https://img.shields.io/badge/go-%3E%3D1.24-00ADD8)
 ![License](https://img.shields.io/badge/license-AGPL--3.0-green)
 
 ## 🚀 Features
@@ -52,19 +73,23 @@ Themes persist across all pages and are saved per user. Change themes anytime fr
 - 📈 **Analytics**: Visualize spending by category and track savings
 - 🔔 **Email Notifications**: Get reminders before subscriptions renew
 - 📱 **Pushover Notifications**: Receive push notifications on your mobile device
+- 🔔 **ntfy and Gotify Notifications**: Push to ntfy.sh or your own ntfy or Gotify server, including over HTTP on your LAN
+- ⏰ **To Cancel Reminders**: Get reminded before the last day you can cancel a subscription you no longer want
 - 📤 **Data Export**: Export your data as CSV, JSON, or iCal format
 - 🎨 **Beautiful Themes**: 5 stunning themes including a festive Christmas theme with snowfall animation
-- 🌍 **Multi-Currency Support**: Support for USD, EUR, GBP, JPY, RUB, SEK, PLN, INR, CHF, BRL, COP, BDT, and CNY (with optional real-time conversion)
+- 🌍 **Multi-Currency Support**: 37 built-in currencies, including USD, EUR, GBP, JPY, INR, BRL and VND (with optional real-time conversion)
 - 🤖 **MCP Server**: AI integration via Model Context Protocol for Claude and other AI assistants
 - 🐳 **Docker Ready**: Easy deployment with Docker
 - 🔒 **Self-Hosted**: Your data stays on your server
 - 📱 **Mobile Responsive**: Optimized mobile experience with hamburger menu navigation
+- ⌨️ **Keyboard Friendly**: The add/edit form and mobile menu keep keyboard focus inside, close with Escape and return focus where you left off
+- 📆 **Date Formats**: `MM/DD/YYYY`, `DD/MM/YYYY`, `YYYY-MM-DD` or `DD.MM.YYYY`
 
 ## 🏗️ Tech Stack
 
 - **Backend**: Go with Gin framework
 - **Database**: SQLite (no external database needed!)
-- **Frontend**: HTMX + Tailwind CSS
+- **Frontend**: HTMX 4 (served by SubTrackr) + Tailwind CSS
 - **Deployment**: Docker & Docker Compose
 
 ## 🚀 Quick Start
@@ -253,7 +278,7 @@ SubTrackr supports automatic currency conversion using Fixer.io exchange rates:
 
 **Note:** The free Fixer.io plan only allows EUR as the base currency. SubTrackr automatically handles cross-rate calculations (e.g., USD→INR goes through EUR) so all currency conversions work correctly regardless of this limitation.
 
-**Supported currencies:** USD, EUR, GBP, JPY, RUB, SEK, PLN, INR, CHF, BRL, COP, BDT, CNY
+**Supported currencies:** USD, EUR, GBP, AUD, CAD, NZD, JPY, CHF, CNY, SEK, NOK, DKK, INR, RUB, BRL, PLN, KRW, SGD, HKD, MXN, ZAR, TRY, THB, COP, BDT, IDR, PHP, TWD, MYR, AED, SAR, ILS, CZK, HUF, RON, UAH, VND
 
 ### Email Notifications (SMTP)
 
@@ -288,6 +313,37 @@ Receive push notifications on your mobile device via Pushover:
 
 **Note**: Pushover notifications work alongside email notifications. Both will be sent when enabled, giving you multiple ways to stay informed about your subscriptions.
 
+### ntfy and Gotify Notifications
+
+<img src="screenshots/v0.7.0-ntfy-gotify.png" alt="ntfy and Gotify settings" width="700"/>
+
+Send the same renewal, cancellation and high-cost notifications to a self-hostable push server. Both work over HTTPS and over plain HTTP on your LAN.
+
+**ntfy** (Settings → ntfy Notifications):
+
+- **Server URL**: defaults to `https://ntfy.sh`; enter your own server if you host one
+- **Topic**: letters, digits, `-` and `_`. On a public server anyone who knows the topic can read it, so pick one that is hard to guess
+- **Access Token**: optional, for protected topics
+- **Priority**: 1 (min) to 5 (max)
+
+**Gotify** (Settings → Gotify Notifications):
+
+- **Server URL**: the address of your Gotify server
+- **Application Token**: create an application under Apps in Gotify
+- **Priority**: 0 to 10
+
+**Test Connection** sends a message using what is currently in the form without saving it. Saved tokens are never shown again: leave the field blank to keep a token. If you change the server URL you must enter the token again, so a saved token is never sent to a server it was not entered for.
+
+### To Cancel reminders
+
+Mark a subscription **To cancel** and choose a reminder 3, 5 or 14 days before its deadline. The deadline is the renewal date minus any cancellation notice period. Active and Trial subscriptions are eligible; Paused subscriptions retain the choice but do not send. Marking a subscription Cancelled clears it.
+
+This choice works independently of regular renewal reminders and suppresses the regular renewal message for that subscription. A reminder is recorded only when at least one configured channel accepts it. Failed delivery is retried on the next daily check while the deadline is still upcoming. After partial delivery, channels that failed are not retried separately.
+
+Missed deadlines are shown in the app and do not generate late reminders. If the notice period is as long as the billing cycle, the current deadline may already be missed. Active renewals roll forward automatically (on the renewal day); Trial dates remain fixed until edited. Choose a lead time that leaves time to act, rather than relying on a notification on the final day. The intent and delivery history survive backup/restore; duplicating a subscription starts a new reminder history.
+
+Date preferences include `MM/DD/YYYY`, `DD/MM/YYYY`, `YYYY-MM-DD` and `DD.MM.YYYY`. CSV and calendar exports keep their machine-readable date formats.
+
 ### Data Persistence
 
 **Important**: Always mount a volume to `/app/data` to persist your database!
@@ -299,12 +355,25 @@ volumes:
   - subtrackr-data:/app/data  # Named volume
 ```
 
+## Upgrading and backing up existing installations
+
+Before upgrading to v0.7.0, stop every SubTrackr process that uses the database, including the web server and MCP server. Make a backup of the entire data directory while they are stopped, and keep the previous image/version and configuration with that backup. Start only one process for the first upgrade so migrations can finish before other clients open the database.
+
+v0.7.0 uses SQLite WAL mode. The database can have `-wal` and `-shm` companion files beside it; copying only the `.db` file while the app is running can omit recent writes. Use a stopped backup of the complete directory, or a SQLite-aware online backup tool. Copying individual live files separately is not a consistent backup. Store the database on local storage; SQLite WAL is not suitable for NFS/SMB network filesystems.
+
+After upgrading, verify subscriptions, categories/tags, settings, reminders and exports before resuming normal use. To roll back, stop all processes and restore the pre-upgrade data directory with the previous application version. Do not point an older version at the upgraded database: its migrations can rebuild tables, reuse deleted IDs and discard custom indexes. A rollback from backup also discards changes made after that backup.
+
+Committed upgrade tests cover a captured v0.6.10 fresh-install schema, a v0.3.0 schema upgraded through v0.6.10, and two older schema shapes with synthetic data, including repeated migrations and failure recovery. Direct upgrades from v0.1.0/v0.2.0 are not validated for application use; those schemas have a pre-existing missing-category-column issue. Custom single-column UNIQUE indexes can make GORM rebuild the affected table on each startup; the migration preserves their data and metadata, but this increases startup work. These tests do not guarantee compatibility with every customized or long-lived database, so retain and verify your backup.
+
 ## 🔐 Security Recommendations
 
 1. **Reverse Proxy**: Use Nginx/Traefik for HTTPS
 2. **Authentication**: Add basic auth or OAuth2 proxy
 3. **Network**: Don't expose port 8080 directly to internet
-4. **Backups**: Regular backups of the data directory
+4. **Backups**: Regular backups of the data directory (see [Upgrading and backing up existing installations](#upgrading-and-backing-up-existing-installations))
+5. **Base URL**: Behind a reverse proxy, set **Settings → Base URL** to your public address. Password reset emails and iCal subscription links use it.
+
+To report a vulnerability, follow the [security policy](SECURITY.md) rather than opening a public issue.
 
 ### Nginx Reverse Proxy Example
 

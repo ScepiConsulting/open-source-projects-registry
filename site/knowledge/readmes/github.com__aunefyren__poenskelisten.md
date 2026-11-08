@@ -86,7 +86,8 @@ You can configure Pønskelisten in **three different ways**:
 |-----|-----|-----|-------|--------------|
 | poenskelisten_port | port | port | int | Port to run on (default: `8080`) |
 | poenskelisten_external_url | externalurl | externalurl | string | **Required.** The main URL users open in their browser, e.g. `https://wishlist.example.com`. Used for login, e-mail links, public wishlist links, single sign-on and as the OAuth issuer. If unset, only `http://localhost:<port>` can log in. |
-| poenskelisten_additional_urls | additionalurls | additionalurls | string | Comma-separated extra URLs users can log in from, e.g. `http://192.168.1.10:8080,http://wishlist.lan`. Each must be just scheme, host and port. Links and single sign-on still use `external_url`. |
+| poenskelisten_additional_urls | additionalurls | additionalurls | string | Comma-separated extra URLs users can log in from, e.g. `http://192.168.1.10:8080,http://wishlist.lan`. Each must be just scheme, host and port. Links and single sign-on still use `external_url` (the SSO button switches to it). |
+| poenskelisten_trusted_proxies | trustedproxies | trustedproxies | string | Comma-separated IP addresses or CIDR ranges of your reverse proxy, e.g. `172.18.0.2` or `172.16.0.0/12`. Only these may report a visitor's IP through `X-Forwarded-For`. **Set this when running behind a reverse proxy**, see [Behind a reverse proxy](#behind-a-reverse-proxy). |
 | poenskelisten_environment | environment | environment | string | `production` or `test` |
 | poenskelisten_test_email | testemail | testemail | string | E-mail destination when in `test` |
 | poenskelisten_name | name | name | string | Display name of the app |
@@ -112,6 +113,8 @@ You can configure Pønskelisten in **three different ways**:
 | smtp_from | smtpfrom | smtpfrom | string | Sender email address |
 | mfa_enforced | mfaenforced | mfaenforced | bool | Require all local users to enroll in MFA (TOTP) |
 | mfa_recovery_codes_enabled | mfarecoverycodes | mfarecoverycodes | bool | Issue single-use recovery codes on MFA enrollment (default off; when off, an admin must remove MFA for locked-out users) |
+| access_token_minutes | accesstokenminutes | accesstokenminutes | int | Minutes an access token is valid, `1`–`60` (default: `15`). Signing out (or "sign out everywhere") takes effect once the current access token expires, so a longer lifetime delays it |
+| refresh_token_days | refreshtokendays | refreshtokendays | int | Days a login lasts before users must sign in again, `1`–`365` (default: `7`). Also applies to connected apps (MCP clients) |
 | oidc_enabled | oidcenabled | oidcenabled | bool | Enable OpenID Connect single sign-on |
 | oidc_provider_name | oidcprovidername | oidcprovidername | string | Display name on the SSO login button (e.g. "Authelia") |
 | oidc_issuer_url | oidcissuerurl | oidcissuerurl | string | OIDC issuer URL used for discovery (e.g. https://auth.example.com) |
@@ -181,8 +184,9 @@ Then configure Pønskelisten (env vars shown; flags/config.json equivalents exis
 ```
 
 The redirect URL registered with the IdP must match
-`<external_url>/api/open/oidc/callback`. Single sign-on therefore only works when
-Pønskelisten is opened on `external_url`, not on one of the `additional_urls`.
+`<external_url>/api/open/oidc/callback`. Single sign-on therefore always runs on
+`external_url`: the SSO button on a page opened from one of the `additional_urls`
+sends the browser to `external_url` first, and the user ends up logged in there.
 
 **OIDC-only mode**: set `disablelocallogin: true` to make SSO the only way in.
 Password login (including its MFA step), self-registration and password reset
@@ -282,9 +286,87 @@ Remove `generateinvite` after first run to stop generating codes on start up.
 
 ### Optional Add-ons
 
-- Reverse proxy for access outside of home network (Caddy, Traefik, Nginx)
+- Reverse proxy for HTTPS and access outside of home network (Caddy, Traefik, Nginx), see [HTTPS](#https) and [Behind a reverse proxy](#behind-a-reverse-proxy)
 
 - Adminer or phpMyAdmin (if you like UI DB tools, but not required anymore)
+
+### Behind a reverse proxy
+
+Login, MFA and the OAuth endpoints are rate-limited per visitor IP. Behind a
+reverse proxy, every request reaches Pønskelisten from the proxy's address, so
+set `trustedproxies` to that address for the real visitor IP to be used:
+
+```yaml
+    environment:
+      trustedproxies: 172.16.0.0/12 # Docker's default bridge networks; or the proxy's exact IP
+```
+
+Without it, `X-Forwarded-For` is ignored and all visitors share one rate limit,
+and the log warns about this once after startup. Only list proxies you run:
+any address in the list can claim to be any visitor.
+
+### HTTPS
+
+Pønskelisten serves plain HTTP. When it's reachable from the internet, put a
+reverse proxy in front of it to handle HTTPS. Otherwise passwords and login
+cookies cross the network unencrypted. [Caddy](https://caddyserver.com) is the
+simplest choice: it gets and renews a free Let's Encrypt certificate on its own.
+
+You need a domain whose DNS points at your server, with ports 80 and 443
+forwarded to it (Let's Encrypt uses port 80 to verify the domain).
+
+`docker-compose.yml`:
+
+```yaml
+services:
+  caddy:
+    container_name: poenskelisten-caddy
+    image: caddy:2
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp" # HTTP/3
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./caddy/data/:/data/:rw     # certificates, keep this
+      - ./caddy/config/:/config/:rw
+
+  poenskelisten-app:
+    container_name: poenskelisten-app
+    image: ghcr.io/aunefyren/poenskelisten:latest
+    restart: unless-stopped
+    # No "ports:" here: only Caddy can reach the app, so nobody can skip HTTPS.
+    environment:
+      PUID: 1000
+      PGID: 1000
+      externalurl: https://wishlist.example.com # must match the domain in the Caddyfile
+      trustedproxies: 172.16.0.0/12 # Docker's default bridge networks, where Caddy lives
+      dbtype: sqlite
+      timezone: Europe/Oslo
+      generateinvite: true
+    volumes:
+      - ./files/:/app/files/:rw
+      - ./images/:/app/images/:rw
+```
+
+`Caddyfile`, next to the compose file:
+
+```
+wishlist.example.com {
+	reverse_proxy poenskelisten-app:8080
+}
+```
+
+Run `docker compose up -d` and open `https://wishlist.example.com`. Caddy
+redirects plain HTTP to HTTPS and passes the visitor's address and the original
+scheme on to Pønskelisten, so rate limiting and secure cookies work without
+further setup.
+
+Using a different proxy (Nginx Proxy Manager, Traefik, a Cloudflare Tunnel)?
+The same rules apply: set `externalurl` to the public `https://` address, set
+`trustedproxies` to the proxy's address, keep the original `Host` header, and
+don't publish Pønskelisten's own port to the internet.
 
 ## 🔑 Admin Access
 

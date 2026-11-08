@@ -82,6 +82,7 @@ https://discord.gg/fuEV6uqf4N
 - [Personalization](#personalization)
 - [Multi-users](#multi-users)
 - [Sharing and collaboration](#sharing-and-collaboration)
+- [Speed dial](#speed-dial)
 - [Activity Log](#activity-log)
 - [Webhooks](#webhooks)
 - [Git Synchronization](#git-synchronization)
@@ -408,7 +409,7 @@ Most day-to-day settings are changed from the Poznote interface. Use the `.env` 
 - `POZNOTE_PHP_MEMORY_LIMIT` to change the PHP memory limit per request, in MB (default 512), see the [Troubleshooting Guide](docs/TROUBLESHOOTING.md#a-request-runs-out-of-memory)
 - `POZNOTE_LISTEN_PORT` to change the port the web server listens on inside the container (default 80), only needed with `network_mode: host`, see the [Troubleshooting Guide](docs/TROUBLESHOOTING.md#running-with-host-network)
 - `POZNOTE_SETTINGS_PASSWORD` to ask for an extra password before the Settings page opens, left empty by default
-- `POZNOTE_MCP_AUTH_TOKEN` to require a bearer token from MCP clients, see [MCP Server](#mcp-server)
+- `POZNOTE_MCP_AUTH_TOKEN` to require a bearer token from MCP clients, and the other `POZNOTE_MCP_*` variables, which choose how clients sign in and which tools they reach, see [MCP Server](#mcp-server)
 
 </details>
 
@@ -637,7 +638,7 @@ The full list of limits and the endpoints that manage app passwords are in the [
 
 ## Note types
 
-Poznote supports two primary note formats, each tailored for different workflows.
+Poznote has several note types, each tailored for a different way of working. Rich text and Markdown are the two note formats; the others below build on them.
 
 <details>
 <summary><strong>Rich Text Notes</strong></summary>
@@ -668,8 +669,8 @@ Poznote supports two primary note formats, each tailored for different workflows
 
 *   **Usage:** Manage tasks and projects with interactive checklists.
 *   **Workflow:** Track progress with checkboxes that can be toggled directly in the editor or the notes list. A progress bar shows the completion of each list.
-*   **Task Options:** Each task can have a due date with an optional time, a reminder notification that fires at the due time, and an important flag, and can be moved to another list.
-*   **Tasks Page:** A dedicated Tasks page, opened from the left icon rail, gathers in one place every task of your task lists and, optionally, the checkboxes sitting inside ordinary notes. It offers status filters (to do, important, overdue, with due date, completed), a text filter, and a calendar view of the tasks that carry a due date. A task list, or the checkboxes of a note, can be hidden from the page with the eye button of its header and brought back with **Show hidden lists**. The choice is saved in your account, so it follows you from one device to the next.
+*   **Task Options:** Each task can have a due date with an optional time, a reminder notification that fires at the due time, and a priority (high, medium or low, shown in red, orange or green), and can be moved to another list.
+*   **Tasks Page:** A dedicated Tasks page, opened from the left icon rail, gathers in one place every task of your task lists and, optionally, the checkboxes sitting inside ordinary notes. It offers status filters (to do, high, medium or low priority, overdue, with due date, completed), a text filter, and a calendar view of the tasks that carry a due date. A task list, or the checkboxes of a note, can be hidden from the page with the eye button of its header and brought back with **Show hidden lists**. The choice is saved in your account, so it follows you from one device to the next.
 *   **Public Collaboration:** Task lists can be shared via a public URL. If edit permissions are granted, external collaborators can check items off the list without needing a Poznote account.
 </details>
 
@@ -742,37 +743,19 @@ Revisions keep earlier versions of a note's content, along with its title and ta
 Poznote offers several built-in personalization options directly from the application, without requiring any configuration file changes.
 
 <details>
-<summary><strong>Display, Behavior and Markdown Settings</strong></summary>
+<summary><strong>Display, Markdown and other interface settings</strong></summary>
 <br>
 
-Under **Settings > Display**, you can configure:
+The Settings page is split into sections, each one holding the cards that belong to it:
 
-- **App font:** pick the typeface used across the interface
-- **Font size:** adjust text size for notes, sidebar, code blocks, and the settings page
-- **Note colors:** choose the palette offered when colouring a note
-- **Icons by note type:** give task lists and Markdown notes their own icon in the notes list
-- **Index icon scaling:** resize icons in the note index
-- **Icon sidebar order:** reorder the buttons of the left icon rail and change their colors (a right-click on a button of the rail also opens the color picker)
-- **Note content width:** control the max width of the note editor area
-- **Attachment previews:** show attachments as previews inside the note
-- **Default image border:** frame inserted images without adding padding
-- **Highlight current folder tree:** dim the notes and folders outside the folder hierarchy you are working in
-- **Login page title:** change the title shown on the login page
-- **Element visibility:** hide the interface elements you do not use, see below
-
-Under **Settings > Behavior**, you can configure:
-
-- **Note sorting:** choose how notes are ordered in the list
-- **Note age filter:** only list the notes updated within the chosen number of days
-- **Revisions:** for how many days automatic revisions are kept (one per day beyond the last 24 hours) and how many safety revisions are kept per note
-- **Task list insert order:** control where new tasks are inserted
-- **Show notes after folders:** list notes without folders below the folder list
-- **Code block word wrap:** enable or disable word wrap in code blocks
-- **Diary entry format:** create diary entries as rich text or Markdown notes
-- **Diary entry template:** a note from the workspace's `Templates` folder that every new diary entry of that workspace starts with
-- Interface language, timezone and date format, attachments and backlinks at the bottom of a note, spell check, and the keyboard shortcuts
-
-Under **Settings > Markdown**, you can configure the default view mode, the views the view button of a note goes through (live preview, rich text, split), the editor font, framed and coloured Markdown, and code block line numbers.
+- **Display:** the app font, the size of the text and of the icons, the palette offered when colouring a note, the title of the login page.
+- **Element visibility:** hide the interface elements you do not use, see below.
+- **Sidebar:** the order and the colors of the buttons of the left icon rail (a right-click on one of them opens the color picker too), the note age filter, where the notes without a folder are listed, the dimming of the folders you are not working in.
+- **Note content:** the width of the note, attachment previews, the default image border, where a new task is inserted, code blocks, attachments and backlinks at the bottom of a note, spell check, the command menu shortcut, the place of the formatting toolbar.
+- **Markdown:** the default view mode, the views the view button of a note goes through (live preview, rich text, split), the editor font, framed and coloured Markdown.
+- **Diary:** the format, the template and the date format of new entries.
+- **Sync & history:** Git Sync, the offline notes, and how long revisions are kept (one automatic revision per day beyond the last 24 hours, and the safety revisions per note).
+- **My Account:** the interface language, the timezone and the date format.
 
 The theme is not a card here: the button at the bottom of the left icon rail walks through the themes, and an administrator chooses which ones it offers in **Settings > Admin Tools > Theme list**.
 
@@ -792,7 +775,7 @@ You can set a background image per workspace: open **Settings > Workspaces** and
 
 Poznote allows you to declutter the interface by hiding elements you don't use.
 
-Configure it in **Settings > Display > Element visibility**.
+Configure it in **Settings > Element visibility**.
 
 - **Granular Control:** Toggle visibility for home cards, toolbar actions, slash menu items, and more. The creation date badge on notes (**Show creation date**) and the note count next to each folder (**Show folder note counts**) are turned on and off here too.
 - **Per-User:** Each user can have their own unique interface layout.
@@ -982,10 +965,27 @@ data/
 
 Poznote offers several ways to work with the other users of your instance, each person keeping their own account. For a common space (family, friends, a team), share a workspace.
 
-- **Share a workspace**: the owner opens **Settings > Workspaces** and clicks **Share** on the workspace's row (the share icon, or the first entry of its **...** menu), then picks the users. They find the workspace in their own workspace menu, under **Shared with me**, and edit its notes and folders with the full editor, with the same write access as the owner. The owner's other workspaces, settings, trash and backups stay private. In a shared workspace, writing `@username` in a note mentions that person, who finds it on their **Mentions** page. When the instance sends email (SMTP), each member can turn on **Settings > Workspaces > Shared workspace emails** to receive the list of notes the others created, edited or deleted there, a few minutes after the changes happen, or as a summary sent every day at 8:00 or every Monday at 8:00 (in the member's timezone).
+- **Share a workspace**: the owner opens **Settings > Workspaces** and clicks **Share** on the workspace's row (the share icon, or the first entry of its **...** menu), then picks the users. They find the workspace in their own workspace menu, under **Shared with me**, and edit its notes and folders with the full editor, with the same write access as the owner. Next to each name, the owner can pick **Read only** instead of **Can edit**: that person then reads the notes, follows the changes live, opens the attachments and exports a note, and every write is refused, including through the AI assistant. The Dashboard, Tasks, Folders, Diary, Speed dial and Revisions pages, which edit as they go, are not available to them. The owner's other workspaces, settings, trash and backups stay private. In a shared workspace, writing `@username` in a note mentions that person, who finds it on their **Mentions** page. When the instance sends email (SMTP), each member can turn on **Settings > Workspaces > Shared workspace emails** to receive the list of notes the others created, edited or deleted there, a few minutes after the changes happen, or as a summary sent every day at 8:00 or every Monday at 8:00 (in the member's timezone).
 - **Share a note or a folder**: **Share** in the note's menu, or in the folder's menu, creates a link to that note or folder alone. The link can be public, protected by a password, or restricted to some users of the instance, who sign in to open it, and it can allow editing. The **Shares** page of the icon rail lists your shares, and what the others shared with you under **Shared with me**.
 - **Give access to a whole account**: an administrator can let a user open another user's account from **Settings > Admin Tools > User Management**, without transferring its ownership. The user switches to it from the **Accounts** section of the workspace menu.
-- **Editing the same note**: one person edits at a time. When a note is locked, the read-only banner offers to **take over**: the previous editor's screen turns read-only and their unsaved changes stay in their browser, offered again once the note is free. An open note picks up changes made elsewhere within a few seconds. For a **Markdown** note with unsaved edits on both sides, the two sets of changes are merged automatically when they touch different lines, and a banner lets you choose when they overlap. Rich-text notes are never merged, you choose which version to keep. Keep scripts and other code in fenced code blocks (```` ``` ````): raw HTML outside a code block is sanitized on save, which can make an otherwise clean merge look like a conflict.
+- **Editing the same note**: one person edits at a time. A note that is only open for reading blocks no one: the lock is taken by the first change and given back after 15 seconds without changes. When a note is locked, the read-only banner offers to **take over**: the previous editor's screen turns read-only and their unsaved changes stay in their browser, offered again once the note is free. An open note picks up changes made elsewhere within a few seconds. For a **Markdown** note with unsaved edits on both sides, the two sets of changes are merged automatically when they touch different lines, and a banner lets you choose when they overlap. Rich-text notes are never merged, you choose which version to keep. Keep scripts and other code in fenced code blocks (```` ``` ````): raw HTML outside a code block is sanitized on save, which can make an otherwise clean merge look like a conflict.
+
+## Speed dial
+
+The Speed dial view turns notes into a page of link tiles, made to be your browser's start page.
+
+<p align="center">
+  <img src="docs/speed-dial.gif" alt="Speed dial demo" width="100%">
+</p>
+
+Give a note the `speed-dial` tag, or choose **Add to speed dial** in the menu of a note or a folder (for a folder, all its notes, subfolders included). Open the view with the lightning icon of the left icon rail.
+
+- **One link or none:** the note is a tile that opens this link, or the note itself. Its icon is the first image of the note, otherwise the site's icon, otherwise the first letter of the title.
+- **Several links:** the note is a group of tiles named after the note, with one tile per link. A horizontal line (`----`) starts a new row, and a link around an image uses it as icon: `[![GitHub](https://example.com/icon.png)](https://github.com)`.
+- **Group name:** a click opens the note, a right-click changes the color of its label.
+- **Several speed dials:** **New speed dial** creates another one, and pills switch between them (for example Work and Home). Each one is a tag, such as `speed-dial-Work`, with its own background image. A right-click on a pill renames or deletes it: deleting keeps the notes. The menus of notes and folders then offer **Add to a speed dial**, with the list of speed dials beside it: a tick shows the ones they are on, and a click adds or removes.
+- **Arrange the view:** drag tiles and groups to move them, and change their size with the button next to the filter. The **...** menu at the bottom right sets a background image, and the eye button hides what you do not need.
+- **Browser start page:** use `speed_dial.php?workspace=Name&focus=1` after your Poznote address. `focus=1` also hides the icon rail.
 
 ## Activity Log
 
@@ -1091,7 +1091,7 @@ Each option is detailed below, and individual notes can also be exported on thei
 
 <a id="complete-backup"></a>
 <details>
-<summary><strong>Complete Backup to Poznote zip</strong></summary>
+<summary><strong>Backup to a Poznote ZIP file</strong></summary>
 <br>
 
 Single ZIP containing database, all notes, and attachments for all workspaces:
@@ -1104,7 +1104,7 @@ The archive is built in the background by a worker process, not during the reque
 
 #### Per-User vs Complete Backups
 
-All the methods above produce **per-user backups**: an archive contains only the data belonging to one account (its database, notes and attachments). Every user can back up and restore their own account, administrators can pick any account.
+All the methods above produce **per-user backups**: an archive contains only the data belonging to one account (its database, notes and attachments). Every user can back up and restore their own account, administrators can pick any account. An administrator's archive also carries the instance logo, if one was uploaded, and restoring it into an administrator account puts the logo back.
 
 A **complete system backup**, including the master configuration (accounts, global settings, shared links) and every user at once, is made by copying the entire `/data` directory:
 
@@ -1117,20 +1117,24 @@ tar -czvf poznote-full-backup.tar.gz data/
 
 <a id="local-backups"></a>
 <details>
-<summary><strong>Scheduled backups to a local folder</strong></summary>
+<summary><strong>Scheduled backups to a folder on the server</strong></summary>
 <br>
 
-Administrators can have complete backup archives (one ZIP per user, identical to the Complete Backup download) saved into a folder of the server, manually or automatically on a schedule, with only the most recent ones kept. It needs nothing outside Poznote: no bucket, no cron job, no script.
+Administrators can have complete backup archives (one ZIP per user, identical to the one downloaded by "Backup to a Poznote ZIP file") saved into a folder of the server, manually or automatically on a schedule, with only the most recent ones kept. It needs nothing outside Poznote: no bucket, no cron job, no script.
 
-Configure it in **Settings > Local Backups** (administrators only).
+Configure it in **Settings > Server Backups** (administrators only).
 
-- **Backup folder**: An absolute path on the server (inside the container with Docker). Left empty, the archives go to `data/backups`, which is already part of the data volume. The folder is created if needed and must be writable by the web server user.
-- **User selection**: Checkboxes choose which users are covered by the backups. Everyone is checked by default, and while everyone is checked, new accounts are included automatically.
-- **Manual backups**: A "Back up now" button saves a fresh archive for each selected user, one user at a time, with per-user progress. It works even when automatic backups are off.
-- **Automatic backups**: When enabled, a background worker backs up the selected users on the chosen frequency (daily, weekly, or monthly). The first run happens within a few minutes of enabling, the next ones after the chosen interval. The page shows the result of the last run and the date of the next one.
-- **Retention**: Only the most recent N archives are kept per user, older ones are deleted from the folder after each backup (0 keeps everything).
-- **Browsing**: The page lists the archives currently in the folder, with download and delete actions.
-- **Restore**: Archives are stored under `{user id}/` in the backup folder and can be restored with the standard [Restore / Import](#restore--import) page.
+- **Configuration**: The backup folder and the retention, shared by the automatic and the manual backups.
+  - **Backup folder**: An absolute path on the server (inside the container with Docker). Left empty, the archives go to `data/backups`, which is already part of the data volume. The folder is created if needed and must be writable by the web server user.
+  - **Retention**: Only the most recent N archives are kept per user, older ones are deleted from the folder after each backup (0 keeps everything).
+- **Automatic backups**: When enabled, a background worker backs up the users checked in this box on the chosen frequency (daily, weekly, or monthly). Everyone is checked by default, and while everyone is checked, new accounts are included automatically. The first run happens within a few minutes of enabling, the next ones after the chosen interval. The box shows the result of the last automatic run and the date of the next one.
+- **Manual backups**: The manual backup box has its own user checkboxes, nothing checked by default, and a "Back up now" button that saves a fresh archive for each checked user, one user at a time, with per-user progress. This selection is not saved and does not change the automatic backups, which may even be off.
+- **Browsing**: The page lists the archives currently in the folder. The actions menu of each archive downloads it, restores it into the account it belongs to, or deletes it.
+- **Access for users**: Archives are stored under `{user id}/` in the backup folder. Three switches, all off by default, open the folder to the users:
+  - **Allow users to back up their account** adds a "Backup to a folder on the server" section to the Backup / Export page of every user, placed before the S3 one. Each user can save a backup of their own account into the folder, then download their archives from the actions menu of each one. These archives count toward the retention limit like the others.
+  - **Allow users to delete their archives**: while it is off, the Delete entry of that menu is greyed out, so users cannot remove the archives of their account, including those of the automatic backups. The retention limit still prunes the oldest ones.
+  - **Allow users to restore their account** adds a "Restore from a folder on the server" section to the [Restore / Import](#restore--import) page of every user who has archives in the folder. While it is off, those users see a message asking their administrator to restore an archive for them or to enable restoring.
+  - Administrators can always do both, and restore any archive from the list. A downloaded archive can still be restored with "Restore from a Poznote ZIP backup".
 - **Account deletion**: Deleting an account also deletes its archives from the backup folder.
 
 To keep the backups on another disk or on a network share, mount it in the container and enter the container path (`/backups` in this example) as the backup folder:
@@ -1152,7 +1156,7 @@ A folder inside the application itself is refused, apart from `data/backups`. Wh
 <summary><strong>Scheduled backups to an S3 bucket</strong></summary>
 <br>
 
-Administrators can send complete backup archives (one ZIP per user, identical to the Complete Backup download) to an S3-compatible bucket, manually or automatically on a schedule. The configuration is independent from the S3 Attachment Storage one, so backups can target a different bucket or provider.
+Administrators can send complete backup archives (one ZIP per user, identical to the one downloaded by "Backup to a Poznote ZIP file") to an S3-compatible bucket, manually or automatically on a schedule. The configuration is independent from the S3 Attachment Storage one, so backups can target a different bucket or provider.
 
 Configure it in **Settings > S3 Backups** (administrators only).
 
@@ -1164,7 +1168,7 @@ Configure it in **Settings > S3 Backups** (administrators only).
 - **Retention**: Only the most recent N archives are kept per user, older ones are deleted from the bucket after each backup (0 keeps everything).
 - **Browsing**: The page lists the archives currently in the bucket, with download and delete actions.
 - **Restore**: Archives are stored under `backups/{user id}/` in the bucket and can be restored with the standard [Restore / Import](#restore--import) page.
-- **Self-service**: Once the bucket is configured, every user gets an "S3 Backups" section on their Backup / Export page to upload a fresh archive of their own account, and to download or delete their existing archives. A "Restore from S3" section on the Restore / Import page restores their account directly from one of those archives.
+- **Self-service**: Once the bucket is configured, every user gets a "Backup to S3" section on their Backup / Export page to upload a fresh archive of their own account, and to download or delete their existing archives. A "Restore from S3" section on the Restore / Import page restores their account directly from one of those archives.
 - **Tenant isolation**: Two options ("S3 backups on the Backup page" and "S3 restore on the Restore page") disable these self-service sections for non-admin users. They are enforced server-side, so the blocked actions are refused even when called directly.
 
 When attachments are stored in S3 (S3 Attachment Storage), they are included in the archives by default, fetched from the bucket on the fly. An option lets you leave them out of the backups for lighter archives and faster runs.
@@ -1247,7 +1251,7 @@ Poznote provides flexible restoration options through the web interface (**Setti
 
 <a id="complete-restore"></a>
 <details>
-<summary><strong>Complete Restore from Poznote zip backup</strong></summary>
+<summary><strong>Restore from a Poznote ZIP backup</strong></summary>
 <br>
 
 Upload the complete backup ZIP to restore everything:
@@ -1259,7 +1263,7 @@ There is no practical size limit. The archive is uploaded in slices (a slice tha
 
 Restoring from an S3 bucket (see [S3 Backups](#s3-backups)) runs as the same background job, so fetching a large archive from the bucket and restoring it does not depend on a request staying alive either.
 
-If the upload is not possible at all, the Restore / Import page also offers a direct copy fallback: copy the archive into the Poznote container at exactly `/tmp/backup_restore.zip` over SSH, reload the page, and restore from there.
+If the upload is not possible at all, the Restore / Import page also offers a fallback, "Restore by direct copy": copy the archive into the Poznote container at exactly `/tmp/backup_restore.zip` over SSH, reload the page, and restore from there.
 
 </details>
 
@@ -1395,7 +1399,7 @@ The notes you modified in the last 5 days are kept in each browser where you use
 <summary><strong>Offline export</strong></summary>
 <br>
 
-The **📦 Complete Backup** creates a standalone offline version of your notes. Simply extract the ZIP and open `index.html` in any web browser. This allows you to read your notes offline, but without the full Poznote functionality, it's a read-only export.
+The **📦 Backup to a Poznote ZIP file** creates a standalone offline version of your notes. Simply extract the ZIP and open `index.html` in any web browser. This allows you to read your notes offline, but without the full Poznote functionality, it's a read-only export.
 
 </details>
 
@@ -1422,17 +1426,17 @@ Server: my-server.com
 │   └── Data: ./poznote-tom/data/
 │
 └── Poznote-Alice
-  ├── Port: YOUR_POZNOTE_API_PORT
-  ├── URL: http://my-server.com:YOUR_POZNOTE_API_PORT
+    ├── Port: 8041
+    ├── URL: http://my-server.com:8041
     ├── Container: poznote-alice-webserver-1
     └── Data: ./poznote-alice/data/
 ```
 
 ## AI Assistant
 
-Poznote includes an integrated AI chat that connects to a local [Ollama](https://ollama.com) or [LM Studio](https://lmstudio.ai) instance, a cloud provider like [Anthropic (Claude)](https://www.anthropic.com) or OpenAI, or any OpenAI-compatible server. It searches and reads your notes to answer questions and, when you ask for it, creates, rewrites and organizes them, within the workspace you opened the chat in.
+Poznote includes an integrated AI chat that connects to a local [Ollama](https://ollama.com) or [LM Studio](https://lmstudio.ai) instance, a cloud provider like [Anthropic (Claude)](https://www.anthropic.com) or OpenAI, or any OpenAI-compatible server. It searches and reads your notes to answer questions, looks at the pictures they hold, and, when you ask for it, creates, rewrites and organizes them, within the workspace you opened the chat in.
 
-An administrator enables it from **Settings → Admin Tools → AI Assistant**, and every profile then gets an **AI assistant** button in the left icon rail. The AI server is called from the Poznote server, never from your browser, so with a local Ollama instance your notes never leave your machine.
+An administrator enables it from **Settings → Admin Tools → AI Assistant** and ticks there the profiles allowed to use it, which administrators always are; each of them then gets an **AI assistant** button in the left icon rail. The AI server is called from the Poznote server, never from your browser, so with a local Ollama instance your notes never leave your machine.
 
 What the assistant can do, choosing a provider and a model, personal API keys, external tools such as a web search (remote MCP servers), and connecting a local server from the Poznote container are covered in the [AI Assistant documentation](docs/AI-ASSISTANT.md). To let an external AI assistant (VS Code Copilot, Claude CLI...) manage your notes instead, see the [MCP Server](#mcp-server) below.
 
@@ -1440,7 +1444,7 @@ What the assistant can do, choosing a provider and a model, personal API keys, e
 
 Turn voice into note text with a speech-to-text server you run yourself. Poznote embeds no speech model: it talks to any server exposing the OpenAI audio API (`POST /v1/audio/transcriptions`), such as a self-hosted Whisper, so the audio never has to leave your machine.
 
-Once an administrator enables it in **Settings → Admin Tools → Transcription**, **Record audio** under **Insert** in the slash menu gains a **Transcribe** button next to **Insert the audio**, and audio attachments get a **Transcribe** button.
+Once an administrator enables it in **Settings → Admin Tools → Transcription** and ticks the profiles allowed to use it, which administrators always are, **Record audio** under **Insert** in the slash menu gains a **Transcribe** button next to **Insert the audio**, and audio attachments get a **Transcribe** button.
 
 Setting up a server, choosing a model, and everything else is in the [Transcription documentation](docs/TRANSCRIPTION.md).
 
