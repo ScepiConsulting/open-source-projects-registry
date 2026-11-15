@@ -9,7 +9,8 @@
   <a href="docs/README.zh-cn.md">简体中文</a> ·
   <a href="docs/README.ko.md">한국어</a> ·
   <a href="docs/README.ja.md">日本語</a> ·
-  <a href="docs/README.ca.md">Català</a>
+  <a href="docs/README.ca.md">Català</a> ·
+  <a href="docs/README.vi.md">Tiếng Việt</a>
 </p>
 <!-- /lang-selector -->
 
@@ -67,7 +68,7 @@ https://poznote.com/press.html
 
 Join the community to ask questions, share feedback or follow the development:
 
-https://discord.gg/fuEV6uqf4N
+https://discord.gg/ADyrkPVMAf
 
 ## Table of content
 
@@ -504,7 +505,7 @@ docker compose pull
 docker compose up -d
 ```
 
-*   **Before switching:** a beta can still contain bugs, so make a [backup](#backup--export) first. Problems can be reported in the [GitHub issues](https://github.com/timothepoznanski/poznote/issues) or on [Discord](https://discord.gg/fuEV6uqf4N).
+*   **Before switching:** a beta can still contain bugs, so make a [backup](#backup--export) first. Problems can be reported in the [GitHub issues](https://github.com/timothepoznanski/poznote/issues) or on [Discord](https://discord.gg/ADyrkPVMAf).
 *   **Updates:** each `docker compose pull` then gets the newest beta, or the stable version once it is released. The update procedure above downloads a new `docker-compose.yml` that uses the stable tags again, so change the two `image` lines once more after that step.
 *   **Back to stable:** a beta can change the database, so going back to an older stable version may not work. Wait for the next stable version, which includes the changes of the beta, then follow the update procedure above.
 
@@ -534,8 +535,10 @@ Passwords are managed through the Poznote web interface, not through `.env`:
 
 - Users can change their own password from **Settings > Change Password**.
 - Administrators can set a custom password for any user or reset it to the default from **Settings > Admin Tools > User Management**.
-- The **Remember me** option keeps the session for 30 days.
+- The **Remember me** option keeps the session for 30 days by default. An administrator can change that from **Settings > Admin Tools > Users & access**, from 1 to 400 days. It applies to password sign-ins only, since an SSO sign-in never gets that cookie.
+- A sign-in lasts 7 days without activity and survives closing the browser. This is what holds an SSO sign-in, which never gets a remember-me cookie, so that an account disabled at the identity provider loses access when its session expires. Set `POZNOTE_SESSION_LIFETIME_DAYS` in `.env` for another whole number of days, from 1 to 400.
 - Changing a password invalidates existing remember-me cookies for that user.
+- **Settings > My Account > Connected devices** lists the browsers currently signed in to your account, with their last activity, and signs out the ones you no longer use.
 
 #### Two-factor authentication
 
@@ -566,7 +569,7 @@ Poznote supports OpenID Connect (authorization code + PKCE) for single sign-on i
 
 #### How it works
 
-1. The login page displays a `Continue with [Provider Name]` button when OIDC is enabled.
+1. The login page displays a `[Provider Name]` button when OIDC is enabled.
 2. Users authenticate with the OIDC authorization code flow secured by PKCE.
 3. Access can be restricted with allowed groups and, if needed, a legacy allowed users list.
 4. After authentication, Poznote links the identity by `sub` (`oidc_subject`), then by a verified email (one set by an admin or synced from the provider, case does not matter). An existing profile is never linked by its username: to link one on its first SSO login, give it the email the provider sends, or paste its OIDC subject, in **Settings > Admin Tools > User Management**. A refused first login logs the subject to paste.
@@ -1137,17 +1140,71 @@ Configure it in **Settings > Server Backups** (administrators only).
   - Administrators can always do both, and restore any archive from the list. A downloaded archive can still be restored with "Restore from a Poznote ZIP backup".
 - **Account deletion**: Deleting an account also deletes its archives from the backup folder.
 
-To keep the backups on another disk or on a network share, mount it in the container and enter the container path (`/backups` in this example) as the backup folder:
+To keep the archives on a NAS or on another disk, see [Backups to a NAS or another disk](#nas-backups).
+
+A folder inside the application itself is refused, apart from `data/backups`. When attachments are stored in S3 (S3 Attachment Storage), they are included in the archives, fetched from the bucket on the fly.
+
+</details>
+
+<a id="nas-backups"></a>
+<details>
+<summary><strong>Backups to a NAS or another disk</strong></summary>
+<br>
+
+The [scheduled backups to a folder on the server](#local-backups) can be written to a NAS or to another disk. Mount it in the container, then enter the container path (`/backups` in the examples below) as the backup folder in **Settings > Server Backups**. Poznote writes to it as the user its web server runs as, `www-data` (uid/gid `82`) with the default image, uid/gid `1000` with the [rootless image](#rootless), so that user must own the folder. Otherwise saving the folder fails with "The backup folder cannot be created or is not writable by the web server".
+
+**Another disk of the host**: Bind-mount a folder of it, and give that folder to the Poznote user with `sudo chown -R 82:82 /mnt/disk2/poznote-backups` (`1000:1000` with the rootless image).
 
 ```yaml
 services:
   webserver:
     volumes:
       - "./data:/var/www/html/data"
-      - "/mnt/nas/poznote-backups:/backups"
+      - "/mnt/disk2/poznote-backups:/backups"
 ```
 
-A folder inside the application itself is refused, apart from `data/backups`. When attachments are stored in S3 (S3 Attachment Storage), they are included in the archives, fetched from the bucket on the fly.
+**An SMB/CIFS share (NAS)**: Docker can mount the share itself with a CIFS volume, with nothing to install or mount on the host. `chown` has no effect on a share, the owner comes from the `uid` and `gid` mount options instead.
+
+```yaml
+services:
+  webserver:
+    volumes:
+      - "./data:/var/www/html/data"
+      - "nas-backups:/backups"
+
+volumes:
+  nas-backups:
+    driver: local
+    driver_opts:
+      type: cifs
+      # IP address of the NAS, then the name of the share
+      device: "//192.168.1.10/poznote-backups"
+      # uid=1000,gid=1000 with the rootless image
+      o: "username=poznote,password=CHANGE_ME,uid=82,gid=82,vers=3.0"
+```
+
+Then run `docker compose up -d` and enter `/backups` as the backup folder.
+
+- Use the IP address of the NAS: depending on the Docker version, a name in `device` may not be resolved.
+- `vers=3.0` suits current NAS. An older one may need `vers=2.1`.
+- The password is written in the compose file and stored with the volume (`docker volume inspect` shows it), so give Poznote its own account on the NAS, with access to this share only.
+- Docker keeps the options a volume was created with. After changing them (uid, password, address), remove the volume so that it is created again. This only forgets the mount, the archives stay on the NAS:
+
+```bash
+docker compose down
+# The volume name starts with the name of the project folder (see docker volume ls)
+docker volume rm poznote_nas-backups
+docker compose up -d
+```
+
+**If the NAS is unreachable when the container starts, Poznote does not start**, and the whole application is down, not only the backups (Docker reports "failed to mount local volume"). If the NAS is not always on, mount the share on the host instead, with `nofail` so that the host and Poznote start without it, then bind-mount `/mnt/nas/poznote-backups` like the folder of another disk above (without the `chown`, the `uid` and `gid` options set the owner). This needs the `cifs-utils` package on the host. The credentials file (`/root/.poznote-nas` here) holds two lines, `username=poznote` and `password=CHANGE_ME`, and should be readable by root only (`chmod 600`):
+
+```
+# /etc/fstab
+//192.168.1.10/poznote-backups /mnt/nas/poznote-backups cifs credentials=/root/.poznote-nas,uid=82,gid=82,vers=3.0,nofail,_netdev 0 0
+```
+
+The container only sees the share if the host mounted it before the container started. If the NAS comes back later, run `docker compose restart`. Leave the mount point itself (the empty folder under the share) owned by root: while the share is missing, the backups then fail with an error shown on the Server Backups page, instead of quietly filling the disk of the host.
 
 </details>
 
@@ -1473,7 +1530,7 @@ The [Apps page](https://poznote.com/apps.html) of the website lists everything a
 
 ## Chrome Extension
 
-The **Poznote URL Saver** is a browser extension that saves the URL, or even a full-page screenshot, of the current page to your Poznote instance with a single click. Install it from the Chrome Web Store: [Install extension](https://chromewebstore.google.com/detail/bmjclfamahegmgillaghhmnbkjebipbh?utm_source=item-share-cb)
+The **Poznote URL Saver** is a browser extension that saves the URL, a screenshot or the text of the current page (the whole article or just the selection, as Markdown) to your Poznote instance with a single click. Install it from the Chrome Web Store: [Install extension](https://chromewebstore.google.com/detail/bmjclfamahegmgillaghhmnbkjebipbh?utm_source=item-share-cb)
 
 The extension connects to your instance with your username and an [app password](#app-passwords). The setup steps are in the [Chrome Extension documentation](docs/CHROME-EXTENSION.md).
 

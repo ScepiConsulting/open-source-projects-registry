@@ -59,7 +59,7 @@ Full guides live in the [Warracker Wiki](https://github.com/sassanix/Warracker/w
 | 🔑 **[OIDC SSO](https://github.com/sassanix/Warracker/wiki/Authentication#-oidc-single-sign-on)** | Single sign-on with providers like Google, GitHub, and Keycloak                                          |
 | 📊 **[Status Dashboard](https://github.com/sassanix/Warracker/wiki/User-Guide#-status-dashboard)** | Visual analytics and stats with charts, tables, and global/user views — including Total Value (in your default currency) and Archived summary cards, plus CSV export of the filtered view |
 | 📦 **[Paperless-ngx Integration](https://github.com/sassanix/Warracker/wiki/Paperless-ngx)** | Store/manage documents directly in Paperless-ngx with file-level control                                 |
-| 📖 **Localization Support**      | [Full multilingual UI with 20 languages](https://github.com/sassanix/Warracker/wiki/User-Guide#languages), RTL support, instant language switching, and native name display |
+| 📖 **Localization Support**      | [Full multilingual UI with 20 languages](https://github.com/sassanix/Warracker/wiki/User-Guide#-languages), RTL support, instant language switching, and native name display |
 
 
 ---
@@ -78,14 +78,14 @@ The essential features are reliable and ready for everyday use. Development is o
 
 **Home Page**
 
-<img width="1214" height="928" alt="Warracker home page with warranty cards" src="https://github.com/user-attachments/assets/0c13e416-42ea-4378-ae50-7addee435e00" />
-
-<img width="1208" height="927" alt="Warracker home page, table view" src="https://github.com/user-attachments/assets/4c5fdd5d-ff43-427d-82a5-45121dd21373" />
+<img src="images/dashboard-grid-2026.png" alt="Warracker home page in grid view with a product photo on every card and every warranty status: Active, Expiring Soon, Expired, Void and Archived" />
 
 
 **Status Dashboard**
 
 <img src="images/status-dashboard-2026.png" alt="Warracker status dashboard with summary cards including Total Value and Void">
+
+More screenshots, including the table view, the card menu, and dark mode, are in the [User Guide](https://github.com/sassanix/Warracker/wiki/User-Guide).
 
 
 ## 🛠️Technology Stack
@@ -98,7 +98,7 @@ The essential features are reliable and ready for everyday use. Development is o
 
 ## 🗺️Roadmap
 
-The current release is **1.0.4**. What's planned next — 1.0.5 and the feature requests under consideration — lives on the [Roadmap](https://github.com/sassanix/Warracker/wiki/Roadmap) page in the wiki. Shipped work is in the [changelog](CHANGELOG.md) and the [releases](https://github.com/sassanix/Warracker/releases).
+The current release is **1.0.6**. What's planned next, 1.0.7 and the feature requests under consideration, lives on the [Roadmap](https://github.com/sassanix/Warracker/wiki/Roadmap) page in the wiki. Shipped work is in the [changelog](CHANGELOG.md) and the [releases](https://github.com/sassanix/Warracker/releases).
 
 ## 🚀Setup
 

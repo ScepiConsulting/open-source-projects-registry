@@ -4,62 +4,75 @@
 
 **Request music. Own everything.**
 
-Self-hosted music requests and discovery with a built-in library and download engine that drives your own clients. No Lidarr. One container.
+DroppedNeedle is a self-hosted music request and discovery app for you and the people you share a server with. Search MusicBrainz, request an album or a single track, and it fetches it through your own slskd or SABnzbd, checks every file and files it in your library. Then play it in the browser, or in Symfonium, Finamp, Feishin and other Subsonic or Jellyfin apps.
 
+One container. No Lidarr.
+
+[![CI](https://github.com/DroppedNeedle/DroppedNeedle/actions/workflows/v3-ci.yml/badge.svg?branch=main)](https://github.com/DroppedNeedle/DroppedNeedle/actions/workflows/v3-ci.yml)
 [![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-blue.svg)](LICENSE)
 [![GitHub Stars](https://img.shields.io/github/stars/DroppedNeedle/DroppedNeedle?label=stars&logo=github&logoColor=white)](https://github.com/DroppedNeedle/DroppedNeedle)
 [![Docker Hub](https://img.shields.io/badge/docker-hub-blue?logo=docker&logoColor=white)](https://hub.docker.com/r/droppedneedle/droppedneedle)
 [![Discord](https://img.shields.io/discord/1356702267809808404?label=discord&logo=discord&logoColor=white)](https://discord.gg/B5suDg7gu2)
-[![Docs](https://img.shields.io/badge/docs-droppedneedle.com-blue)](https://www.droppedneedle.com/)
+[![Docs](https://img.shields.io/badge/docs-read-blue)](docs/README.md)
 
-[Docs](https://www.droppedneedle.com/) | [Discord](https://discord.gg/B5suDg7gu2) | [Issues](https://github.com/DroppedNeedle/DroppedNeedle/issues) | [Sponsor](https://github.com/sponsors/HabiRabbu)
+[Docs](docs/README.md) | [Website](https://www.droppedneedle.com/) | [Discord](https://discord.gg/B5suDg7gu2) | [Issues](https://github.com/DroppedNeedle/DroppedNeedle/issues) | [Sponsor](https://github.com/sponsors/HabiRabbu)
 
 </div>
 
 ---
 
-Search the full MusicBrainz catalogue, request the album or the single track you actually want, and DroppedNeedle takes it from there: it drives your own download client, scores the candidates, verifies every file, and shelves the result in your library. Play it back from Jellyfin, Navidrome, Plex, or local files, or let any Subsonic or Jellyfin app play from you.
-
-> [!NOTE]
-> DroppedNeedle only drives a download client you supply and run yourself over its local HTTP API. It never joins a P2P network, ships no indexers, and hosts no audio. What you fetch, and what your client shares back, is your call and your responsibility.
-
-## Contents
-
-- [See it](#see-it)
-- [Quick start](#quick-start)
-- [What it does](#what-it-does)
-- [Download sources](#download-sources)
-- [Configuration](#configuration)
-- [Troubleshooting](#troubleshooting)
-- [For builders](#for-builders)
-- [Support and license](#support-and-license)
-
----
-
-## See it
-
-<img src="Images/Home.webp" alt="Home page with trending artists, popular albums, and personalized recommendations" width="100%" />
+<img src="Images/Home.webp" alt="Home page with your library, drop imports and popular albums" width="100%" />
 
 <details>
 <summary>More screenshots</summary>
 
 <img src="Images/Discover.webp" alt="Discover page with personalized album recommendations" width="100%" />
-<img src="Images/Library.webp" alt="Library overview with statistics and recent additions" width="100%" />
-<img src="Images/ListeningRoom.webp" alt="Listening Room with local files library stats" width="100%" />
-<img src="Images/Jellyfin.webp" alt="Jellyfin library view" width="100%" />
-<img src="Images/Settings.webp" alt="Settings" width="100%" />
+<img src="Images/Library.webp" alt="Library overview with counts and local files" width="100%" />
+<img src="Images/ListeningRoom.webp" alt="Listening Room deck playing a record" width="100%" />
+<img src="Images/Album.webp" alt="Album page with its edition and tracks" width="100%" />
+<img src="Images/Settings.webp" alt="Settings grouped into Setup, Personalize and System" width="100%" />
 
 </details>
 
----
+> [!NOTE]
+> DroppedNeedle only drives a download client you run yourself. It never joins a P2P network, ships no indexers and hosts no audio. What you fetch, and what your client shares, is your call and your responsibility.
+
+## What it does
+
+- **Requests** for whole albums or single tracks from the MusicBrainz catalog, with an approval queue for the User role.
+- **Downloads** through your slskd, your SABnzbd with Newznab indexers or Prowlarr, or a plugin. It scores the candidates, verifies every file and holds what it isn't sure of.
+- **Wanted and upgrades**: failed and partial requests are searched again until a verified copy shows up, and a better copy replaces a worse one.
+- **Your library**, scanned and identified against MusicBrainz and AcoustID without renaming or retagging anything. Browse, search, rate and play it.
+- **Library Management**, off until you turn it on: Picard-style tags, artwork and file naming behind a preview, with undo.
+- **Drop imports** for music you bought elsewhere: drag in a zip or loose files.
+- **Discovery**: trending, charts, genres, recommendations from ListenBrainz or Last.fm, a discover queue, a weekly mix, new releases from artists you follow, and gig alerts for your cities.
+- **A web player** with a queue, a 10-band EQ, lyrics and live now-playing.
+- **Playlists** mixing your library, Jellyfin, Navidrome, Plex, YouTube and Spotify imports.
+- **Plugins** for more download sources, scrobble targets and purchase links.
+
+Every feature, one line each: [docs/features.md](docs/features.md).
+
+How a request moves:
+
+```mermaid
+flowchart LR
+    A[Request] --> B[Score candidates]
+    B -->|confident| C[Your client downloads]
+    B -->|shaky| P[Parked for review]
+    C --> D[Verify and match files]
+    D -->|clean| E[Library]
+    D -->|unsure| H[Held for review]
+    D -->|bad| Q[Quarantined]
+    Q -. excluded next time .-> B
+```
+
+The engine searches your client, ranks candidates, and accepts a confident match by itself. Close calls wait for review instead of guessing.
 
 ## Quick start
 
-You need Docker, a music library, and a download client. The example below uses slskd; [SABnzbd](https://sabnzbd.org/) with Newznab indexers or Prowlarr works too. DroppedNeedle runs neither for you. See [slskd](#slskd) and [Usenet](#usenet).
+You need Docker, a music library, and a download client. The example below uses slskd; [SABnzbd](https://sabnzbd.org/) with Newznab indexers or Prowlarr works too. DroppedNeedle runs neither for you: see [Download clients](docs/download-clients.md).
 
-### 1. Save this compose file
-
-Images live on [Docker Hub](https://hub.docker.com/r/droppedneedle/droppedneedle) as `droppedneedle/droppedneedle:latest`.
+**1. Save this compose file.** Images are on [Docker Hub](https://hub.docker.com/r/droppedneedle/droppedneedle) as `droppedneedle/droppedneedle`.
 
 ```yaml
 services:
@@ -79,21 +92,16 @@ services:
       - ./config:/app/config
       - ./cache:/app/cache
       - ./plugins:/app/plugins  # omit and installed plugins vanish on recreate
+      - ./imports:/app/imports  # uploads waiting for a match; omit and they vanish on recreate
       # One shared parent mount keeps the library and completed downloads on one
       # boundary so imports move fast. Do not nest extra binds under /data.
       - /path/to/media:/data:rw
     restart: unless-stopped
-    healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8688/health"]
-      interval: 30s
-      timeout: 10s
-      start_period: 10m
 ```
 
-> [!TIP]
-> The full annotated compose, including an optional slskd sidecar, is [docker-compose.example.yml](docker-compose.example.yml).
+The full annotated compose, with an optional slskd sidecar, is [docker-compose.example.yml](docker-compose.example.yml). Every environment variable is in [Configuration](docs/configuration.md).
 
-### 2. Start it
+**2. Start it.**
 
 ```bash
 docker compose up -d
@@ -101,241 +109,52 @@ docker compose up -d
 
 Then open [http://localhost:8688](http://localhost:8688).
 
-### 3. First run
+**3. First run.**
 
 1. Create the first admin account. This happens once.
 2. Add your library path under Settings > Library, using the in-container path (e.g. `/data/music`).
 3. Add your download client under Settings > Download Client, then Test and Save.
-4. Hit Scan on Settings > Library. The scan reads and identifies files without renaming or retagging anything.
-5. Search the catalogue, open an album, and Request it. Watch it land live on the Downloads page.
+4. Press Scan for changes on Settings > Library. The scan reads and identifies files without renaming or retagging anything.
+5. Search the catalog, open an album, and Request it. Watch it land live on the Downloads page.
 
-<details>
-<summary>Updating and the dev tag</summary>
+Bringing in a collection you want filed and tagged? See [Bringing in an existing library](docs/downloads.md#bringing-in-an-existing-library).
 
-Update like any other container:
+To update, run `docker compose pull` and `docker compose up -d`. DroppedNeedle backs up its database before a new version changes it: see [Backups and restore](docs/backups-and-restore.md).
 
-```bash
-docker compose pull
-docker compose up -d
-```
+## Coming from v2
 
-The first boot after an upgrade can take a while on large libraries. DroppedNeedle upgrades a copy of the database, checks it, and only then swaps it in, keeping a backup under `/app/cache/upgrade-backups`. If validation fails it restores the backup instead of starting half upgraded. Check the container log before retrying a newer image.
+Stop v2, switch the image to `:latest` (or a version such as `:v3.0.0`) and start it. It serves an upgrade page that checks first, upgrades your data in place and keeps your v2 files so you can go back.
+Callback addresses for single sign-on, Spotify playlist import and MusicBrainz contributions change, and v2 plugins need porting.
+Follow [Upgrading from v2](docs/upgrading-from-v2.md), and read [What changed in v3](docs/v3-changes.md) first.
 
-A `:dev` tag (`droppedneedle/droppedneedle:dev`) is built from `main` on every push and may break. Pin a commit with `:dev-<short-sha>`.
+## Works with your apps
 
-</details>
+- **Music apps.** DroppedNeedle answers the OpenSubsonic and Jellyfin APIs, so Subsonic apps (Symfonium, Feishin, Arpeggi) and Jellyfin apps (Finamp, Jellify, Manet) can play your library. [Connect your music app](docs/connect-your-app.md) says what to enter.
+- **Media servers.** It plays from Jellyfin, Navidrome, Plex or local files, and reports plays back to your own account there.
+- **Scrobbling.** ListenBrainz and Last.fm, per user.
+- **Sign-in.** Single sign-on through any OpenID Connect provider, and sign-in with Plex or Jellyfin: see [Accounts and sign-in](docs/accounts-and-sign-in.md).
 
----
+## Docs
 
-## What it does
+- [Configuration](docs/configuration.md): environment variables, folders, permissions, where each setting lives, updating.
+- [Download clients](docs/download-clients.md): slskd, SABnzbd and drop imports.
+- [Accounts and sign-in](docs/accounts-and-sign-in.md): roles, single sign-on, Plex and Jellyfin sign-in, recovery.
+- [Connect your music app](docs/connect-your-app.md): Subsonic and Jellyfin apps.
+- [Your library](docs/library.md) and [Library Management](docs/library-management.md).
+- [Requests and downloads](docs/downloads.md) and [Discovery](docs/discovery.md).
+- [Reverse proxy and security](docs/reverse-proxy-and-security.md) and [Backups and restore](docs/backups-and-restore.md).
+- [Troubleshooting](docs/troubleshooting.md).
+- [Plugins](PLUGINS.md) and [Writing a plugin](docs/writing-a-plugin.md).
 
-| Thing | What you get |
-|-|-|
-| Request | Whole albums or single tracks from the MusicBrainz catalogue, with an approval queue for the User role |
-| Wanted | Failed and partial requests get re-searched on their own until a verified copy shows up |
-| Quality | Per-format quality floors, automatic upgrades when a better copy appears, storage caps and quotas |
-| Player | Queue, shuffle, 10-band EQ, embedded lyrics, live now-playing updates |
-| Discovery | Trending, charts, genre browsing, recommendations from your ListenBrainz and Last.fm history, and a weekly mix that can queue up to five missing albums |
-| Live events | Ticketmaster and Skiddle gig alerts for artists you follow, each user with their own cities |
-| Following | New-release radar with optional auto-download, release-type filters, and sidebar badges |
-| Library | Browse, filter, rescan, and remove albums; unmatched files wait in a manual-review queue |
-| Free Music | Internet Archive items under Creative Commons or public-domain licences, licence shown up front, no account or API key, off with one toggle |
-| Drop imports | Drag in a zip or loose files from anywhere you buy music; identified, tagged, and shelved, or held for a manual match |
-| Playlists | Mix Jellyfin, Navidrome, Plex, local, YouTube, and Spotify imports in one place, share read-only with one toggle |
-| Library Management | Optional MusicBrainz Picard-style tags, artwork, and organization behind an admin preview with dry run and typed confirmation. Off until you enable it |
+The full list is in [docs/README.md](docs/README.md).
 
-How a request moves:
+## Contributing
 
-```mermaid
-flowchart LR
-    A[Request] --> B[Score candidates]
-    B -->|confident| C[Your client downloads]
-    B -->|shaky| P[Parked for review]
-    C --> D[Verify files]
-    D -->|clean| E[Library]
-    D -->|bad| Q[Quarantined]
-    Q -. excluded next time .-> B
-```
-
-The engine searches your client, ranks candidates, and auto-accepts a confident match. Close calls park for review instead of guessing. Every file is verified (readable tags, sane duration, optional fingerprint check) before it touches the library, and bad sources get quarantined so they stop winning.
-
-| Direction | What plugs in |
-|-|-|
-| In | Your slskd, your SABnzbd with your Newznab indexers or Prowlarr, Internet Archive free licences, and drop imports. Identity from MusicBrainz and AcoustID, artwork from the Cover Art Archive and AudioDB |
-| Out | Jellyfin, Navidrome, Plex, local files, and YouTube previews, plus OpenSubsonic and Jellyfin APIs so apps like Symfonium, Finamp, Feishin, Amperfy, Jellify, and Manet can play from you |
-| Around | ListenBrainz and Last.fm scrobbling, Spotify playlist import, Ticketmaster and Skiddle gigs, Deezer and iTunes preview clips, and purchase links that put Bandcamp first |
-
----
-
-## Download sources
-
-### slskd
-
-DroppedNeedle talks to your own running slskd over its local HTTP API (`X-API-Key`). You bring slskd; DroppedNeedle drives it.
-
-- Use slskd 0.25.0 or newer (0.25.1 is the verified pin: `slskd/slskd:0.25.1`), with a Soulseek account inside it.
-- Give DroppedNeedle the URL plus API key under Settings > Download Client, then Test and Save. The key is stored encrypted and never logged.
-
-> [!IMPORTANT]
-> Soulseek bans clients that share nothing, so give slskd at least one shared folder or searches and downloads fail. Everything in a shared folder goes out to the network. Choose it like you mean it.
-
-The downloads path is where most installs go wrong. Three rules:
-
-1. Expose slskd's completed-downloads directory to DroppedNeedle read-write under one shared parent mount (e.g. library at `/data/music`, completions at `/data/slskd/complete`).
-2. Point `SLSKD_DOWNLOADS_PATH` at that exact directory, not its parent.
-3. Skip nested binds under `/data`. Each one is a new mount boundary, which drops imports to the slower copy fallback.
-
-Keep slskd's incomplete directory on the same mount as its downloads directory: slskd can report a transfer Completed before a cross-mount move between the two finishes, so a split mount risks verifying half-copied files.
-
-<details>
-<summary>Minimal slskd.yml essentials</summary>
-
-```yaml
-soulseek:
-  username: your-soulseek-username
-  password: your-soulseek-password
-
-shares:
-  directories:
-    - /data/share   # required: share something or the network bans you
-
-directories:
-  downloads: /downloads   # the sidecar path; bind its host dir into DroppedNeedle too
-
-web:
-  authentication:
-    api_keys:
-      droppedneedle:
-        key: choose-a-long-random-key
-```
-
-</details>
-
-### Usenet
-
-The second source is Usenet through SABnzbd. For searching, either add Newznab-compatible indexers one by one (NZBGeek, NZBPlanet, NZB.su, Slug, and others) or point at a Prowlarr that already has them. The engine searches your chosen side, enqueues NZBs in your SABnzbd, and imports finished files through the same scoring, verification, and quarantine pipeline as slskd.
-
-1. Expose SABnzbd's completed-downloads directory read-write, ideally under the same shared parent mount as the library so the [mount rules](#slskd) hold. In SABnzbd, point its Downloads folder setting at the matching path (e.g. `/data/sabnzbd/complete`).
-2. Under Settings > Download Client, enable Usenet and enter your SABnzbd URL and API key.
-3. Under Settings > Indexers / Prowlarr, pick one search backend: add each indexer's URL plus API key, or enter your Prowlarr URL plus API key. Then Test and Save.
-
-slskd and Usenet can run side by side; the source priority control picks who goes first.
-
----
-
-## Configuration
-
-Everything user-editable lives in the web UI and lands in `config/config.json`. Environment is only for container basics:
-
-| Variable | Default | What it is |
-|-|-|-|
-| `PUID` | `1000` | File owner inside the container (run `id` on the host) |
-| `PGID` | `1000` | File group inside the container |
-| `UMASK` | `027` | Creation mask for new files; `002` for trusted group-writable media |
-| `PORT` | `8688` | Port the app listens on |
-| `BIND_HOST` | `auto` | `auto` listens on IPv4 and IPv6, dropping to IPv4 alone where IPv6 is off. Set `0.0.0.0`, `::`, or one interface IP to pin it |
-| `TRUSTED_PROXY_IPS` | `127.0.0.1,::1` | IPs/CIDRs whose `X-Forwarded-*` headers are trusted; point it at your reverse proxy, listing every address family it arrives on |
-| `TZ` | `Etc/UTC` | Container timezone |
-| `SLSKD_DOWNLOADS_PATH` | `/data/downloads/slskd` | Exact in-container path to slskd completions (the compose example uses `/data/slskd/complete`) |
-
-The app answers on IPv4 and IPv6, but Docker still has to publish the port on both. `docker port droppedneedle` should list `0.0.0.0:8688` and `[::]:8688`; if only the first appears, turn on IPv6 for the daemon (`"ipv6"` and `"ip6tables"` in `/etc/docker/daemon.json`). Pinning `BIND_HOST` to one interface IP answers only there: the upgrade readiness probe follows the pin automatically, but the container `HEALTHCHECK` still uses localhost, so keep a wildcard or loopback value unless you check that address yourself.
-
-<details>
-<summary>Permissions and NAS notes</summary>
-
-Keep `027` for a private box. Use `002` when DroppedNeedle and another trusted service in the same group both write the same media. Skip `000`: it makes new files writable by every local account the filesystem allows. `UMASK` shapes new files only; a move can keep the source mode the download client set.
-
-Unraid commonly uses `nobody:users` (PUID 99, PGID 100). Point PUID and PGID at whoever owns the mounted config and cache paths. The container skips ownership changes it cannot make, which covers FUSE, NFS, CIFS, and rootless setups. A read-only config or cache mount refuses to start before anything gets written.
-
-`/app/config` and `/app/cache` must be writable and honor SQLite locking, `fsync`, and atomic replacement. Plain bind mounts, named volumes, local Unraid shares, and TrueNAS datasets with normal permissions all qualify. NFS and SMB mounts only work when they support the same file locking SQLite needs. On Docker Desktop for Windows, prefer named volumes for those two paths.
-
-</details>
-
-| Data | Container path | Notes |
-|-|-|-|
-| Config and database | `/app/config` | Persist it |
-| Cover art and metadata cache | `/app/cache` | Persist it |
-| Plugins | `/app/plugins` | Persist it or installs vanish on recreate |
-| Drop-import staging | `/app/imports` | Optional; without it, large uploads and unmatched files live on the container layer |
-| Media | `/data` | Shared parent for library (`/data/music`) and client completions |
-
-Where things live in the UI:
-
-| Setting | Location |
-|-|-|
-| Library paths, naming template, scan schedule, AcoustID key | Settings > Library |
-| Library Management profiles, previews, recovery | Library Management (admin) |
-| Download clients, indexers, quality tiers, verification, wanted watcher | Settings > Download Client |
-| Subsonic and Jellyfin APIs, app passwords, transcoding | Settings > Connect Apps |
-| Jellyfin | Settings > Jellyfin |
-| Navidrome | Settings > Navidrome |
-| Plex | Settings > Plex |
-| Local files | Settings > Local Files |
-| Last.fm app key (admin, once per instance) | Settings > Last.fm |
-| YouTube API key | Settings > YouTube |
-| Spotify client ID and secret | Settings > Spotify |
-| Ticketmaster and Skiddle keys, sweep scope | Settings > Live Events |
-| Scrobbling and discovery accounts | Profile > Scrobbling & Discovery |
-| Home layout, release types, MusicBrainz source | Settings > Preferences |
-| Users, roles, Jellyfin and Plex user import | Settings > Users |
-| Password breach checking, HSTS | Settings > Security |
-
-Link Last.fm from Profile > Scrobbling & Discovery after the admin saves the instance app key; link ListenBrainz with the token from your ListenBrainz profile. Artist images come from AudioDB (on by default, free key rate limits apply) with proxying and TTLs under Settings > Advanced.
-
-### Users and roles
-
-| Role | Requests | Admin |
-|-|-|-|
-| Admin | Requests start immediately, no approval | Everything: users, approvals, all settings |
-| Trusted | Requests start immediately, no approval | Nothing admin side |
-| User | Requests wait for admin approval | Nothing admin side |
-
-The first account is always admin. Later accounts are created by an admin or automatically on first Jellyfin, Plex, or OIDC sign-in (all start as User). Every login method toggles in the UI; no environment variables involved. Sessions last 30 days and die with the account if an admin deletes it.
-
-<details>
-<summary>Setting up OIDC</summary>
-
-Any provider with the authorization code flow works (Authelia, Keycloak, Authentik, and others):
-
-1. Create a client in your provider with redirect URI `https://your-droppedneedle-url/api/v1/auth/oidc/callback`.
-2. Enter the issuer URL, client ID, and client secret under Settings > Security.
-3. Save. An SSO button appears on the login page.
-
-</details>
-
----
-
-## Troubleshooting
-
-- Downloads finish in the client but never import: `SLSKD_DOWNLOADS_PATH` must point at the exact completions directory, visible read-write. The Download Client page shows the path status and the reason.
-- Separate-mount warning: imports still work through copy-and-remove, which briefly needs room for both copies. One shared `/data` parent with no nested binds restores fast moves.
-- Client connection fails or returns 401: wrong URL or API key. Re-enter both under Settings > Download Client and Test.
-- Searches return nothing or the network drops you: slskd needs shared folders and a healthy Soulseek connection. Leechers get banned.
-- Scan finds nothing or files pile into manual review: check the library path is readable. Untagged files with no fingerprint match need a human.
-
-<details>
-<summary>More fixes</summary>
-
-- Tier-3 fingerprinting stays off until you add an AcoustID API key. Without it, scans use tags and text matching only.
-- MusicBrainz lookups pace at 1 request per second on the official MusicBrainz server. Built-in BrainzMash runs its own local pacing instead. Either way, later scans are incremental, so the first one is the slow one.
-
-</details>
-
----
-
-## For builders
-
-Interactive API docs (Swagger UI) live at `/api/v1/docs` on your instance. Every `/api/v1/*` route takes a Bearer token or the session cookie, everything under `/api/v1/settings/*` also needs Admin, and `/health` stays public for the container check.
-
-Plugins are stable (`api_version = 1`, v0 still loads): Python running in-process with your server's full privileges and no sandbox. Install from a GitHub URL or a copied folder, read the code before you enable it. Nothing is bundled. Contract: [PLUGINS.md](PLUGINS.md). Walkthrough: [docs/PLUGIN-CREATION.md](docs/PLUGIN-CREATION.md).
-
-Bug reports and feature requests go to [Issues](https://github.com/DroppedNeedle/DroppedNeedle/issues), code via PRs. Dev setup, tests, and style rules are in [CONTRIBUTING.md](CONTRIBUTING.md).
-
----
+Bug reports and feature requests go to [Issues](https://github.com/DroppedNeedle/DroppedNeedle/issues), code to pull requests. Dev setup, tests and style rules are in [CONTRIBUTING.md](CONTRIBUTING.md). AI-assisted contributions are welcome: see [Using AI](CONTRIBUTING.md#using-ai).
 
 ## Support and license
 
-Docs: [droppedneedle.com](https://www.droppedneedle.com/). Chat: [Discord](https://discord.gg/B5suDg7gu2). Bugs and ideas: [GitHub Issues](https://github.com/DroppedNeedle/DroppedNeedle/issues).
+Chat: [Discord](https://discord.gg/B5suDg7gu2). Bugs and ideas: [GitHub Issues](https://github.com/DroppedNeedle/DroppedNeedle/issues).
 
 <div align="center">
 
@@ -347,3 +166,7 @@ If DroppedNeedle earns its keep, fuel it. Monthly or one-off, both welcome.
 </div>
 
 DroppedNeedle is [AGPL-3.0](LICENSE). Copyright (c) 2025 DroppedNeedle and contributors. For commercial licensing, write to contact@droppedneedle.com.
+
+The Docker image bundles [FFmpeg](https://ffmpeg.org) under the LGPL, built with libmp3lame and libopus, to transcode FLAC, MP3, Ogg Vorbis, Opus, AAC, ALAC and WAV. Its license files, configure line and source are in `/usr/share/doc/ffmpeg/` inside the image, and libmp3lame's Debian source is in `/usr/share/doc/ffmpeg/lame/`.
+
+The licenses of the Rust crates and web UI packages DroppedNeedle is built from are in `/usr/share/doc/droppedneedle/` inside the image (`NOTICES-server.txt` and `NOTICES-web-ui.txt`), beside DroppedNeedle's own `LICENSE`.

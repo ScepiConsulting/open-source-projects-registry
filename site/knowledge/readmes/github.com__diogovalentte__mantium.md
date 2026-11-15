@@ -19,10 +19,10 @@ Mantium natively supports:
 
 - [Manga Plus](https://mangaplus.shueisha.co.jp)
 - [MangaDex](https://mangadex.org)
-- [MangaHub](https://mangahub.io)
+- [MangaHub](https://mangahub.io): requires [FlareSolverr](https://github.com/FlareSolverr/FlareSolverr), see the [MangaHub notes](#source-specific-notes).
 - [MangaUpdates](https://www.mangaupdates.com/)
 - [RawKuma](https://rawkuma.com/)
-- [KLManga](https://klmanga.zone/)
+- [KLManga](https://klmanga.tips/)
 - [JManga](https://jmanga.locker)
 
 It can also automatically track manga from nearly all sites using the [Custom Manga](#custom-manga) feature.
@@ -197,6 +197,9 @@ Custom manga can automatically detect new chapters by getting a web page and app
 - **Use Browser (optional)**:
   Uses a headless browser if the page requires JavaScript rendering. Mantium waits up to 15 seconds for each selector's element to appear in the page.
   Otherwise, a simple HTTP GET request is used.
+- **Use FlareSolverr (optional)**:
+  Gets the page through [FlareSolverr](https://github.com/FlareSolverr/FlareSolverr), for sites protected by Cloudflare. FlareSolverr opens the page in its own browser, solves the challenge, and returns the HTML after JavaScript runs. It has up to 60 seconds per page. It can't be used together with **Use Browser**.
+  Requires the API environment variable `FLARESOLVERR_ADDRESS`, like `http://flaresolverr:8191`. Presets can also use it.
 
 The page is fetched once, and both selectors are applied to it.
 
@@ -219,10 +222,24 @@ Use the **Test selectors** button in the add and edit forms to see which chapter
 
 By default, the API refuses to get custom manga pages and cover images from private addresses, like `localhost`, `192.168.x.x`, `10.x.x.x` or `169.254.169.254`. This includes redirects and every request made by the browser when **Use Browser** is enabled. It prevents a URL from making the API reach services in your network that aren't meant to be reachable from outside.
 
+With **Use FlareSolverr**, the requests are made by FlareSolverr's browser, so Mantium can only check the page URL before sending it and the final URL FlareSolverr returns, and discards the page if either is private. Redirects in between and the requests the page itself makes (scripts, images, iframes) aren't checked. If that matters in your setup, run FlareSolverr in a network that can't reach your private services. FlareSolverr's own address can be private.
+
 If you track a site hosted in your own network, set the API environment variable `ALLOW_PRIVATE_URLS=true`.
 
 > [!WARNING]
 > Custom mangas whose URL or check URL points to your network don't update until you set `ALLOW_PRIVATE_URLS=true`.
+
+## Proxy
+
+Some sites only answer requests from their own country. To track them, set the API environment variables:
+
+- `PROXY_ADDRESS`: an HTTP proxy that exits in that country, like `http://gluetun:8888` (a [gluetun](https://github.com/qdm12/gluetun) container with its HTTP proxy on). If the proxy requires a login, put it in the address, like `http://user:password@gluetun:8888`, URL-encoding special characters in the password (`@` becomes `%40`).
+- `PROXY_DOMAINS`: the sites that go through it, comma separated, like `bigcomics.jp,cmoa.jp`. Subdomains are included, so `cmoa.jp` also covers `www.cmoa.jp`.
+
+Only custom manga pages and cover images of these domains use the proxy, including **Use Browser** (every request the browser makes) and **Use FlareSolverr** (FlareSolverr's browser is told to use the proxy, so FlareSolverr must be able to reach it). Every other site, and the built-in sources, are reached directly. The proxy address can be private, but a manga URL pointing to the proxy itself is still refused. The sites behind it are checked as described in [Private Addresses](#private-addresses) before each request, but the proxy resolves them again on its side, so only list domains you trust.
+
+> [!WARNING]
+> With **Use FlareSolverr** and a proxy login, FlareSolverr writes the proxy username and password to its own log: at the default `LOG_LEVEL=info`, it logs the body of every request it gets, which includes them. Set `LOG_LEVEL=warning` in FlareSolverr to keep them out of its log, or use a password you don't use anywhere else.
 
 ---
 
@@ -346,6 +363,15 @@ I recommend reading the manga in the other source sites, and when you get to the
 **KLManga and JManga**
 
 These sources do not provide chapter release timestamps. Mantium sets the release time to the current time when you add the manga and when it detects a newly released chapter.
+
+**MangaHub**
+
+MangaHub's site is behind Cloudflare, and its API refuses requests that don't come from the site itself, so Mantium can only get its pages through [FlareSolverr](https://github.com/FlareSolverr/FlareSolverr), a proxy that opens them in a real browser and solves Cloudflare's challenge:
+
+1. Run FlareSolverr, like with Docker: `docker run -d --name flaresolverr -p 8191:8191 ghcr.io/flaresolverr/flaresolverr:latest`.
+2. Set the API environment variable `FLARESOLVERR_ADDRESS` to its address, like `http://flaresolverr:8191`.
+
+Without it, every MangaHub operation fails with a message asking for `FLARESOLVERR_ADDRESS`. With it, each one takes around 10 seconds, as FlareSolverr opens the page in a browser every time. Cover images are still downloaded directly.
 
 **MangaUpdates**
 

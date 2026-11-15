@@ -35,9 +35,9 @@ All of your recipes in one place, and access them from any device.
 
 <img src="Assets/myrecipes.gif"></img>
 
-### Progressive Web App
+### Mobile Apps
 
-Feels native on every device, and can be installed to the homescreen.
+Feels native on every device, with apps on the [App Store](https://apps.apple.com/app/id6529549272) and [Google Play](https://play.google.com/store/apps/details?id=com.recipesage.app).
 
 <img src="Assets/recipe-mobile.gif"></img>
 
@@ -71,12 +71,10 @@ You're welcome to configure or set up your own selfhost config based on this rep
 
 # :bread: License
 
-RecipeSage is dual-licensed.
+For **personal use**, RecipeSage is available under the terms of the [AGPL-3.0 license](https://www.gnu.org/licenses/agpl-3.0.en.html). See [LICENSE.md](LICENSE.md) for the full terms, including what personal use means.
 
-For all **non-commercial usage**, RecipeSage is available for use under the terms of the [AGPL-3.0 license](https://www.gnu.org/licenses/agpl-3.0.en.html).
-
-For all **commercial usage**, RecipeSage is only available for licensing upon request. You may contact me at julian@recipesage.com to request a license.
-Pricing for commercial licenses will depend on usage, and all associated fees/proceeds are intended to support the project and community as a whole.
+All other use, including all **commercial use**, requires a separate license. You may contact me at julian@recipesage.com to request a license.
+Pricing for these licenses will depend on usage, and all associated fees/proceeds are intended to support the project and community as a whole.
 
 # :doughnut: CLA
 
@@ -84,7 +82,7 @@ Contributor license agreement.
 
 This allows RecipeSage to continue to provide the hosted instance, as well as license the API to other projects that may not have compatible licenses with AGPL.
 
-When contributing or suggesting code for RecipeSage, you irrevocably grant RecipeSage all rights to that code. See the [CLA file](docs/CLA.md) in the repo for the complete CLA.
+When contributing or suggesting code for RecipeSage, you grant RecipeSage and recipients of software distributed by RecipeSage a perpetual, irrevocable, non-exclusive license to that code, and you keep all other rights to it. See the [CLA file](docs/CLA.md) in the repo for the complete CLA.
 
 # 🐤 Contributing
 
@@ -119,7 +117,7 @@ Below are some notes for getting setup to contribute code.
 1. Install [Docker](https://docs.docker.com/get-docker/) and [Node](https://nodejs.org/en/)
 2. Clone this repo
 3. Create a `.env` file in the root of the repository using `example.env` as a template. These can be left as placeholders, but the dependent functionality will not work without a real key in place.
-4. Enable corepack so the pinned pnpm version is picked up: `corepack enable`
+4. Install and enable corepack so the pinned pnpm version is picked up: `npm install -g corepack@0.36.0 && corepack enable`
 5. Install dependencies by running `pnpm install` at the root of the repo.
 6. Start the Docker containers by running `docker compose up -d` in the cloned repo
 7. Run database migrations `docker compose exec backend pnpm exec prisma migrate dev`

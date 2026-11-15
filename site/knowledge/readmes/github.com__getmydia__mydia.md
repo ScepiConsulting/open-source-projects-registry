@@ -3,32 +3,100 @@
 [![CI](https://github.com/getmydia/mydia/actions/workflows/ci.yml/badge.svg)](https://github.com/getmydia/mydia/actions/workflows/ci.yml)
 [![Documentation](https://github.com/getmydia/mydia/actions/workflows/ci-docs.yml/badge.svg)](https://docs.mydia.dev)
 [![Code health](https://api.repowise.dev/badge/health/getmydia/mydia.svg)](https://repowise.dev/repo/getmydia/mydia)
-[![repowise](https://api.repowise.dev/badge/wiki/getmydia/mydia.svg)](https://repowise.dev/repo/getmydia/mydia)
 [![TestFlight](https://img.shields.io/badge/TestFlight-Install%20on%20iOS-0D96F6?logo=apple&logoColor=white)](https://testflight.apple.com/join/KFSYxaQP)
+[![Translation status](https://hosted.weblate.org/widget/mydia/svg-badge.svg)](https://hosted.weblate.org/engage/mydia/)
 
-**Your personal media companion, built with Phoenix LiveView**
+Mydia is two open-source apps for movies and TV shows:
 
-Mydia Server is a modern, self-hosted media management platform for tracking, organizing, and monitoring your movies and TV shows.
+- **[Mydia Server](#mydia-server)** is a self-hosted library manager and
+  automated downloader. It replaces a separate Sonarr, Radarr, Prowlarr and
+  Overseerr setup with a single application.
+- **[Mydia Player](#mydia-player)** is a media player for Android, Android TV,
+  iOS, iPadOS, macOS, Windows, Linux and the web. It plays from Plex, Jellyfin,
+  Stash, Mydia Server, local folders and network shares.
 
-> **Warning:** Mydia is in early development (0.x.x). Expect breaking changes. [Report issues](https://github.com/getmydia/mydia/issues) or [request features](https://github.com/getmydia/mydia/issues/new).
+Either app can be used on its own. Mydia Player works with existing Plex or
+Jellyfin servers without Mydia Server installed, and Mydia Server can manage a
+library on disk for any other media player. [Running both together](#better-together)
+adds peer-to-peer remote streaming, shared user accounts and server-side
+transcoding for offline downloads.
+
+> [!TIP]
+> **Help translate Mydia.** Translations are managed on
+> [Weblate](https://hosted.weblate.org/engage/mydia/) in the browser with a free
+> account.
+>
+> <a href="https://hosted.weblate.org/engage/mydia/">
+>   <picture>
+>     <source media="(prefers-color-scheme: dark)" srcset="https://hosted.weblate.org/widget/mydia/287x66-black.png" />
+>     <img src="https://hosted.weblate.org/widget/mydia/287x66-white.png" alt="Translation status" />
+>   </picture>
+> </a>
+
+## Mydia Server
 
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: light)" srcset="screenshots/homepage-light.png" />
-    <img src="screenshots/homepage.png" alt="Mydia Dashboard" width="800" />
+    <img src="screenshots/homepage.png" alt="Mydia Server dashboard" width="800" />
   </picture>
 </p>
 
-## Quick Start
+### Comparison with the *arr stack
 
-**1. Generate secrets:**
+Running a full *arr setup typically means deploying four or five separate
+services and keeping their settings in sync across each one.
+
+| | Mydia Server | The *arr stack |
+|---|---|---|
+| Movies and TV | Single app, library and set of quality profiles | Radarr for movies and Sonarr for TV, configured separately |
+| Indexers | Prowlarr, Jackett, or built-in Cardigann definitions (experimental) | Prowlarr or Jackett |
+| User accounts and requests | Built-in accounts, guest roles and approval workflow | Requires Overseerr or Ombi |
+| Single sign-on | Built-in OIDC support | Local login, or external proxy auth |
+| Configuration | Web UI, YAML file or environment variables | Web UI only |
+| Debrid | Built-in providers alongside torrent and Usenet clients | Requires third-party bridge tools |
+| Remote playback | Direct peer-to-peer streaming to Mydia Player without port forwarding or a VPN | Requires a separate media server |
+
+Download clients, indexers and libraries can be defined in a YAML file or
+environment variables so a new container starts already configured. Settings
+loaded from files or environment variables are shown in the web UI as read-only,
+while remaining settings stay editable in the browser.
+
+### Features
+
+- **Library and metadata.** Scans local folders or S3 buckets and fetches
+  posters, descriptions and episode data from TMDB and TVDB.
+- **Automated downloads.** Monitors missing movies and episodes, selects
+  releases matching your languages, quality profile and custom formats, and
+  upgrades existing files when higher-scoring releases appear.
+  [How release selection works](docs/using/explanation/quality-decisions.md).
+- **Download clients.** Connects to qBittorrent, Transmission, rqbit, SABnzbd,
+  NZBGet and debrid providers.
+- **Requests.** Guest users can request movies and shows for an admin to
+  approve.
+- **Import lists.** Syncs TMDB watchlists, popular and trending lists
+  (experimental).
+- **Plugins.** Runs WebAssembly plugins in a sandbox with explicit user
+  approval for network hosts, events and library access.
+- **Database.** Uses SQLite by default, with optional PostgreSQL support.
+- **Themes and localization.** Includes 14 light and dark themes and
+  community-maintained translations.
+
+| Movies | TV Shows | Series | Calendar |
+|:------:|:--------:|:------:|:--------:|
+| ![Movies](screenshots/movies.png) | ![TV Shows](screenshots/tv-shows.png) | ![Series](screenshots/series.png) | ![Calendar](screenshots/calendar.png) |
+
+### Quick start
+
+Generate two secret keys:
 
 ```bash
 openssl rand -base64 48  # SECRET_KEY_BASE
 openssl rand -base64 48  # GUARDIAN_SECRET_KEY
 ```
 
-**2. Create `docker-compose.yml`:**
+Save the following as `docker-compose.yml`, replace the secret placeholders with
+the generated keys, and change `/path/to/media` to your media directory:
 
 ```yaml
 services:
@@ -52,119 +120,75 @@ services:
     restart: unless-stopped
 ```
 
-**3. Start and access:**
-
-```bash
-docker compose up -d
-```
-
-Open http://localhost:4000 and create your admin account.
-
-## Features
-
-- **Unified Media Management** - Movies + TV shows with TMDB/TVDB metadata
-- **Automated Downloads** - Monitored search, quality profiles, automatic upgrades
-- **Release Ranking** - Picks the right release for you: the right episode, your languages, your quality profile and custom formats
-- **Download Clients** - qBittorrent, Transmission, rqbit, SABnzbd, NZBGet, debrid providers
-- **Indexers** - Prowlarr, Jackett, built-in Cardigann (experimental)
-- **Multi-User** - Admin/guest roles with request workflow
-- **SSO** - Local auth + OIDC/OpenID Connect
-- **Import Lists** - Sync from TMDB watchlists, popular, trending (experimental)
-- **Real-Time UI** - Phoenix LiveView with instant updates
-
-## How Mydia Picks a Release
-
-Automatic and manual search rank releases the same way. Automatic search grabs
-the top one; manual search shows you the list in that order.
-
-```mermaid
-flowchart TD
-    A[Releases found by your indexers] --> B[Drop wrong and unwanted releases]
-    B --> C[Order the rest by what you asked for]
-    C --> D{Who is choosing}
-    D -->|Automatic search| E[Grab the top release]
-    D -->|You, in manual search| F[See the same order and pick]
-```
-
-**Dropped before ranking**
-
-- Fake or malformed release names
-- A different title than the one searched *
-- Tags you blocked
-- Custom formats your profile rejects
-- Sources your profile excludes, such as cam rips *
-- Resolutions below your profile's minimum *
-- Usenet posts too new to be complete
-
-\* Manual search keeps these at the bottom of the list instead.
-
-**Ranking order**, each step only breaking ties left by the one above
-
-1. Right season and episode
-2. Preferred audio language
-3. Resolution, in your profile's order; unlisted resolutions last
-4. Number of preferred audio languages
-5. Custom format score
-6. Quality score: about 60% profile fit (resolution, codec, audio, source,
-   size, HDR), plus seeders or Usenet completeness, plus name match. Torrents
-   with 0 seeders lose 30%.
-
-**Upgrades**
-
-- Found with the same ranking
-- Must beat your current file by the profile's upgrade margin, or add a
-  preferred audio language
-- Checked twice: the release before download, the real file after
-- Your old file is kept until the new one passes
-
-More detail: [Why Mydia Picked That Release](docs/using/explanation/quality-decisions.md)
-and [Custom Formats](docs/configuration/custom-formats.md).
+Run `docker compose up -d`, open http://localhost:4000 and create an admin
+account. See the [how-to guides](https://docs.mydia.dev/latest/using/how-to/)
+for NixOS, PostgreSQL, reverse proxies and OIDC single sign-on.
 
 ## Mydia Player
-
-A cross-platform app that streams your library from anywhere over an encrypted
-peer-to-peer connection. No port forwarding, no VPN.
-
-It can also browse and play from Plex, Jellyfin and Stash servers.
-[Connect Plex, Jellyfin or Stash](https://docs.mydia.dev/latest/using/how-to/connect-other-servers/).
 
 <p align="center">
   <img src="screenshots/player-desktop.png" alt="Mydia Player on the desktop" width="800" />
 </p>
 
+Mydia Player is a client for existing media servers and file shares, similar in
+scope to Infuse. It is open source under the AGPL-3.0, free to use without a
+paid tier, and runs on Android, Android TV, iOS, iPadOS, macOS, Windows, Linux
+and the web.
+
+| | Mydia Player | Infuse |
+|---|---|---|
+| License | Open source (AGPL-3.0) | Proprietary |
+| Price | Free | Free tier; Pro requires a subscription or lifetime purchase |
+| Platforms | Android, Android TV, iOS, iPadOS, macOS, Windows, Linux, web | iOS, iPadOS, tvOS, macOS, visionOS |
+| Servers | Plex (with Home profiles), Jellyfin, Stash, Mydia Server | Plex, Jellyfin, Emby |
+| File sources | Local folders, SMB and WebDAV with metadata matching (beta) | SMB, NFS, WebDAV, FTP and cloud drives |
+| Casting | Chromecast, DLNA and AirPlay | AirPlay |
+| Offline downloads | Supported across all servers; Mydia Server can transcode to smaller sizes first | Supported (Pro) |
+| Continue watching | Combined row across all connected servers | Per library, with Trakt sync |
+| Remote access | Encrypted peer-to-peer connection to Mydia Server without port forwarding or a VPN | Depends on how your server or share is exposed |
+
 | Home | Shows |
 |:----:|:-----:|
 | ![Mydia Player home](screenshots/player-home.png) | ![Mydia Player shows library](screenshots/player-shows.png) |
 
-| Platform | Get it | Notes |
-|---|---|---|
-| Android | [Download APK](https://mydia.dev/download/android) | Allow installs from unknown sources; updates itself afterward, track chosen in Settings |
-| iOS | [Install via TestFlight](https://testflight.apple.com/join/KFSYxaQP) | Needs the TestFlight app |
-| macOS | [Download .dmg](https://mydia.dev/download/macos) | Notarized, updates itself |
-| Windows | `irm https://mydia.dev/install.ps1 \| iex` in PowerShell, or [download installer](https://mydia.dev/download/windows) | Per-user install. The command avoids the SmartScreen prompt the unsigned installer gets |
-| Linux | [Flatpak](https://mydia.dev/download/flatpak) or [.tar.gz](https://mydia.dev/download/linux) | Flatpak recommended |
-| Web | Served by your own Mydia server at `/player` | Nothing to install |
+### Install
 
-**[All platforms and install instructions](https://mydia.dev/download)**
+| Platform | Download | Notes |
+|---|---|---|
+| Android and Android TV | [Download APK](https://mydia.dev/download/android) | Allow installs from unknown sources on first install; updates in-app afterward |
+| iOS | [Install via TestFlight](https://testflight.apple.com/join/KFSYxaQP) | Requires the TestFlight app |
+| macOS | [Download .dmg](https://mydia.dev/download/macos) | Notarized by Apple, with built-in updates |
+| Windows | `irm https://mydia.dev/install.ps1 \| iex` in PowerShell, or [download installer](https://mydia.dev/download/windows) | Per-user install. Running the PowerShell script avoids the SmartScreen prompt shown for the unsigned installer |
+| Linux | [Flatpak](https://mydia.dev/download/flatpak) or [.tar.gz](https://mydia.dev/download/linux) | Flatpak recommended |
+| Web | Served by Mydia Server at `/player` | Included with Mydia Server |
+
+See the [download page](https://mydia.dev/download) for all platforms and
+[Connect Plex, Jellyfin or Stash](https://docs.mydia.dev/latest/using/how-to/connect-other-servers/)
+for setup instructions.
+
+## Better together
+
+When Mydia Player is connected to Mydia Server:
+
+- **Peer-to-peer remote streaming.** The player connects to your server over an
+  encrypted peer-to-peer link without port forwarding, dynamic DNS or a VPN,
+  using a relay if a direct UDP connection is blocked.
+  [How remote access works](docs/using/explanation/remote-access.md).
+- **Transcoded offline downloads.** Mydia Server can transcode movies and
+  episodes to smaller files before sending them to a phone or laptop.
+- **Shared accounts and watch history.** Users sign in to Mydia Player with
+  their Mydia Server credentials, and watch progress is stored per account.
+- **Built-in web player.** Mydia Server serves the web build of Mydia Player at
+  `/player`.
 
 ## Documentation
 
-Full documentation available at **[docs.mydia.dev](https://docs.mydia.dev)**
+Documentation is hosted at **[docs.mydia.dev](https://docs.mydia.dev)**:
 
-- [Tutorials](https://docs.mydia.dev/latest/using/tutorials/) - get Mydia running from scratch
-- [How-to guides](https://docs.mydia.dev/latest/using/how-to/) - install, connect clients and indexers, deploy
-- [Reference](https://docs.mydia.dev/latest/using/reference/) - environment variables, configuration, database, API
-- [Explanation](https://docs.mydia.dev/latest/using/explanation/) - how Mydia works and why
-- [Contributing](https://docs.mydia.dev/latest/contributing/setup/) - development setup
-
-## Screenshots
-
-Shown in the dark theme. Mydia ships light, dark and follow-your-system, and the
-dashboard above switches with your GitHub theme.
-
-| Movies | TV Shows | Series | Calendar |
-|:------:|:--------:|:------:|:--------:|
-| ![Movies](screenshots/movies.png) | ![TV Shows](screenshots/tv-shows.png) | ![Series](screenshots/series.png) | ![Calendar](screenshots/calendar.png) |
+- [Tutorials](https://docs.mydia.dev/latest/using/tutorials/) for initial setup and first library import
+- [How-to guides](https://docs.mydia.dev/latest/using/how-to/) for installation, download clients, indexers and deployment
+- [Reference](https://docs.mydia.dev/latest/using/reference/) for environment variables, configuration files, database options and the API
+- [Explanation](https://docs.mydia.dev/latest/using/explanation/) for architecture, release scoring and remote access
 
 ## Contributing
 
@@ -175,20 +199,29 @@ dashboard above switches with your GitHub theme.
 ./dev mix precommit      # Run all checks
 ```
 
-See the [Development Guide](https://docs.mydia.dev/latest/contributing/setup/) for details.
+See the [Development Guide](https://docs.mydia.dev/latest/contributing/setup/)
+for the server and `player/docs/` for the player.
 
-Want Mydia in your language? See [TRANSLATING.md](TRANSLATING.md) to help translate the interface.
+### Translations
 
-### Documentation
+Mydia Server and Mydia Player are translated on
+[Weblate](https://hosted.weblate.org/projects/mydia/). See
+[TRANSLATING.md](TRANSLATING.md) for terminology and formatting conventions.
 
-Docs are built with [MkDocs](https://www.mkdocs.org/) and [Material for MkDocs](https://squidfunk.github.io/mkdocs-material/). Requires [uv](https://docs.astral.sh/uv/).
+[![Translation status](https://hosted.weblate.org/widget/mydia/multi-auto.svg)](https://hosted.weblate.org/engage/mydia/)
+
+### Documentation site
+
+The documentation site uses [MkDocs](https://www.mkdocs.org/),
+[Material for MkDocs](https://squidfunk.github.io/mkdocs-material/) and
+[uv](https://docs.astral.sh/uv/):
 
 ```bash
-uv sync --project docs            # Install dependencies
+uv sync --project docs               # Install dependencies
 uv run --project docs mkdocs serve   # Serve at http://localhost:8000
 uv run --project docs mkdocs build   # Build static site to /site
 ```
 
 ## License
 
-Built with Elixir & Phoenix
+[AGPL-3.0](LICENSE).

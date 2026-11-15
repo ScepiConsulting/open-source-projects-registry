@@ -23,11 +23,17 @@
 
 <p align="center">
   <a href="https://github.com/ovumcy/ovumcy-web/releases"><img src="https://img.shields.io/github/v/release/ovumcy/ovumcy-web?display_name=tag" alt="Release"></a>
-  <a href="https://go.dev/"><img src="https://img.shields.io/badge/Go-1.27.3+-00ADD8?logo=go" alt="Go Version"></a>
+  <a href="https://go.dev/"><img src="https://img.shields.io/badge/Go-1.27.4+-00ADD8?logo=go" alt="Go Version"></a>
   <a href="https://www.gnu.org/licenses/agpl-3.0"><img src="https://img.shields.io/badge/License-AGPL%20v3-blue.svg" alt="License: AGPL v3"></a>
   <a href="https://github.com/ovumcy/ovumcy-web/pkgs/container/ovumcy-web"><img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fovumcy%2Fovumcy-web%2Fbadges%2Fpulls.json&logo=docker" alt="GHCR pulls"></a>
   <a href="https://hub.docker.com/r/ovumcy/ovumcy-web"><img src="https://img.shields.io/docker/pulls/ovumcy/ovumcy-web" alt="Docker Hub pulls"></a>
   <a href="https://mastodon.social/@ovumcy"><img src="https://img.shields.io/badge/Mastodon-@ovumcy-6364FF?logo=mastodon&logoColor=white" alt="Mastodon: @ovumcy"></a>
+</p>
+
+<p align="center">
+  <a href="https://install-app.yunohost.org/?app=ovumcy"><img src="https://install-app.yunohost.org/install-with-yunohost.svg" alt="Install with YunoHost" height="20"></a>
+  <a href="https://apps.truenas.com/catalog/ovumcy_community/"><img src="https://img.shields.io/badge/TrueNAS-community%20app-0095D5?logo=truenas&logoColor=white" alt="TrueNAS community app"></a>
+  <a href="https://github.com/Start9-Community/ovumcy-startos"><img src="https://img.shields.io/badge/StartOS-community%20package-2E3440" alt="StartOS community package"></a>
 </p>
 
 <p align="center">
@@ -46,7 +52,7 @@ Ovumcy is a menstrual cycle tracker you run on your own server. If the thought o
 
 > ⭐ **If Ovumcy is useful to you, star the repository.** Ovumcy is under active development, and stars are how people looking for a private cycle tracker find it. More ways to help: [Support the Project](#support-the-project).
 
-This README describes the current `main` branch. The latest tagged release is `v2.0.0`.
+This README describes the current `main` branch. The latest tagged release is `v2.2.1`.
 
 ## Contents
 
@@ -73,10 +79,10 @@ docker compose up -d
 
 Then open `http://127.0.0.1:8080`.
 
-The compose file pulls the latest tagged release, `ghcr.io/ovumcy/ovumcy-web:v2.0.0`, from GHCR; no GitHub login is needed, and `pull_policy: always` keeps the tag fresh on every restart. The same image is mirrored to Docker Hub as `docker.io/ovumcy/ovumcy-web` under the same tags and at the same digest. Tagged releases from `v0.7.1` onward publish under these names. `:latest` names the newest stable release (a pre-release tag never moves it); `:main` is the moving pre-release channel built from the tip of `main`, signed the same way but not a release, so pin a release tag for anything you rely on. To run a different tag, set `OVUMCY_IMAGE` in `.env` or on the command line:
+The compose file pulls the latest tagged release, `ghcr.io/ovumcy/ovumcy-web:v2.2.1`, from GHCR; no GitHub login is needed, and `pull_policy: always` keeps the tag fresh on every restart. The same image is mirrored to Docker Hub as `docker.io/ovumcy/ovumcy-web` under the same tags and at the same digest. Tagged releases from `v0.7.1` onward publish under these names. `:latest` names the newest stable release (a pre-release tag never moves it); `:main` is the moving pre-release channel built from the tip of `main`, signed the same way but not a release, so pin a release tag for anything you rely on. To run a different tag, set `OVUMCY_IMAGE` in `.env` or on the command line:
 
 ```bash
-OVUMCY_IMAGE=ghcr.io/ovumcy/ovumcy-web:v2.0.0 docker compose up -d
+OVUMCY_IMAGE=ghcr.io/ovumcy/ovumcy-web:v2.2.1 docker compose up -d
 ```
 
 The base compose file binds to loopback. For a deliberate LAN or private-network bind, set `HOST_BIND_ADDRESS` in `.env` to a specific private IP you control; only compose reads it. Inside the container the server listens on `PORT` on every IPv4 interface, which the port publish needs, so leave `LISTEN_ADDRESS` unset under compose.
@@ -89,12 +95,12 @@ For production-style setups:
 
 > **Upgrading an existing install to v2.0.0 or later? Take the new compose file first.** The new image expects the `ovumcy_fence` volume at `/app/fence`, and the new compose files forward `.env` keys an older copy silently ignored (`REGISTRATION_MODE` among them), so values already sitting in `.env` take effect at the first start. Follow the [Safe Upgrade Procedure](docs/self-hosted.md#safe-upgrade-procedure).
 
-> **Known issues in v2.0.0, until 2.1.0 ships.** Three steps keep a v2.0.0 instance safe:
-> - **Never run the container without the fence volume.** Started with plain `docker run` on a writable container filesystem and no volume at `/app/fence`, v2.0.0 keeps the fence inside the container, and every recreation of the container revokes every local password, recovery code, session and webhook endpoint. The compose file above already runs the container read-only with both volumes; a `docker run` needs `--read-only --tmpfs /tmp -v ovumcy_fence:/app/fence -v ovumcy_data:/app/data`. Fixed in 2.1.0: the image refuses that start instead, naming `CALENDAR_FEED_FENCE_PATH`, and writes nothing.
-> - **Back up only with the server stopped**, and with no `users delete`, `reset-password` or `webhook set` command running. A backup taken while the server ran is restored with the fence file removed, which signs every owner out and revokes every local password on the next start.
-> - **Check the date before you record a day** after signing out or in a new browser: the first page of the session can show the server's date rather than yours.
+> **Upgrading from v2.0.0?** 2.1.0 fixes the issues known in 2.0.0:
+> - **A container without the fence volume is refused.** v2.0.0 started under plain `docker run` on a writable container filesystem with no volume at `/app/fence`, kept the fence inside the container, and revoked every local password, recovery code, session and webhook endpoint on each recreation. 2.1.0 refuses that start, naming `CALENDAR_FEED_FENCE_PATH`, and writes nothing. The compose file above already mounts both volumes; a `docker run` needs `--read-only --tmpfs /tmp -v ovumcy_fence:/app/fence -v ovumcy_data:/app/data`.
+> - **Revocations commit atomically with the fence marker**, so a backup taken with the server stopped restores correctly. Still back up only with the server stopped, and with no `users delete`, `reset-password` or `webhook set` command running: a copy taken while the server ran, on any version, is restored with the fence file removed ([Restoring a backup taken online](docs/self-hosted.md#restoring-a-backup-taken-online)).
+> - **"Today" follows the owner's saved timezone** on the first page of a session, instead of the server's date.
 >
-> Full commands and recovery steps: [Known Issues in 2.0.0](docs/self-hosted.md#known-issues-in-200).
+> An instance already hit by the first issue: [Known Issues in 2.0.0](docs/self-hosted.md#known-issues-in-200).
 
 Running the image with plain `docker run` (Portainer, Watchtower and Kubernetes take the same two mounts) instead of compose? Give it the fence volume as well as the data volume, and **never recreate the container without the fence volume**:
 
@@ -102,7 +108,7 @@ Running the image with plain `docker run` (Portainer, Watchtower and Kubernetes 
 docker run -d --name ovumcy --read-only --tmpfs /tmp \
   -p 127.0.0.1:8080:8080 -e SECRET_KEY="$(openssl rand -hex 32)" \
   -v ovumcy_fence:/app/fence -v ovumcy_data:/app/data \
-  ghcr.io/ovumcy/ovumcy-web:v2.0.0
+  ghcr.io/ovumcy/ovumcy-web:v2.2.1
 ```
 
 Keep the `SECRET_KEY` you generate: a recreated container needs the same one. Without a volume at `/app/fence` the fence would sit on the container's writable layer, which every recreation throws away, and the next start would read the database as a restored backup and revoke every local password. From 2.1.0 the image refuses that start instead, naming `CALENDAR_FEED_FENCE_PATH` — see [Calendar Feed Restore Fence](docs/self-hosted.md#calendar-feed-restore-fence).
@@ -118,22 +124,22 @@ Every published image is Cosign-signed (keyless, via GitHub Actions OIDC — no 
 cosign verify \
   --certificate-identity-regexp '^https://github\.com/ovumcy/ovumcy-web/\.github/workflows/docker-image\.yml@refs/tags/v' \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com \
-  ghcr.io/ovumcy/ovumcy-web:v2.0.0
+  ghcr.io/ovumcy/ovumcy-web:v2.2.1
 
 # 2. SLSA build provenance (GitHub attestation)
-gh attestation verify oci://ghcr.io/ovumcy/ovumcy-web:v2.0.0 --repo ovumcy/ovumcy-web
+gh attestation verify oci://ghcr.io/ovumcy/ovumcy-web:v2.2.1 --repo ovumcy/ovumcy-web
 
 # 3. SBOM attached at build time
-docker buildx imagetools inspect ghcr.io/ovumcy/ovumcy-web:v2.0.0 --format '{{ json .SBOM }}'
+docker buildx imagetools inspect ghcr.io/ovumcy/ovumcy-web:v2.2.1 --format '{{ json .SBOM }}'
 ```
 
 The Docker Hub mirror answers to the same checks: substitute `docker.io/ovumcy/ovumcy-web` for the GHCR name. The mirror is a copy of the signed manifest, not a second build; it is signed on Docker Hub itself by the same workflow identity over the same digest, and the release workflow refuses to report the mirror published until it has run the signature check above against Docker Hub. Details: [SECURITY.md](SECURITY.md#verifying-release-authenticity).
 
-The `v2.0.0` tag is mutable and `pull_policy: always` re-pulls it on every restart, so a one-time check does not by itself guarantee later restarts run the same bytes. To pin the exact image you verified, set `OVUMCY_IMAGE` to its digest instead of the tag:
+The `v2.2.1` tag is mutable and `pull_policy: always` re-pulls it on every restart, so a one-time check does not by itself guarantee later restarts run the same bytes. To pin the exact image you verified, set `OVUMCY_IMAGE` to its digest instead of the tag:
 
 ```bash
 # Resolve the digest of the tag you just verified, then pin it in .env:
-docker buildx imagetools inspect ghcr.io/ovumcy/ovumcy-web:v2.0.0 --format '{{ .Manifest.Digest }}'
+docker buildx imagetools inspect ghcr.io/ovumcy/ovumcy-web:v2.2.1 --format '{{ .Manifest.Digest }}'
 # .env → OVUMCY_IMAGE=ghcr.io/ovumcy/ovumcy-web@sha256:<digest>
 ```
 
@@ -148,7 +154,7 @@ A binary started this way listens on `PORT` (default `8080`) on every IPv4 inter
 
 Requirements:
 
-- Go 1.27.3+
+- Go 1.27.4+
 - Node.js 22+
 
 ```bash
@@ -208,11 +214,11 @@ Up and running? A ⭐ on the repository helps others find Ovumcy.
   </tr>
   <tr>
     <th>Get started quickly</th>
-    <th>Install it on a phone</th>
+    <th>Use it on a phone</th>
   </tr>
   <tr>
     <td><img src="docs/screenshots/register.jpg" alt="Ovumcy registration screen"></td>
-    <td align="center"><img src="docs/screenshots/install-prompt.png" alt="Ovumcy login screen on a phone with the install offer" width="300"></td>
+    <td align="center"><img src="docs/screenshots/dashboard-mobile.jpg" alt="Ovumcy dashboard on a phone, light theme: cycle ring, estimate-qualified ribbon, medical disclaimer and the daily journal" width="300"></td>
   </tr>
 </table>
 
@@ -337,6 +343,10 @@ Yes. The canonical JSON surface lives at `/api/v1/*` and is described in [docs/o
 
 Not much. If you're comfortable with the basics of Docker, the quick start will get you there — the repository ships a `docker-compose.yml` with working defaults, so you're not starting from a blank page.
 
+### Can I use a hosting provider's one-click Ovumcy?
+
+Yes, but those offers are unofficial: no hosting provider is affiliated with the project. The provider can read everything on a server it administers, and its template may install an older release. Read [Third-Party and Managed Hosting](docs/self-hosted.md#third-party-and-managed-hosting) before you choose one.
+
 ### Is Ovumcy a medical product?
 
 No. Ovumcy provides estimates and logs based on recorded data. It is not a medical device and should not be treated as diagnostic or treatment advice.
@@ -423,6 +433,9 @@ go run ./cmd/ovumcy reset-password owner@example.com
 go run ./cmd/ovumcy reset-password --id 7
 go run ./cmd/ovumcy reset-password --full owner@example.com
 go run ./cmd/ovumcy repair symptom-names
+go run ./cmd/ovumcy link-oidc-identity owner@example.com --issuer https://idp.example.com --subject abc123
+go run ./cmd/ovumcy healthcheck
+go run ./cmd/ovumcy readycheck
 ```
 
 - `users create <email>` provisions an owner account, so an install script can set an instance up without opening registration, signing up, then closing it again. Run it once per person for household self-hosting: each owner's data stays isolated by `user_id`. `--skip-if-exists` makes re-runs idempotent (an existing email is skipped, never overwritten). The password never touches argv or the environment: an interactive terminal prompts twice with echo disabled, piped stdin supplies it as the first line. No recovery code is printed unless you pass `--show-recovery-code`, so none leaks into install logs; under `OIDC_LOGIN_MODE=oidc_only` none is issued at all, so run the command with the server's environment. No health data passes through provisioning; each owner completes onboarding on first sign-in.
@@ -432,6 +445,8 @@ go run ./cmd/ovumcy repair symptom-names
 - `reset-password <email>|--id <id>` prompts for a new password, validates it against the password policy, writes its bcrypt hash, and atomically bumps `auth_session_version` so every existing session is invalidated. Use it when an owner has lost both their password and their recovery code. `--id` exists for the same legacy-row reason as `set-email`, and an ambiguous address is refused rather than resolved to whichever row the database returns first. `--full` is the compromise-recovery form: the same write also clears two-factor sign-in and the recovery code and unlinks every OIDC identity, so nothing an intruder enrolled or linked survives the reset.
 - `notify` runs one webhook reminder pass and is meant to be scheduled (cron, systemd timer, Docker one-shot, Task Scheduler), not run continuously; `REMINDER_SCHEDULER_ENABLED` runs the same pass in-process instead. `webhook show|set <email>` inspects or configures an owner's webhook settings from the shell, the same settings the Settings page writes; it has no `--id` form and refuses an ambiguous address. Both: [docs/notifications.md](docs/notifications.md).
 - `repair` lists the offline data repairs the binary carries; each inspects and reports by default and changes nothing until `--apply`. Unlike every other subcommand it opens the database *without* applying migrations, because it exists for the case where a migration is refusing to run — which also stops the server, so there is no application to fix the data in. Today it carries `symptom-names`, for an account holding two symptoms under the same name. Runbook: [docs/self-hosted.md](docs/self-hosted.md#duplicate-rows-that-refuse-a-migration).
+- `link-oidc-identity <email>|--id <id> --issuer <issuer> --subject <subject>` links an OIDC identity to an account that has no working sign-in left (an OIDC-only account whose provider changed); an account that can still sign in links from Settings instead. A new link signs out every session the account had open. Details: [docs/oidc.md](docs/oidc.md).
+- `healthcheck` and `readycheck` are probes, not account tools: each makes an in-process request against `127.0.0.1:$PORT` and exits non-zero on failure, so the shell-free image needs no `curl`. `healthcheck` (`/healthz`) is what the image's health check runs. `readycheck` (`/readyz`) is yours to run on demand to ask whether the process can actually serve; it is deliberately not the container health check. Details: [docs/self-hosted.md](docs/self-hosted.md).
 
 Running the CLI against the shell-free container, and which subcommands need the server's restore fence: [docs/self-hosted.md](docs/self-hosted.md#running-the-operator-cli-against-the-container).
 
@@ -491,7 +506,7 @@ Want to support Ovumcy with a donation? Crypto options (Bitcoin, Monero, USDT, E
 <a id="roadmap" name="roadmap"></a>
 ## Releases
 
-- Latest tagged release: `v2.0.0`.
+- Latest tagged release: `v2.2.1`.
 - Release notes are published via GitHub Releases and [CHANGELOG.md](CHANGELOG.md).
 - Product planning lives in GitHub Issues and the `Ovumcy Roadmap` project board. This README describes functionality that exists today, not roadmap items.
 
@@ -506,3 +521,6 @@ obliges you to make the complete source code of that version available to its us
 
 Third-party software redistributed with the built application (e.g. htmx) is listed with its
 license in [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).
+
+The license covers the code, not the Ovumcy name or logo; how those may be used, including by
+hosting providers, is in [TRADEMARKS.md](TRADEMARKS.md).

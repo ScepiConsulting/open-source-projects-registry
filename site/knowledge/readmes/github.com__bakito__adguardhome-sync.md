@@ -775,6 +775,7 @@ If enabled, the following metrics are available:
 <!-- metrics-doc-start -->
 | Metric | Description |
 | ------ | ----------- |
+| adguard_average_upstream_response_time | This represent the average response time of each upstream in s |
 | adguard_avg_processing_time | This represent the average processing time for a DNS query in s |
 | adguard_home_sync_sync_count_total | Total number of started sync runs |
 | adguard_home_sync_sync_duration_seconds | This represents the duration of the last sync in seconds |
@@ -790,9 +791,12 @@ If enabled, the following metrics are available:
 | adguard_top_blocked_domains | This represent the top bloacked domains |
 | adguard_top_clients | This represent the top clients |
 | adguard_top_queried_domains | This represent the top queried domains |
+| adguard_top_upstreams | This represent the top upstreams |
 <!-- metrics-doc-end -->
 
 ## Video Tutorials
 
 - [Como replicar la configuración de tu servidor DNS Adguard automáticamente - Tu servidor Part #12](https://www.youtube.com/watch?v=1LPeu_JG064) (
   Spanish) by [Jonatan Castro](https://github.com/jcastro)
+- [Dual AdGuard Home Tutorial/Walkthrough for High Availability](https://www.youtube.com/watch?v=lhj-dp2EcEk) (English) by [Dad, the engineer](https://www.youtube.com/@Dad-The-Engineer)
+- [100% Ausfallsicherheit für dein Homelab: AdGuard & NetBird Failover](https://www.youtube.com/watch?v=JzzrlgpAO_o) (German) by [Smart Home Nerd](https://www.youtube.com/@SmartHomeNerd)

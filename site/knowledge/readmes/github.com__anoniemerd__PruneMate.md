@@ -8,7 +8,7 @@
 <p align="center"><em>Docker image & resource cleanup helper, on a schedule!</em></p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-1.3.3-purple?style=for-the-badge"/>
+  <img src="https://img.shields.io/badge/version-1.4.0-purple?style=for-the-badge"/>
   <img src="https://img.shields.io/badge/python-3.12-yellow?style=for-the-badge&logo=python&logoColor=ffffff"/>
   <img src="https://img.shields.io/badge/docker-compose-0db7ed?style=for-the-badge&logo=docker&logoColor=ffffff"/>
   <img src="https://img.shields.io/badge/license-AGPLv3-orange?style=for-the-badge"/>
@@ -56,35 +56,35 @@ A sleek, lightweight web interface to **automatically clean up Docker resources*
 The overall look and feel of the PruneMate dashboard
 
 <p align="center">
-  <img width="400" height="800" src="https://github.com/user-attachments/assets/845405f1-0787-4323-a592-36177e32a035" />
+  <img width="1246" height="1759" alt="afbeelding" src="https://github.com/user-attachments/assets/8afaf51c-0414-4bf1-8851-24f5bfded94a" />
 </p>
 
 ### Authentication page
 The login page, (when enabled in the docker-compose.yaml environment variables)
 
 <p align="center">
-  <img width="400" height="800" src="https://github.com/user-attachments/assets/29ea359c-452e-4e1d-8567-c8fd65b08d4e" /> 
+  <img width="638" height="762" alt="afbeelding" src="https://github.com/user-attachments/assets/4bcfd33f-dee8-4d8a-8f40-5f6c5689b971" />
 </p>
 
 ### External Docker hosts
 Add external Docker hosts via [docker-socket-proxy](https://github.com/Tecnativa/docker-socket-proxy)
 
 <p align="center">
-  <img width="400" height="400" alt="prunemate-cleanup" src="https://github.com/user-attachments/assets/28abdbe4-bd9e-4272-a6fc-24a4a8dc83bb" />
+  <img width="1194" height="521" alt="afbeelding" src="https://github.com/user-attachments/assets/5a2ea525-fa8d-4b45-8b2d-80ef39a0dfc9" />
 </p>
 
 ### Notification Settings
 Set up notifications via Gotify, ntfy.sh, Discord, or Telegram to stay informed about cleanup results.
 
 <p align="center">
-  <img width="400" height="400" alt="prunemate-notifications" src="https://github.com/user-attachments/assets/73a06c4d-fffa-40eb-a010-239d7d364004" /> 
+  <img width="1194" height="521" alt="afbeelding" src="https://github.com/user-attachments/assets/f30d9063-01ca-4916-8c2c-7d0cecd6ab33" />
 </p>
 
 ### Prune preview
 A brief interface that shows which Docker resources will be pruned during the next cleanup run, either manually triggered or scheduled.
 
 <p align="center">
-  <img width="400" height="400" alt="prunemate-preview" src="https://github.com/user-attachments/assets/34fb445d-8956-46e8-84df-b6718db3f556" /> 
+  <img width="1380" height="974" alt="afbeelding" src="https://github.com/user-attachments/assets/f752d64b-5f9d-4355-b7e4-a9fb3579adf9" />
 </p>
 
 
@@ -456,7 +456,7 @@ Click **Run now** and check logs for successful connection to all hosts.
 PruneMate provides a custom API endpoint at `/api/stats` that returns all-time statistics in a format compatible with [Homepage](https://gethomepage.dev/) dashboard widgets.
 
 <p align="center">
-  <img width="400" height="400" alt="prunemate-homepage" src="https://github.com/user-attachments/assets/942169f6-bc16-4cef-8b46-3ac012fe7fec" /> 
+  <img width="658" height="212" alt="afbeelding" src="https://github.com/user-attachments/assets/ae27323a-53d1-4ef3-acfc-a363b7f854de" />
 </p>
 
 ### Setup
@@ -551,10 +551,21 @@ The `/api/stats` endpoint returns the following fields:
 
 ## 📜 Release Notes
 
-## [V1.3.3] - Ferbruary 2026
+## [V1.4.0] - November 2026
 
-### Changed  
-- 🏗️ **New info button** -  A new information button has been added to the newly launched Prunemate.org website.
+### Added
+- 💓 **Health ping for external hosts** - External Docker hosts are now pinged to check their health
+  - Status symbol changes color based on the result of the health check for External Docker hosts
+    - Green = online, red = offline, grey = disabled, amber = checking or status unavailable
+  - New `/hosts/status` endpoint checks all enabled external hosts in parallel; statuses refresh every 60 seconds
+  - Docker connections to remote hosts are now verified with a ping and a 5 second connect timeout, so unreachable hosts wil not run the scheduled prune run
+
+### Changed
+- 🔔 **Shorter, cleaner notifications** - Notifications are more compact and less cluttered
+  - Removed emojis from notification text for a cleaner look across all providers
+  - Per-host results only list the items that were actually pruned
+  - Totals across all hosts are skipped when only one host had deletions, avoiding duplicate information
+- 🎨 **Improved icons** - Updated icons for external hosts and notifications in the PruneMate interface
 
 📖 **[View full changelog](CHANGELOG.md)**
 

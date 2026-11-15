@@ -23,7 +23,7 @@ Without active preservation effort, everything on the internet eventually disapp
 *ArchiveBox is an open source tool that lets organizations & individuals archive both public & private web content while retaining control over their data. It can be used to save copies of bookmarks, preserve evidence for legal cases, backup photos from FB/Insta/Flickr or media from YT/Soundcloud/etc., save research papers, and more...*
 <br/>
 
-> ➡️ Get ArchiveBox with `pip install archivebox>=0.9.0rc0'` on [Linux](#quickstart)/[macOS](#quickstart), or via **[Docker](#quickstart)** ⭐️ on Linux/macOS.
+> ➡️ Get ArchiveBox with `pip install archivebox` on [Linux](#quickstart)/[macOS](#quickstart), or via **[Docker](#quickstart)** ⭐️ on Linux/macOS.
 
 *Once installed, you can interact with it through the: [Browser Extension](https://github.com/ArchiveBox/archivebox-browser-extension), [CLI](#usage), [self-hosted web interface](https://github.com/ArchiveBox/ArchiveBox/wiki/Publishing-Your-Archive), [Python API](https://github.com/ArchiveBox/ArchiveBox/wiki/Usage#python-shell-usage), or [filesystem](#static-archive-exporting).*
 
@@ -379,10 +379,9 @@ See <a href="#cli-usage">below</a> for usage examples using the CLI, Web UI, or 
 </a> (USD $10-50+/mo, <a href="https://fly.io/docs/hands-on/start/">instructions</a>)</li>
 <li><a href="https://railway.app/template/2Vvhmy">
  <img src="https://img.shields.io/badge/Unmanaged_App-Railway-%23A11BE6.svg?style=flat" height="22px"/>
-</a> (USD $0-5+/mo)</li>
+</a> (USD $1-5+/mo)</li>
 <li><a href="https://aws.amazon.com/marketplace/pp/Linnovate-Open-Source-Innovation-Support-For-Archi/B08RVW6MJ2"><img src="https://img.shields.io/badge/Unmanaged_VPS-AWS-%23ee8135.svg?style=flat" height="22px"/></a> (USD $60-200+/mo)</li>
 <li><a href="https://azuremarketplace.microsoft.com/en-us/marketplace/apps/meanio.archivebox?ocid=gtmrewards_whatsnewblog_archivebox_vol118"><img src="https://img.shields.io/badge/Unmanaged_VPS-Azure-%237cb300.svg?style=flat" height="22px"/></a> (USD $60-200+/mo)</li>
-<li><a href="https://repocloud.io/details/ArchiveBox/"><img src="https://d16t0pc4846x52.cloudfront.net/deploylobe.svg" alt="Deploy on RepoCloud" height="22px"/></a> (USD $3-50+/mo)</li>
 <br/>
 <sub><i>Referral links marked 🎗 provide $5-10 of free credit for new users and help pay for our <a href="https://demo.archivebox.io">demo server</a> hosting costs.</i></sub>
 </ul>
@@ -1243,11 +1242,14 @@ We use the [ArchiveBox GitHub Wiki](https://github.com/ArchiveBox/ArchiveBox/wik
 - [Cookies & Sessions Setup](https://github.com/ArchiveBox/ArchiveBox/wiki/Chromium-Install#setting-up-a-chromium-user-profile) (archiving sites that require logins)
 - [Setting up the Search Backends](https://github.com/ArchiveBox/ArchiveBox/wiki/Setting-up-Search) (choosing ripgrep, Sonic, or FTS5)
 - [Setting up Local/Remote Storages](https://github.com/ArchiveBox/ArchiveBox/wiki/Setting-up-Storage) (S3/B2/Google Drive/SMB/NFS/etc.)
+- [Native OIDC, OAuth, and SAML SSO](https://github.com/ArchiveBox/ArchiveBox/wiki/Setting-up-Authentication#saml--oauth2--openid-authentication) (optional django-allauth integration)
 - [Setting up Authentication & Permissions](https://github.com/ArchiveBox/ArchiveBox/wiki/Setting-up-Authentication) (SSO/LDAP/OAuth/API Keys/etc.)
 - [Publishing Your Archive](https://github.com/ArchiveBox/ArchiveBox/wiki/Publishing-Your-Archive) (sharing your archive server with others)
 - [Chromium Install Options](https://github.com/ArchiveBox/ArchiveBox/wiki/Chromium-Install) (installing and configuring ArchiveBox's Chrome)
 - [Upgrading or Merging Archives](https://github.com/ArchiveBox/ArchiveBox/wiki/Upgrading-or-Merging-Archives)
 - [Troubleshooting](https://github.com/ArchiveBox/ArchiveBox/wiki/Troubleshooting)
+
+New SSO accounts are administrators. The legacy `DEFAULT_USER_PERMISSIONS` setting is no longer supported, including `none`. Registration is disabled by default; when enabled, `REGISTRATION_MODE=approval` keeps new accounts inactive until an administrator approves them. `REGISTRATION_MODE=open` activates new administrator accounts immediately.
 
 ## Developers
 
@@ -1527,3 +1529,40 @@ Copy a similar plugin as a template to modify, then open a new PR to add it in t
 <hr/>
 <i>✨ Have spare CPU/disk/bandwidth after all your 网站存档爬 and want to help the world?<br/>Check out our <a href="https://github.com/ArchiveBox/good-karma-kit">Good Karma Kit</a>...</i>
 </div>
+
+### Folders, importers, and query exports
+
+`archivebox folder` provides `create`, `get`, `list`, `update`, `delete`, `rules`,
+and `move-snapshots`. Smart folders are native Folder records with a JSON `rules`
+tree; `folder rules` describes the supported fields, operators, and ordering.
+Updates validate cycles and rule references through the same model as the UI.
+Deleting a folder preserves captures. Folder lists support `--format csv|tsv|json|jsonl`.
+
+```bash
+archivebox folder create Reading
+archivebox folder create News --rules '{"field":"domain","lookup":"exact","value":"news.ycombinator.com"}'
+archivebox folder list --format csv
+archivebox list --folder-id FOLDER_UUID --format jsonl
+archivebox list --export-query 'folder=FOLDER_UUID&q=research&search_mode=meta' --format html_zip --output /absolute/path/export
+archivebox list --export-query 'folder=FOLDER_UUID' --format wacz --output /absolute/path/wacz-export
+```
+
+The authenticated REST API exposes `/api/v1/core/folders` (GET/POST),
+`/api/v1/core/folder/{id}` (GET/PATCH/DELETE), `/api/v1/core/folders/rules` (GET),
+and `/api/v1/core/folders/move-snapshots` (POST). Lists accept `format=csv|tsv|jsonl|json`.
+Snapshot lists accept `folder_id` for regular and smart membership. Snapshot and
+Crawl PATCH accept `folder_id`, including explicit `null` to clear it.
+
+Snapshot metadata exports use `/api/v1/core/snapshots/export/{format}`;
+POST to the same route starts a static ZIP or unified WACZ job. Export filters
+accept the snapshot view query string (including folder, search, domain, tags,
+and visibility); `folder_id`, `search`, and `status` also accept API spellings.
+Job responses include status, download, and cancellation URLs. ZIP/WACZ exports
+preserve the existing permission checks and native Process lifecycle.
+CSV/JSONL snapshot records include folder, owner, and persona IDs alongside names.
+Snapshot REST responses expose `persona_name`; `persona` contains the same value.
+
+`archivebox importer` exposes source CRUD, catalog discovery, queued actions, and
+run history. See [Importers](https://github.com/ArchiveBox/ArchiveBox/blob/dev/archivebox/importers/README.md) for commands and REST
+endpoints. MCP exposes `folder` and `importer` as native action tools; snapshot
+export options are available through its existing `snapshot` list action.

@@ -136,15 +136,16 @@ curl -fsSL https://raw.githubusercontent.com/Higangssh/homebutler/main/install.s
 brew install Higangssh/homebutler/homebutler
 
 # Or as a container — the hub that reaches your machines over SSH
-docker run -d -p 8080:8080 -v ~/.config/homebutler:/config -v ~/.ssh:/root/.ssh:ro \
-  ghcr.io/higangssh/homebutler serve --host 0.0.0.0 --token "$(openssl rand -hex 16)"
+docker run -d --name homebutler -p 8080:8080 -v ~/.config/homebutler:/config -v ~/.ssh:/root/.ssh:ro \
+  -e HOMEBUTLER_TOKEN="$(openssl rand -hex 16)" ghcr.io/higangssh/homebutler
+docker exec homebutler printenv HOMEBUTLER_TOKEN   # the token, to sign in to the dashboard
 
 # Interactive setup — add your servers in seconds
 homebutler init
 ```
 
 Or as a container, reaching your machines over SSH — [docs/docker.md](docs/docker.md):
-`docker run -v ~/.config/homebutler:/config -v ~/.ssh:/root/.ssh:ro ghcr.io/higangssh/homebutler`
+`docker run -p 8080:8080 -e HOMEBUTLER_TOKEN=… -v ~/.config/homebutler:/config -v ~/.ssh:/root/.ssh:ro ghcr.io/higangssh/homebutler`
 
 Use it right away:
 
@@ -252,6 +253,7 @@ homebutler watch add nginx              # Interactive: choose Docker / systemd /
 homebutler watch add --kind docker nginx          # or specify directly
 homebutler watch add --kind systemd nginx.service
 homebutler watch add --kind pm2 my-api
+homebutler watch add --kind systemd web --unit nginx.service   # listed as web, checked as nginx.service
 homebutler watch list                   # See what you're watching
 ```
 
@@ -657,6 +659,13 @@ homebutler serve install      # Let the host keep it running
 
 </details>
 
+### In Homepage
+
+Already run [Homepage](https://gethomepage.dev)? One `customapi` snippet in
+`services.yaml` puts a homebutler card on it: needs attention, changes since
+the last snapshot, containers running and stopped.
+[The snippet →](docs/web-dashboard.md#in-a-homepage-dashboard)
+
 ### 🖥️ TUI Dashboard
 
 <p align="center">
@@ -768,6 +777,20 @@ curl -fsSL https://raw.githubusercontent.com/Higangssh/homebutler/main/install.s
 ```
 
 Auto-detects OS/architecture, downloads the latest release, and installs to PATH.
+macOS and Linux only; on Windows, use the zip below.
+
+### Windows
+
+Download `homebutler_<version>_windows_amd64.zip` (or `_windows_arm64.zip`)
+from the [latest release](https://github.com/Higangssh/homebutler/releases/latest),
+extract `homebutler.exe`, and put it in a folder on your `PATH`.
+`homebutler upgrade` replaces it with the next release's. The npm package
+needs Windows 10 version 1803 or later, whose `tar.exe` it extracts the zip with.
+
+On Windows, `status` and what is built on it read this machine, and `ports` and
+`processes` say they are not supported. Servers in your config are reached
+over SSH as from any other machine, with keys read from
+`C:\Users\<you>\.ssh` ([configuration](docs/configuration.md)).
 
 ### npm (MCP server)
 
@@ -779,6 +802,17 @@ Downloads the Go binary automatically. This package publishes one command,
 `homebutler-mcp`, and it starts the MCP server — `npx -y homebutler@latest`
 launches that, not the CLI. For the command line, use one of the other
 installs above.
+
+### Claude Desktop extension (MCP server)
+
+Download `homebutler_<version>_darwin_arm64.mcpb` (Apple silicon),
+`homebutler_<version>_darwin_amd64.mcpb` (Intel Mac),
+`homebutler_<version>_windows_amd64.mcpb` (Windows) or
+`homebutler_<version>_windows_arm64.mcpb` (Windows on Arm) from the
+[latest release](https://github.com/Higangssh/homebutler/releases/latest) and
+open it, or drag it onto Claude Desktop's Settings → Extensions. The binary is
+inside, so nothing else needs installing. It starts read-only; see
+[the MCP docs](docs/mcp-server.md#claude-desktop-extension) to allow more.
 
 ### Go Install
 
@@ -937,7 +971,8 @@ homebutler serve uninstall      # and take it back
 
 The installed unit records the address and never the token — that comes from
 `web.token` in the config file, because `--token` is visible in `ps` to every
-user on the machine.
+user on the machine. In a container, set `HOMEBUTLER_TOKEN` instead; it is used
+when neither of the others is set, and never written to the config.
 
 📖 **[Web dashboard details →](docs/web-dashboard.md)**
 

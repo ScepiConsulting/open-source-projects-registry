@@ -104,6 +104,12 @@ rm -rf folderhost-linux-amd64.tar.gz
 
 ---
 
+## One-Click Deploy
+
+[![Deploy on RepoCloud](https://d16t0pc4846x52.cloudfront.net/deploylobe.svg)](https://repocloud.io/details/FolderHost/)
+
+---
+
 ## Documentation
 
 There is a simple documentation page that explains how to use FolderHost. You can access it from the website of the [FolderHost](https://folderhost.org). The program itself is so simple. There is basically nothing to explain. The configuration file has it's own comments describing what each field does. If you have any additional questions, you can open an issue or discussion on GitHub. I usually reply in a few hours but it might take a day or two depending on my schedule.
@@ -274,8 +280,11 @@ The current license is [GPL-3.0 License](LICENSE). I like open-source things, so
 Built with ❤️ by [MertJSX](https://github.com/MertJSX)
 
 ### Contributors
-- Simeon / @simeonnv *(Github: https://github.com/simeonnv)*
-- Ömer Açıkgöz / @Omeracix *(Github: https://github.com/Omeracix)*
+- cosark *(Github: [@cosark](https://github.com/cosark))*
+- HyunJoong KIM *(Github: [@hjkim-secutest](https://github.com/hjkim-secutest))*
+- HackChang *(Github: [@hackchang](https://github.com/hackchang))*
+- Simeon *(Github: [@simeonnv](https://github.com/simeonnv))*
+- Ömer Açıkgöz *(Github: [@Omeracix](https://github.com/Omeracix))*
 
 ### Tech Stack:
 - Backend: Go

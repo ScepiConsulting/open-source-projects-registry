@@ -9,7 +9,7 @@
   <a href="https://www.gnu.org/licenses/agpl-3.0"><img alt="AGPL v3" src="https://img.shields.io/badge/License-AGPL_v3-blue.svg"></a>
   <a href="https://github.com/murtaza-nasir/speakr/actions/workflows/docker-publish.yml"><img alt="Docker Build" src="https://github.com/murtaza-nasir/speakr/actions/workflows/docker-publish.yml/badge.svg"></a>
   <a href="https://hub.docker.com/r/learnedmachine/speakr"><img alt="Docker Pulls" src="https://img.shields.io/docker/pulls/learnedmachine/speakr"></a>
-  <a href="https://github.com/murtaza-nasir/speakr/releases/latest"><img alt="Latest Version" src="https://img.shields.io/badge/version-0.10.19--alpha-brightgreen.svg"></a>
+  <a href="https://github.com/murtaza-nasir/speakr/releases/latest"><img alt="Latest Version" src="https://img.shields.io/badge/version-0.10.22--alpha-brightgreen.svg"></a>
 </p>
 
 <p align="center">
@@ -83,6 +83,7 @@ These apps were built by members of the community for use with your own Speakr s
 |---|---|---|
 | [Minutes for Speakr](https://github.com/Inrego/SpeakrApp) | Android, Windows | Recording on the device with upload to Speakr, including automatic recording and automatic folder uploads |
 | [MeetingRecorder](https://github.com/Feridoun/MeetingRecorder) | Windows | Tray app for recording both sides of a call, with upload to Speakr through an API token |
+| [Mimio](https://github.com/i-iooi-i/Mimio) | Windows | Desktop client based on Minutes for Speakr, with a floating recorder and an English and Simplified Chinese interface |
 
 See [Companion Apps](https://murtaza-nasir.github.io/speakr/user-guide/companion-apps) in the documentation.
 
@@ -160,16 +161,16 @@ Speakr uses a **connector-based architecture** that auto-detects your transcript
 
 | Option | Setup | Speaker Diarization | Voice Profiles |
 |--------|-------|---------------------|----------------|
-| **OpenAI Transcribe** | Just API key | Yes (`gpt-4o-transcribe-diarize`) | No |
+| **OpenAI Transcribe** | API key | Yes (`gpt-4o-transcribe-diarize`) | No |
 | **WhisperX ASR** | GPU container | Yes (best quality) | Yes |
-| **Mistral Voxtral** | Just API key | Yes (built-in) | No |
+| **Mistral Voxtral** | API key | Yes (built-in) | No |
 | **VibeVoice ASR** | Self-hosted (vLLM) | Yes (built-in) | No |
 | **MOSI/Mossland MOSS** | Hosted API key | Yes (built-in) | No |
-| **AssemblyAI** | Just API key | Yes (built-in) | No |
+| **AssemblyAI** | API key | Yes (built-in) | No |
 | **Tencent Cloud ASR** | API keys (+ S3/COS bucket for files over 5 MiB) | Yes (built-in) | No |
 | **OpenASR** | Self-hosted server | Yes (built-in) | No |
 | **Alibaba FunASR** | API key + OSS bucket | Yes (built-in) | No |
-| **Legacy Whisper** | Just API key | No | No |
+| **Legacy Whisper** | API key | No | No |
 
 **Simplest setup (OpenAI with diarization):**
 ```bash
@@ -236,28 +237,31 @@ Complete documentation is available at **[murtaza-nasir.github.io/speakr](https:
 - [Troubleshooting](https://murtaza-nasir.github.io/speakr/troubleshooting) - Common issues and solutions
 - [FAQ](https://murtaza-nasir.github.io/speakr/faq) - Frequently asked questions
 
-## Latest Release (v0.10.19-alpha)
+## Latest Release (v0.10.22-alpha)
 
-- Transcripts can be translated, on demand or automatically after transcription (PR #538, #463).
-- Uploads are answered before their files are converted, and a queued recording shows what it waits for (discussion #543).
-- Every waiting user gets a turn in the processing queues, and the API gives each recording's place in the queue (discussion #542).
-- Inquire indexing is done on its own worker (discussion #541), and watched files go through the upload pipeline without its size limits (PR #552).
-- Recordings made on iPhones play correctly (#495), `.local` email addresses can register (#551), and seeking in long videos no longer uses up the rate limit (#539).
+- Each app that uses the same single sign-on can be given its own scope limit, and tokens show the name of the app that created them.
+- Notifications follow the interface theme, errors stay until they are closed, and every notification can be closed.
+- On tablets the recording header fits, and on phones a portrait video no longer fills the screen.
+- Tag group changes update the group shares, and empty or over-budget transcriptions send a failure notice.
+- WebM audio (`.weba`) is taken from the watch folder.
 
-### v0.10.18-alpha
+### v0.10.21-alpha
 
-- Chat on incognito recordings works again (#527), and an incognito recording is kept through a page reload (#528).
-- Password sign-in is locked per account and client address after repeated wrong passwords, with an unlock in User Management (discussion #529).
-- The API specification lists only the operations a scoped token may call, so tool servers such as Open WebUI offer only those tools (#526).
+- The API can be used with the user's SSO access token from any app that signs users in through the same single sign-on and supports this, such as Open WebUI, without a copied API token.
+- Ambrose finds people by a first name, a surname, an email or another spelling, and searches every name a person appears under.
+- Sharing and permission fixes for group folders, bulk tags, retention, calendar events and API v1 flags (#586, #589, #591, #598 to #600).
+- Job and upload fixes for merges, retries, failure notices, reused ids and repeated tags (#587, #592, #594 to #597, #601), and summaries cut off by reasoning models are reported as failed.
+- Error pages from transcription services are kept only as a short, redacted summary in logs, webhooks and emails (#593).
 
-### v0.10.17-alpha
+### v0.10.20-alpha
 
-- Security update of Authlib for SSO, and SSO sign-in works again under the default security policy (#496).
-- API tokens in the query string only for reading, and sign-in required for the app configuration and system info (#499, #500, #502).
-- Permissions on an existing share can be changed, and several people can be found and selected in the share window (discussions #517, #519).
-- Folder fixes for names, filters and group sharing (#511 to #516), and a per-account default sort for the recordings list.
+- Six interface themes, each with every color scheme and dark mode; new accounts start with Cards and Forest Emerald.
+- The recording chat and Inquire are one assistant, Ambrose, with cited answers you can play from and a chat kept per recording until the tab is closed.
+- Folders can be nested (PR #585), and the Regenerate summary dialog shows the prompt that will run and lets you edit it first (#584).
+- `.env` settings can be changed in System Settings (#567), and group shares last only while the group still gives a reason for them (#570, #582).
+- Translation progress in the processing queue, Markdown and Word downloads, and fixes for sharing permissions (#571, #578, #579, #581) and failed summaries (#583).
 
-[Full release notes](https://github.com/murtaza-nasir/speakr/releases/tag/v0.10.19-alpha) · [All releases](https://github.com/murtaza-nasir/speakr/releases)
+[Full release notes](https://github.com/murtaza-nasir/speakr/releases/tag/v0.10.22-alpha) · [All releases](https://github.com/murtaza-nasir/speakr/releases)
 
 ## Screenshots
 

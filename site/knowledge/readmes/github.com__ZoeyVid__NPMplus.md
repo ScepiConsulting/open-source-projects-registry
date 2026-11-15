@@ -30,7 +30,7 @@ If you don't need the web GUI of NPMplus, you may also have a look at caddy: htt
 - hardened web UI itself: https, strict CSP, httpOnly cookie instead of local storage, rate limits and more
 - opt-in logging
 - zstd and brotli compression in addition to gzip
-- Goaccess log analytics (/goaccess) and a Swagger UI (/api/docs) for the api, both in the web UI
+- Goaccess log analytics (/goaccess) and a Swagger UI (/swagger) for the api, both in the web UI
 - password/mfa reset (only sqlite): `docker exec -it npmplus password-reset.js USER_EMAIL [--disable-mfa]`, the new password is read from stdin
 - alpine based, much smaller image
 - punycode domain support
@@ -44,7 +44,7 @@ If you don't need the web GUI of NPMplus, you may also have a look at caddy: htt
 - NPMplus uses https instead of http for the admin interface
 - NPMplus won't trust cloudflare until you set the env TRUST_CLOUDFLARE to true, but please read [this](#notes-on-cloudflare) first before setting the env to true.
 - route53 is not supported as dns-challenge provider and Amazon CloudFront IPs can't be automatically trusted in NPMplus, even if you set TRUST_CLOUDFLARE env to true.
-- The following certbot dns plugins have been replaced, which means that certs using one of these proivder will not renew and need to be recreated (not renewed): `certbot-dns-he`, `certbot-dns-dnspod`, `certbot-dns-online`, `certbot-dns-powerdns` and `certbot-dns-do` (`certbot-dns-do` was replaced in upstream with v2.12.4 and then merged into NPMplus)
+- The following certbot dns plugins have been replaced, which means that certs using one of these proivder will not renew and need to be recreated (not renewed): `certbot-dns-he`, `certbot-dns-dnspod`, `certbot-dns-online`, `certbot-dns-powerdns`, `certbot-dns-do` (`certbot-dns-do` was replaced in upstream with v2.12.4 and then merged into NPMplus) and `certbot-beget-plugin` (replaced in upstream with v2.17.0 and then merged into NPMplus)
 - There are many changed and improvements to the nginx config, so please don't follow guides in the internet about custom/advanced config, they are either redundant or should not be used at all with NPMplus
 - Many forms have changed behavior, see [Comments on some buttons](#comments-on-some-buttons)
 
@@ -158,7 +158,6 @@ location ~* [^/]\.php(?:$|/) {
 - Reuse Key: this will make the new cert always keep its key unless you force renew it, I recommend you to keep this disabled (not to keep the key), a reason to keep the key would be TLSA/pubkey pinning
 - TLS to upstream (for Streams): This can be used if your stream target already uses tls but you want to override it with a NPMplus cert, do not enable if you don't set a new cert, since this will downgrade the connecting to be unencrypted
 - X-Frame-Options: will control the X-Frame-Options header, none will remove the header, SAMEORIGIN/DENY will set it to these values and upstream will keep what upstream sends
-- Permissions: anyone who can manage hosts or streams can, regardless of their other permissions, run any command in the container, read all data including the database and private keys, gain admin rights, take over domains of other hosts and break NPMplus, so only grant this to people you trust
 
 ## Examples of implementing some services using auth_request
 

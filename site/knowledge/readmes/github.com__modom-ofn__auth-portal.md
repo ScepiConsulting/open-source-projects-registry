@@ -1,8 +1,8 @@
-# AuthPortal (v2.0.6)
+# AuthPortal (v2.0.7)
 
 [![Docker Pulls](https://img.shields.io/docker/pulls/modomofn/auth-portal.svg)](https://hub.docker.com/r/modomofn/auth-portal)
 [![Docker Image Size](https://img.shields.io/docker/image-size/modomofn/auth-portal/latest)](https://hub.docker.com/r/modomofn/auth-portal)
-[![Go Version](https://img.shields.io/badge/Go-1.26.8%2B-00ADD8?logo=go)](https://go.dev/)
+[![Go Version](https://img.shields.io/badge/Go-1.26.11%2B-00ADD8?logo=go)](https://go.dev/)
 [![License: GPL-3.0](https://img.shields.io/badge/License-GPL3.0-green.svg)](https://github.com/modom-ofn/auth-portal?tab=GPL-3.0-1-ov-file#readme)
 [![AI-Assisted Development](https://img.shields.io/badge/AI--Assisted_Development-Yes-6c757d)](#ai-assisted-development)
 [![Sonarcloud Status](https://sonarcloud.io/api/project_badges/measure?project=modom-ofn_auth-portal&metric=alert_status)](https://sonarcloud.io/dashboard?id=modom-ofn_auth-portal)
@@ -79,14 +79,14 @@ AuthPortal authenticates users directly against their connected media server acc
 ## Table of Contents
 
 - [Features](#features)
-- [What's New in v2.0.5](#whats-new-in-v205)
+- [What's Available in v2.0.7](#whats-available-in-v207)
 - [LDAP Sync](#ldap-sync)
 - [Quick Start](#quick-start)
 - [Configuration](#configuration)
-  - [Admin Console & Config Store (new in v2.0.4)](#admin-console--config-store-new-in-v204)
-  - [LDAP Sync (new in v2.0.5)](#ldap-sync-new-in-v205)
+  - [Admin Console & Config Store](#admin-console--config-store)
+  - [LDAP Sync](#ldap-sync)
   - [Backups](#backups)
-  - [OAuth 2.1 / OIDC Authorization Server (new in v2.0.4)](#oauth-21--oidc-authorization-server-new-in-v204)
+  - [OAuth 2.1 / OIDC Authorization Server](#oauth-21--oidc-authorization-server)
   - [Multi-factor authentication](#multi-factor-authentication)
   - [Plex](#plex)
   - [Jellyfin](#jellyfin)
@@ -105,11 +105,11 @@ AuthPortal authenticates users directly against their connected media server acc
 - [AI-Assisted Development](#ai-assisted-development)
 - [Contributing](#contributing)
 - [License](#license)
-- [Upgrade Guide (to v2.0.6)](#upgrade-guide-to-v206)
+- [Upgrade Guide (to v2.0.7)](#upgrade-guide-to-v207)
 
 ---
 
-## What's New in v2.0.5
+## What's Available in v2.0.7
 
 - **RBAC is now built into AuthPortal:** AuthPortal now has database-backed roles, permissions, role bindings, and permission middleware instead of relying only on a broad admin flag.
 - **Access Control admin tab:** operators can create custom roles and custom permissions, assign permissions to roles, and manage manual user-role bindings from the browser.
@@ -130,7 +130,7 @@ AuthPortal authenticates users directly against their connected media server acc
 
 ## LDAP Sync
 
-LDAP sync is built into AuthPortal in `v2.0.5`. Configure it in the Admin Console under `LDAP Sync` to run manual syncs or schedule recurring LDAP exports of authorized users.
+LDAP sync is built into AuthPortal since `v2.0.5`. Configure it in the Admin Console under `LDAP Sync` to run manual syncs or schedule recurring LDAP exports of authorized users.
 
 What it does:
 
@@ -238,7 +238,7 @@ PLEX_SERVER_NAME=
 # ---------- Emby ----------
 EMBY_SERVER_URL=http://localhost:8096
 EMBY_APP_NAME=AuthPortal
-EMBY_APP_VERSION=2.0.6
+EMBY_APP_VERSION=2.0.7
 # EMBY_API_KEY=
 EMBY_OWNER_USERNAME=
 EMBY_OWNER_ID=
@@ -247,7 +247,7 @@ EMBY_OWNER_ID=
 JELLYFIN_SERVER_URL=http://localhost:8096
 JELLYFIN_API_KEY=
 JELLYFIN_APP_NAME=AuthPortal
-JELLYFIN_APP_VERSION=2.0.6
+JELLYFIN_APP_VERSION=2.0.7
 ```
 
 
@@ -358,12 +358,12 @@ services:
       JELLYFIN_SERVER_URL: ${JELLYFIN_SERVER_URL:-http://localhost:8096}
       JELLYFIN_API_KEY: ${JELLYFIN_API_KEY:-}
       JELLYFIN_APP_NAME: ${JELLYFIN_APP_NAME:-AuthPortal}
-      JELLYFIN_APP_VERSION: ${JELLYFIN_APP_VERSION:-2.0.6}
+      JELLYFIN_APP_VERSION: ${JELLYFIN_APP_VERSION:-2.0.7}
 
       # Emby
       EMBY_SERVER_URL: ${EMBY_SERVER_URL:-http://localhost:8096}
       EMBY_APP_NAME: ${EMBY_APP_NAME:-AuthPortal}
-      EMBY_APP_VERSION: ${EMBY_APP_VERSION:-2.0.6}
+      EMBY_APP_VERSION: ${EMBY_APP_VERSION:-2.0.7}
       EMBY_API_KEY: ${EMBY_API_KEY:-}
       EMBY_OWNER_USERNAME: ${EMBY_OWNER_USERNAME:-}
       EMBY_OWNER_ID: ${EMBY_OWNER_ID:-}
@@ -419,7 +419,7 @@ If you plan to use LDAP Sync, point the LDAP environment variables at your exist
 - `LDAP_SYNC_SCHEDULE_ENABLED` / `LDAP_SYNC_SCHEDULE_FREQUENCY` / `LDAP_SYNC_SCHEDULE_TIME` / `LDAP_SYNC_SCHEDULE_DAY`  bootstrap defaults for the built-in LDAP scheduler; once saved in Admin, the persisted runtime config takes precedence.
 - `LOG_LEVEL`  `DEBUG`, `INFO`, `WARN`, or `ERROR`.
 
-### Admin Console & Config Store (new in v2.0.4)
+### Admin Console & Config Store
 
 - Reach the admin experience at `/admin` with a user provisioned via `ADMIN_BOOTSTRAP_USERS` (comma-separated `username:email` pairs evaluated at startup).
 - Providers, Security, MFA, App Settings, and LDAP Sync settings now persist in Postgres as JSON documents. Edits go through `/api/admin/config/{section}` with optimistic concurrency (`version` field) and are tracked in `/api/admin/config/history/{section}`.
@@ -428,7 +428,7 @@ If you plan to use LDAP Sync, point the LDAP environment variables at your exist
 - The OAuth tab in the admin console surfaces live client management (list/create/update/delete plus secret rotation), persistent audit history, and change reasons backed by the `/api/admin/oauth/*` endpoints.
 - The Access Control tab exposes RBAC role, permission, and manual binding management backed by the `/api/admin/rbac/*` endpoints.
 
-### LDAP Sync (new in v2.0.5)
+### LDAP Sync
 
 - The **LDAP Sync** tab under `/admin` manages LDAP host/bind/Base-DN settings, StartTLS, optional stale-entry deletion, manual sync runs, and the built-in scheduler.
 - Optional group sync in the same tab can map LDAP groups to AuthPortal RBAC roles.
@@ -445,7 +445,7 @@ If you plan to use LDAP Sync, point the LDAP environment variables at your exist
 - Each row in the table supports `Download`, `Restore`, and `Delete`. Restore immediately applies the captured config via the standard validation pipeline; deletion only affects the filesystem.
 - The same functionality is exposed via the REST API (`/api/admin/backups*`); see [HTTP Routes](#http-routes) below for endpoint details.
 
-### OAuth 2.1 / OIDC Authorization Server (new in v2.0.4)
+### OAuth 2.1 / OIDC Authorization Server
 
 - Discovery endpoint `/.well-known/openid-configuration` advertises JWKS (`/oidc/jwks.json`), authorize (`/oidc/authorize`), token (`/oidc/token`), and userinfo (`/oidc/userinfo`) URLs.
 - `/oidc/authorize` implements the authorization-code grant with PKCE. User consent is recorded per client/scope, supports `prompt=consent`, and returns `consent_required` when `prompt=none` is requested without prior approval.
@@ -458,7 +458,7 @@ If you plan to use LDAP Sync, point the LDAP environment variables at your exist
 - Register clients through the admin console (OAuth tab) or the REST API: `GET/POST /api/admin/oauth/clients`, `PUT/DELETE /api/admin/oauth/clients/{id}`, `POST /api/admin/oauth/clients/{id}/rotate-secret`, `GET /api/admin/oauth/scopes`, and `GET /api/admin/oauth/history`.
 - Custom RBAC permissions can be used as OAuth scopes, which lets downstream apps request app-specific entitlements such as `audiobookshelf.read`.
 
-### RBAC / Access Control (new in v2.0.5)
+### RBAC / Access Control
 
 - AuthPortal now stores roles, permissions, role-permission assignments, and user-role bindings in Postgres.
 - Seeded system roles are `admin`, `viewer`, and `user`; system permissions protect core admin surfaces such as config, LDAP, backups, OAuth, and RBAC management.
@@ -587,10 +587,10 @@ These tables are created and migrated automatically at startup. Existing legacy 
 
 ## Build & Images
 
-- Go: `1.26.8` on Docker Hardened Images `dhi.io/golang:1.26.8-alpine3.23-dev` (builder stage).
+- Go: `1.26.11` on Docker Hardened Images `dhi.io/golang:1.26.11-alpine3.23-dev` (builder stage).
 - Builder installs `git` + CA certs, runs `go mod download` then `go mod tidy -compat=1.26`, builds with:
     - `-v -x` (verbose), `-buildvcs=false` (avoid VCS scans), `-trimpath`, `-ldflags "-s -w"`.
-- Builder: `dhi.io/golang:1.26.8-alpine3.23-dev`.
+- Builder: `dhi.io/golang:1.26.11-alpine3.23-dev`.
 - Runtime: `dhi.io/alpine-base:3.23-alpine3.23`, keeps CA certs in-base, copies tzdata from the builder stage, and runs as non-root `uid 65532`.
 
 ---
@@ -750,11 +750,13 @@ DEBUG plex: resources match via machine id
 Automated security checks run on this project:
 
 - Syft SBOM + Grype: SBOM generated from the built image; Grype scans that SBOM.
-- TruffleHog: secret scanning on every push/PR in CI/CD.
+- TruffleHog: secret scanning in main/next CI and tagged release workflows.
 - git-secrets: local pre-commit and commit-message guardrail to catch credentials before they land in git history.
-- GitHub CodeQL: static analysis for code-level vulnerabilities in every PR and on main.
+- govulncheck: reachable Go vulnerability checks in pull-request and main/next CI.
+- GitHub CodeQL: repository-configured analysis of Go, JavaScript/TypeScript,
+  and GitHub Actions; verified on the maintenance pull request.
 - Trivy: container and dependency scans to catch OS and library CVEs in our images.
-- Docker Scout: image-level vulnerability insights for each commit/tag, including base image and layer analysis.
+- Docker Scout: image-level vulnerability analysis during tagged releases, including base image and library findings.
 - SonarQube Cloud: continuous code quality and security hotspot detection across the codebase.
 
 If you spot an issue or have questions about these scans, please open an issue or reach out.
@@ -817,10 +819,12 @@ GPL-3.0  https://opensource.org/license/gpl-3-0/
 
 ---
 
-## Upgrade Guide (to v2.0.6)
+## Upgrade Guide (to v2.0.7)
 
-1) Pull `modomofn/auth-portal:v2.0.6` to receive the current Go toolchain,
-   dependency, and container security updates. Deployments upgrading from
+1) After v2.0.7 is published, pull `modomofn/auth-portal:v2.0.7` for the Go
+   1.26.11, dependency, and hardened-image security updates. Publication also
+   updates `latest`; the exact version tag is preferable for repeatable
+   deployments. Deployments upgrading from
    versions before v2.0.5 also receive the RBAC, built-in LDAP Sync, and OAuth
    audit improvements described above.
 2) If you previously used the standalone `ldap-sync` workflow, migrate that configuration into `Admin -> LDAP Sync` and stop relying on the external repo/service.

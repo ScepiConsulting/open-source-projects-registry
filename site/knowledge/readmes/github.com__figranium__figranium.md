@@ -40,14 +40,14 @@ Figranium is proudly supported by:
 ## Featured Partners
 
 <div align="center">
-  <a href="https://www.thordata.com/?ls=github&lk=figranium" target="_blank">
+  <a href="https://proxy-seller.com/?utm_source=figranium" target="_blank">
     <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="partner-assets/thordata_white.svg">
-      <source media="(prefers-color-scheme: light)" srcset="https://gologin.com/wp-content/uploads/WP-PROXY-THUMBNAIL-4-1.png">
-      <img src="https://gologin.com/wp-content/uploads/WP-PROXY-THUMBNAIL-4-1.png" width="180" alt="Thordata">
+      <source media="(prefers-color-scheme: dark)" srcset="partner-assets/proxy-seller_white.svg">
+      <source media="(prefers-color-scheme: light)" srcset="partner-assets/proxy-seller.svg">
+      <img src="partner-assets/proxy-seller.svg" width="180" alt="Proxy-Seller">
     </picture>
   </a>
-  <p style="max-width: 680px; margin-left: auto; margin-right: auto;"><a href="https://www.thordata.com/?ls=github&lk=figranium" target="_blank"><strong>Thordata</strong></a> — Premium residential proxy infrastructure for reliable web scraping and browser automation.</p>
+  <p style="max-width: 680px; margin-left: auto; margin-right: auto;"><a href="https://proxy-seller.com/?utm_source=figranium" target="_blank"><strong>Proxy-Seller</strong></a> — Private residential, ISP, mobile, and datacenter IPv4/IPv6 proxies for reliable web scraping and browser automation.</p>
 </div>
 
 <div align="center">
@@ -348,6 +348,9 @@ Figranium includes a built-in scheduler that handles automated Task execution wi
 - Never commit your `SESSION_SECRET` or API keys into shared repositories.
 - Use `ALLOWED_IPS`/`data/allowed_ips.json` to gate the UI when deploying to a network-exposed host.
 - Rotate API keys periodically via Settings, and use Executions to review automation runs.
+- Turn on two-factor sign-in under Settings > Advanced to require an authenticator app code after your password. Store the recovery codes shown at setup somewhere safe; each works once.
+- If you lose your authenticator and every recovery code, an operator running from a source checkout can run `node scripts/reset-2fa.js <email>` to turn two-factor off for that account. Stop the server first, then start it again. This script is not included in the npm package.
+- Set `MASTER_KEY` so authenticator seeds are encrypted at rest in `data/users.json`. Without it they are stored in plaintext alongside other account data.
 - Keep dependencies and the deployment environment up to date.
 
 # Community
