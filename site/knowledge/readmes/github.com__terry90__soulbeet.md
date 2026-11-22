@@ -8,36 +8,45 @@
 [![GitHub License](https://img.shields.io/github/license/terry90/soulbeet)](https://github.com/terry90/soulbeet)
 [![GitHub Repo stars](https://img.shields.io/github/stars/terry90/soulbeet)](https://github.com/terry90/soulbeet)
 
-Soulbeet is a self-hosted music downloader, library manager, and discovery engine. Search for music, download it, and let the app handle everything else: finding the best source, tagging, organizing, and keeping your library clean. Connect your scrobble history and Soulbeet will find new music for you automatically.
+Soulbeet is a self-hosted music downloader, library manager, and discovery engine. Search for music, download it, and let the app handle everything else: finding the best source, tagging, organizing, and keeping your library clean. Play music in Navidrome and Soulbeet will find new music for you automatically. Or skip the UI and ask your AI assistant: Soulbeet is an [MCP server](#mcp-server).
+
+> "Make a Christmas playlist with 30 classics and download the ones I don't have."
 
 Screenshots: [here](./screenshots)
 
 ## Features
 
+- **Ask your AI assistant**: Soulbeet is an MCP server. Connect Claude, ChatGPT or any other MCP client and ask for an album or a whole playlist in plain words. It finds the tracks, downloads what is missing and builds the playlist in Navidrome. See [MCP Server](#mcp-server).
 - **Search & Download**: Find albums and tracks, hit download. Soulbeet picks the best available source from Soulseek, downloads it, tags it with beets, and puts it in your library. No manual file management.
-- **Music Discovery**: Soulbeet analyzes your Last.fm and ListenBrainz history, finds new music through track similarity, artist exploration, collaborative filtering, and genre discovery, downloads the best candidates, and pushes playlists to your Navidrome server. Fully automatic.
+- **Music Discovery**: Soulbeet reads what you play and star in Navidrome, adds your ListenBrainz history if you give it your username, finds new music through similar artists, collaborative filtering and genre exploration (and Deezer artist radios if you turn them on), downloads the best candidates, and pushes playlists to your Navidrome server. Fully automatic, and Navidrome is the only account it needs.
 - **Three Discovery Profiles**: Conservative (close to what you know), Balanced, or Adventurous (unfamiliar territory). Run one or all three, each with its own playlist.
 - **Rate & Keep**: Listen in Navidrome. 3+ stars promotes a track to your permanent library, 1 star deletes it. Unrated tracks expire and get replaced with fresh picks.
-- **Multi-user**: Private or shared folders. Each user gets their own discovery profiles, scrobble credentials, and preferences.
-- **Multiple Metadata Providers**: MusicBrainz (albums) or Last.fm (single tracks), selectable per user.
+- **Multi-user**: Private or shared folders. Each user gets their own discovery profiles, ListenBrainz username, and preferences.
 
 ## How It Works
 
-You search, you click download. Behind the scenes:
+You search and click download, or you ask your assistant. Behind the scenes:
 
 1. **Soulbeet** finds the best source on Soulseek, downloads it through **slskd**, tags and organizes it with **beets**, and puts it in your library.
 2. **Navidrome** picks up the new files and makes them streamable.
-3. For discovery: **Last.fm / ListenBrainz** feed your listening history into the recommendation engine, which finds new tracks, downloads them, and pushes playlists to Navidrome.
+3. For discovery: your **Navidrome** plays and stars (and your **ListenBrainz** history, when you saved a username) feed the recommendation engine. It asks ListenBrainz for similar artists and MusicBrainz for artist ids and genres, finds new tracks, downloads them, and pushes playlists to Navidrome.
 
-## Self-Hosting with Docker
+## MCP Server
 
-The recommended way to run Soulbeet is via Docker Compose. This ensures all dependencies (like `beets` and `python`) are correctly set up.
+Soulbeet is an MCP server, so any AI assistant that speaks MCP (Claude, ChatGPT, Cursor, your own agent...) can drive it. You ask for music in plain words, for example "Get In Rainbows by Radiohead into my library", "How is that batch of downloads going?" or "Do I have duplicates in my library?". The assistant checks your library, searches Soulseek, downloads, imports and builds the Navidrome playlist, and you never open the web UI. Downloads keep running after you close the chat.
 
-**Compatibility:** The Docker image supports both **AMD64** and **ARM64** architectures.
+Serve Soulbeet over https at the root of a name (public, for hosted assistants such as claude.ai), then add `https://music.example.com/mcp` as a remote MCP server in your client and click **Allow** when Soulbeet asks. Clients sign in with OAuth, so there is no API key to copy around. Each person connects their own account, and the assistant acts as that person only. It cannot delete music until you allow it in Settings > Users > Connected apps.
+
+[docs/mcp.md](docs/mcp.md) has the setup steps, the proxy examples (Caddy, nginx, Traefik, Cloudflare tunnel), every tool, the limits and the error codes.
+
+## Getting Started with Docker
+
+The recommended way to run Soulbeet is via Docker Compose. This ensures all dependencies (like `beets` and `python`) are correctly set up. The image supports both **AMD64** and **ARM64**.
 
 ### Prerequisites
 
 -   Docker & Docker Compose (or podman-compose)
+-   **slskd 0.26 or newer** (downloads are enqueued through the batches API introduced in 0.26). The compose file below runs one.
 
 ### Quick Start
 
@@ -53,7 +62,8 @@ services:
     environment:
       - DATABASE_URL=sqlite:/data/soulbeet.db
       - DOWNLOAD_PATH=/downloads
-      - SECRET_KEY=change-me-in-production
+      # Optional, see step 2. Passed on only when it is set.
+      - SECRET_KEY
       - NAVIDROME_URL=http://navidrome:4533
       # Optional
       - BEETS_CONFIG=/config/config.yaml
@@ -87,19 +97,25 @@ services:
       - "5030:5030"
 ```
 
-2.  Seed the beets config. `BEETS_CONFIG` replaces the config shipped in the image, so start from a copy of it. Use the same tag as the `image:` line above, since the shipped `plugins:` line depends on the tier (see [Image Tiers](#image-tiers)), and copy it again after you change tier:
+2.  `SECRET_KEY` signs sessions and encrypts stored Navidrome passwords. It is optional: without it, Soulbeet generates a key on the first start and stores it in `secret.key` next to the database (in the `./data` volume above). Back up that file together with the database: losing or changing the key signs everyone out and makes the stored Navidrome passwords unreadable until each user enters theirs again. To set your own key instead, put a random value of at least 32 bytes in a `.env` file next to `docker-compose.yml` (a shorter key is not used, see [configuration](docs/configuration.md)). Skip this if your `.env` already sets `SECRET_KEY`; the command adds a line and keeps whatever the file already holds:
 
 ```bash
-TAG=latest # the tag on your image: line (latest, light, medium or full)
+echo "SECRET_KEY=$(openssl rand -hex 32)" >> .env
+```
+
+3.  Seed the beets config. `BEETS_CONFIG` replaces the config shipped in the image, so start from a copy of it. Use the same tag as the `image:` line above, since the shipped `plugins:` line depends on the tier (see [Image tiers](docs/beets.md#image-tiers)), and copy it again after you change tier:
+
+```bash
+TAG=latest # the tag on your image: line, such as latest, latest-medium or latest-full
 mkdir -p beets
 docker create --name sb "docker.io/docccccc/soulbeet:$TAG"
 docker cp sb:/app/beets_config.yaml ./beets/config.yaml
 docker rm sb
 ```
 
-3.  **Important**: The `/downloads` volume must match between `slskd` and `soulbeet` so Soulbeet can see the files `slskd` downloaded. The `/music` volume must match between `soulbeet` and `navidrome` so Navidrome can see the organized library. Soulbeet requires **slskd 0.26 or newer** (downloads are enqueued through the batches API introduced in 0.26).
+4.  **Important**: The `/downloads` volume must match between `slskd` and `soulbeet` so Soulbeet can see the files `slskd` downloaded. The `/music` volume must match between `soulbeet` and `navidrome` so Navidrome can see the organized library.
 
-4.  Run:
+5.  Run:
 
 ```bash
 docker-compose up -d
@@ -107,173 +123,37 @@ docker-compose up -d
 
 ### Initial Setup
 
-1.  Open `http://localhost:9765` and log in.
-    - **With Navidrome** (`NAVIDROME_URL` set): use your **Navidrome credentials**. Your account is created on first login.
-    - **Without Navidrome** (`NAVIDROME_URL` unset): log in as `admin` / `admin`, then change that password or create your own account in **Settings > Users**.
+A fresh install has one account, `admin` with the password `admin`. It is the only admin. That password only signs in to choose a new one: until it is changed, the account can do nothing else. Everyone sees the Settings tabs, but only admins see user management in Settings > Users, the slskd settings and Security Checks in Settings > Config, and the folder administration in Settings > Library.
+
+1.  Open `http://localhost:9765` and sign in as `admin` / `admin`, with or without Navidrome. Soulbeet asks for a new password before anything else; enter `admin` as the current password and choose yours.
 2.  In **Settings > Config**, connect slskd (URL + API key). [How to get an slskd API key](https://github.com/slskd/slskd/blob/master/docs/config.md#yaml-24).
-3.  In **Settings > Library**, add your music folders (e.g. `/music`).
-4.  That's it. Search for something and download it.
+3.  In **Settings > Library**, add your music folders (e.g. `/music`). Admins can add a folder anywhere.
+4.  Let the other users in:
+    - **With Navidrome** (`NAVIDROME_URL` set): everyone signs in with their **Navidrome credentials**, and their Soulbeet account is created on the first sign-in. To make your own Navidrome account an admin, sign in with it once, then sign in as `admin` and click **Make admin** next to it in Settings > Users.
+    - **Without Navidrome**: create the accounts in Settings > Users.
+    - **With a login provider** such as Pocket ID or Authelia: see [single sign-on](docs/sso.md).
+5.  Users who are not admins can only add folders inside a folder root an admin approved. Add one under **Approved Folder Roots** in Settings > Library, for example `/music`, so a user can add `/music/alice`. The root itself cannot be the folder of a user who is not an admin. If one of your own folders is that root (an admin folder at `/music`), tick **Shared** next to it, or every folder inside it is refused as being inside another user's folder.
+6.  That's it. Search for something and download it.
 
-For discovery (optional): add your Last.fm API key and/or ListenBrainz token in Settings > Library, enable discovery on a folder, pick your profiles, and hit Generate.
+For discovery (optional): enable discovery on a folder in Settings > Library, pick your profiles, and hit Generate. Play or star some music in Navidrome first, since that is what discovery starts from. You can also add your ListenBrainz username there. [docs/discovery.md](docs/discovery.md) has the details.
 
-## Configuration
+**Upgrading** from a version without admin roles? Read [docs/upgrading.md](docs/upgrading.md) first: it signs everyone out and makes the seeded `admin` the only admin.
 
-### Environment Variables
+## Guides
 
-| Variable | Description | Default |
-|----------|-------------|---------|
-| `DATABASE_URL` | Connection string for SQLite | `sqlite:soulbeet.db` |
-| `DOWNLOAD_PATH` | Path where slskd saves downloads | `/downloads` |
-| `SECRET_KEY` | Encryption key for tokens and credentials | |
-| `NAVIDROME_URL` | Your Navidrome server URL. Optional: without it you log in with local accounts, and discovery playlists, rating sync and auto-delete are unavailable | |
-| `BEETS_CONFIG` | Path to your beets config file. Replaces the shipped `/app/beets_config.yaml` (beets defaults still apply underneath) | `beets_config.yaml` |
-| `BEETS_PYTHON` | Python interpreter that runs beets imports and the config check. By default it is read from the `#!` line of `beet` (`/usr/bin/python3` in the image) | |
-| `BEETS_ALBUM_MODE` | Enable album import mode (see below) | `false` |
-| `RUST_LOG` | Log filter. Use `info,soulbeet::beets::output=debug` to log every line beets prints. A bare `soulbeet::beets::output=debug` turns off all other info logs | |
-
-**Note**: Local passwords always work. If Navidrome rejects your credentials or can't be reached, Soulbeet checks the password stored in its own database, which is updated to your Navidrome password on every successful Navidrome login.
-
-**Note**: slskd URL and API key are configured through the web UI (Settings > Config) and stored in the database. Scrobble credentials (Last.fm API key, ListenBrainz token) are configured per-user in Settings > Library.
-
-### Beets Configuration
-
-Soulbeet uses `beets` to import music. The image ships a config at `/app/beets_config.yaml`, with the `plugins:` line set for your image tier. Setting `BEETS_CONFIG` to another file **replaces** it, it does not merge with it. Copy the shipped file (see Quick Start) and edit the copy.
-
--   Which plugins each tier installs is listed in [docs/beets-plugins.md](./docs/beets-plugins.md). A plugin in `plugins:` that the tier does not install shows as a warning in Settings.
--   `plugins:` must contain `musicbrainz`. Without a metadata source plugin, Soulbeet marks beets as broken.
--   `include:` is ignored in the file you point `BEETS_CONFIG` at.
--   `mbtwopass` lives in `/opt/beets-plugins`. To keep it, set `pluginpath: [/opt/beets-plugins, /data/beets-plugins]`.
--   `discogs` needs `discogs.user_token`.
--   Soulbeet passes `--log`, which overrides `import.log`, and `--noincremental` and `--noresume`, which override `import.incremental` and `import.resume`.
-
-Soulbeet runs every import through a small driver, `lib/soulbeet/src/beets/import.py`, with the Python that runs beets. The driver runs beets' own `beet` command line with the flags below and notes the matches beets weighed, so a skipped import can be finished with one of them (see [Skipped Imports](#skipped-imports)). It supports beets 2.8 to 2.11; with a beets it cannot hook into, Soulbeet marks beets as broken.
-
-Default `beet import` flags used:
--   `-v`: Verbose output. The last lines of it (20 lines, 2 KiB) are shown under "beets output" on rows that carry a note: skipped, failed, or imported with a warning
--   `-c [config]`: The config file
--   `-q`: Quiet mode (no user interaction)
--   `--noincremental`: Import a folder again even if beets saw it before, so "Retry import" always runs
--   `--noresume`: Ignore beets' saved progress from an interrupted run
--   `-s`: Singleton mode (Default behavior unless `BEETS_ALBUM_MODE` is set)
--   `-l [library_path]`: Library database path (per-folder)
--   `-d [target_path]`: Import to the specific folder selected in the web UI.
--   `--log [file]`: Where beets writes its import log
-
-#### Skipped Imports
-
-In quiet mode beets skips files it cannot match closely, and the row says "No close match". Soulbeet keeps the downloaded files and the row offers:
--   **Retry import**: the same import again, for example after you changed the beets config.
-
-When beets handled the import as one task (one track, or one album folder that beets reads as one album) and Soulbeet could read the matches beets weighed for it, the row also offers the two choices below. Otherwise it offers only Retry import.
--   **Show matches**: the matches beets weighed for that import, with their score and what differs. Pick one, or paste a MusicBrainz link or ID (a recording for singletons, a release in album mode), then click **Import with this match**. beets applies exactly that match (`-S <id>`), however low its score.
--   **Import as-is**: beets imports the files with their own tags (`-A`) and looks nothing up. Every file needs artist and title tags, and in album mode an album tag too. If one lacks them, nothing is imported and the row names the files that lack them: beets would file untagged music under empty names, and with `duplicate_action: remove` a second untagged import would replace the first.
-
-### Image Tiers
-
-Soulbeet ships three image tiers: `:light` (default, MusicBrainz tagging only), `:medium` (adds AcoustID fingerprint matching via the `chroma` plugin), and `:full` (adds cover art, lyrics, ReplayGain, and more). `:latest` is an alias for `:light` so existing installs keep their current behavior. See [docs/beets-plugins.md](./docs/beets-plugins.md) for what each tier ships, how to switch, and how to drop in your own plugins.
-
-### Library Management
-
-**Important**: Each music folder you configure in Soulbeet has its own beets database (`.beets_library.db`) stored at the root of that folder. This enables:
-
-- Per-folder duplicate detection
-- Independent library management for each user/folder
-- Cross-library duplicate detection
-
-#### Interacting with Your Library
-
-Each user can have multiple libraries. Each library is a folder that contains music files and a `.beets_library.db` file. This database is used to avoid duplicate tracks within the same library.
-
-Since we use different databases, we can't directly compare tracks across libraries. However, we can use the `beets` CLI to interact with each library individually. This way you can add tracks outside of Soulbeet but keep them in sync with your library.
-
-To manually interact with a library (list tracks, modify tags, remove items, etc.), use the `beet` CLI with the `-l` flag pointing to the folder's database:
-
-```bash
-# List all tracks in a library
-beet -l /music/Person1/.beets_library.db ls
-```
-
-If using Docker, run these commands inside the container:
-```bash
-docker exec -it <container_name> beet -l /music/Person1/.beets_library.db ls
-```
-
-For more beets commands, see the [beets documentation](https://beets.readthedocs.io/en/stable/reference/cli.html).
-
-#### Album Mode (`BEETS_ALBUM_MODE`)
-
-By setting `BEETS_ALBUM_MODE=true`, Soulbeet imports each download batch as an album instead of as singletons. Every batch is saved in its own folder named `<label> [<id>]` under the download path, and that folder is the album import.
-
-This flag is only needed when you want album tags on your tracks. E.g: `albumartist` `mb_albumid` and so on..
-
-**Important for Album Mode:**
-Since `beets` is run in quiet mode (`-q`), it will skip any imports that require user intervention (e.g., if the metadata doesn't match confidently). A skipped album that beets read as one album can still be imported with a match you pick or as-is (see [Skipped Imports](#skipped-imports)). To ensure partial albums or less popular releases are imported correctly, you **must** configure your config file to be more permissive.
-
-Recommended additions to your config file for Album Mode:
-
-```yaml
-import:
-  # quiet_fallback: asis # Optional: If no strong match, import with existing tags instead of skipping
-  timid: no
-
-match:
-  strong_rec_thresh: 0.10  # Lower threshold to accept less confident matches
-  max_rec:
-    missing_tracks: strong
-    unmatched_tracks: strong
-  distance_weights:
-    missing_tracks: 0.1  # Reduce weight (I think default is 0.9) to penalize less for missing tracks, improving the overall score.
-    # unmatched_tracks: 0.2  # Optional: Similar for extra tracks.
-```
-
-*Note: Tweaking `strong_rec_thresh` and other matching parameters increases the risk of incorrect tags, but is necessary for fully automated imports of obscure or partial albums.*
-
-### Discovery Setup
-
-Discovery generates personalized playlists from your scrobble history and pushes them to Navidrome. Here's how to set it up.
-
-#### Navidrome Configuration
-
-1. **Enable ReportRealPath** for the Soulbeet player. Go to your Navidrome instance > Settings > Players (e.g. `https://your-navidrome/app/#/player`), find the Soulbeet player entry, and enable "Report Real Path". Without this, rating sync and auto-delete cannot resolve file paths.
-
-2. Your Soulbeet folder paths must point to the same physical directories that Navidrome's music library uses. The mount paths inside each container can differ (e.g. Soulbeet at `/music`, Navidrome at `/media/music`), as long as they map to the same files on the host.
-
-#### Soulbeet Configuration
-
-1. Go to **Settings > Library** in the Soulbeet web UI
-2. Add your **Last.fm API key** and/or **ListenBrainz username + token**
-3. **Enable Discovery** on a folder and pick your profiles (Conservative, Balanced, Adventurous)
-4. Optionally customize playlist names for each profile
-5. Hit **Generate** to run the first batch
-
-#### How It Works
-
-- Discovery creates a `Discovery/` directory inside your chosen folder, with subdirectories per profile (e.g., `Discovery/Balanced/`, `Discovery/Adventurous/`).
-- Tracks are downloaded from Soulseek, imported via beets into the profile subdirectory, and tagged properly.
-- A smart playlist is created in Navidrome (via the native API) for each profile, filtered by the folder path. The playlist auto-updates as Navidrome scans new files.
-- Every 6 hours, an automation task syncs ratings, creates playlists if missing, and regenerates expired discovery batches.
-
-#### Auto-Delete
-
-When enabled (Settings > Library > Auto-delete), 1-star tracks are deleted from disk during rating sync. This requires ReportRealPath to be enabled in Navidrome so Soulbeet receives the actual file path. For shared folders (multiple users), a track is only deleted if the average rating across all users is 1 or below.
+- [Configuration](docs/configuration.md): the environment variables and their defaults (the `OIDC_*` ones are in Single sign-on), how sign-in works with Navidrome, and which settings live in the web UI.
+- [Single sign-on](docs/sso.md): signing in through an OpenID Connect provider (Pocket ID, Authelia, Authentik, Keycloak), how accounts are matched, and when to turn off linking by name.
+- [Upgrading](docs/upgrading.md): what changes on the first start after the release that adds admin roles and folder roots.
+- [Health check](docs/health-check.md): the `/healthz` address for Docker and Kubernetes health checks, with a compose `healthcheck` and Kubernetes probes.
+- [Beets](docs/beets.md): the beets config file, import flags, skipped imports, image tiers, per-folder libraries and album mode.
+- [Beets plugins](docs/beets-plugins.md): the plugins each image tier ships, switching tiers, and adding your own plugins.
+- [Discovery](docs/discovery.md): setting up discovery, how its playlists and 6-hour cycle work, and auto-delete.
+- [MCP server](docs/mcp.md): connecting an AI assistant, reverse proxy examples, every tool, the deletion checks and the error codes.
+- [Development](docs/development.md): running Soulbeet from source, the tests, and refreshing the screenshots.
 
 ## Development
 
-1.  Install Rust and `dioxus_cli`.
-2.  Run the tailwind watcher:
-    ```bash
-    ./css.sh
-    ```
-3.  Run the app:
-    ```bash
-    dx serve --platform web
-    ```
-4.  Run the tests (the Python tests need Python 3.11+ with beets and pytest installed):
-    ```bash
-    cargo test --workspace --features server,dioxus/server --lib
-    cargo test -p soulbeet --lib
-    python -m pytest -q lib/soulbeet/tests/probe lib/soulbeet/tests/import
-    ```
+To run Soulbeet from source, run the tests or refresh the screenshots, see [docs/development.md](docs/development.md).
 
 ## Roadmap
 

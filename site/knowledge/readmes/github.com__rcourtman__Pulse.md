@@ -21,8 +21,8 @@ offline.
 
 ![Pulse Proxmox overview](docs/images/pulse-workspace.png)
 
-Want to look around first? The [live demo](https://demo.pulserelay.pro) runs on
-sample data and signs you in automatically.
+Explore [Docker applications](https://demo.pulserelay.pro/docker/applications) or the [Proxmox overview](https://demo.pulserelay.pro) in the live demo.
+Open **document-ingest** to trace a failed check to its worker log and compare the deployed image with its HTTP result. The demo signs you in automatically and uses sample data.
 
 ## What Pulse does
 
@@ -32,11 +32,13 @@ sample data and signs you in automatically.
 - **Alerts you when it matters.** Set thresholds for CPU, memory, disk,
   temperature and more, and get notified by email or through Discord, Slack,
   Teams, Telegram, ntfy, Gotify, Pushover, PagerDuty or any webhook.
+  [Set up rules, verify delivery and handle incidents](docs/ALERTING.md).
 - **Checks the things that can't run an agent.** Ping, TCP, UDP and HTTP(S)
   availability checks cover routers, printers and web services, with
   certificate-expiry warnings.
-- **Keeps history.** Every guest, container and host has charts: seven days in
-  Community, ninety in Pro.
+  [Choose local checks or Pro remote observation locations](docs/AVAILABILITY.md).
+- **Keeps history.** Every guest, container and host has charts going back
+  ninety days, on every plan.
 - **Optional AI checks.** Connect your own AI provider or a local model and
   Pulse Patrol runs scheduled checks for problems a dashboard only shows if
   someone is looking.
@@ -111,6 +113,12 @@ Open `http://<your-ip>:7655` and paste the one-time setup token. Get it with
 command). Create your admin account, then add your first system with
 **Add infrastructure** under **Settings → Infrastructure**.
 
+For a Docker host, choose **Docker / Podman** and run its generated installer
+on the machine running the containers. Leave command access off for monitoring.
+Open **Docker → Applications** to find an existing Compose project, review its
+services, and add a check for a published web port. Standalone containers
+appear under **Docker → Overview**.
+
 ### Do you need an agent?
 
 Often not. Proxmox VE, PBS and PMG are monitored through their API with a
@@ -139,11 +147,11 @@ at each privilege level.
 
 ## Editions
 
-- **Community** (free, this repository): self-hosted monitoring, seven days
+- **Community** (free, this repository): self-hosted monitoring, ninety days
   of metric history, core SSO, update alerts, and Patrol with your own AI
   provider or a local model.
-- **Pro**: Community plus Patrol investigation and fixes, ninety days
-  of history, centralized agent profiles, RBAC, audit logging and reporting.
+- **Pro**: Community plus Patrol investigation and fixes, centralized agent
+  profiles, RBAC, audit logging and reporting.
 - **MSP**: one Pulse Account running isolated workspaces for each client, with
   separate dashboards, alerts, users, audit history and reports. Try it free
   for sixty days with two clients at [Pulse for MSPs](https://pulserelay.pro/msp).

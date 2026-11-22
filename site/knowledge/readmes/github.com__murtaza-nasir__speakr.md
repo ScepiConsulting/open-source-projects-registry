@@ -9,7 +9,7 @@
   <a href="https://www.gnu.org/licenses/agpl-3.0"><img alt="AGPL v3" src="https://img.shields.io/badge/License-AGPL_v3-blue.svg"></a>
   <a href="https://github.com/murtaza-nasir/speakr/actions/workflows/docker-publish.yml"><img alt="Docker Build" src="https://github.com/murtaza-nasir/speakr/actions/workflows/docker-publish.yml/badge.svg"></a>
   <a href="https://hub.docker.com/r/learnedmachine/speakr"><img alt="Docker Pulls" src="https://img.shields.io/docker/pulls/learnedmachine/speakr"></a>
-  <a href="https://github.com/murtaza-nasir/speakr/releases/latest"><img alt="Latest Version" src="https://img.shields.io/badge/version-0.10.22--alpha-brightgreen.svg"></a>
+  <a href="https://github.com/murtaza-nasir/speakr/releases/latest"><img alt="Latest Version" src="https://img.shields.io/badge/version-0.11.3-brightgreen.svg"></a>
 </p>
 
 <p align="center">
@@ -55,7 +55,7 @@ Speakr turns a recording into organized, searchable, shareable knowledge. Here i
 
 ### Organize
 - **Folders and bulk operations** to keep a large library tidy.
-- **Smart tags** that carry their own AI prompt and ASR settings - and stack, so multiple tags layer their instructions.
+- **Smart tags** with their own AI prompt and ASR settings - and stack, so multiple tags layer their instructions.
 - **Retention policies** with auto-deletion and per-recording protection from cleanup.
 - **Automated export** to templated files when a recording finishes.
 
@@ -68,8 +68,9 @@ Speakr turns a recording into organized, searchable, shareable knowledge. Here i
 - **REST API v1** with a Swagger UI, for automation tools (n8n, Zapier, Make) and dashboards.
 - **Signed webhooks** - HMAC-signed, SSRF-guarded, retrying outbound notifications on recording lifecycle events.
 - **Usage budgets** for LLM tokens and transcription minutes, per user.
+- **Audit log** for site admins - sign-ins, access to recordings, changes, shares and admin actions, with filters and export.
 
-Speakr is also an installable Progressive Web App - mobile-first, offline-capable, with a phone share-target - and ships light/dark themes, an incognito mode, a configurable Help Center link for your own documentation, and a UI translated into seven languages.
+Speakr is also an installable Progressive Web App - mobile-first, with a phone share-target - and ships light/dark themes, an incognito mode, a configurable Help Center link for your own documentation, and a UI translated into seven languages.
 
 ## Works with Mailr
 
@@ -237,31 +238,28 @@ Complete documentation is available at **[murtaza-nasir.github.io/speakr](https:
 - [Troubleshooting](https://murtaza-nasir.github.io/speakr/troubleshooting) - Common issues and solutions
 - [FAQ](https://murtaza-nasir.github.io/speakr/faq) - Frequently asked questions
 
-## Latest Release (v0.10.22-alpha)
+## Latest Release (v0.11.3)
 
-- Each app that uses the same single sign-on can be given its own scope limit, and tokens show the name of the app that created them.
-- Notifications follow the interface theme, errors stay until they are closed, and every notification can be closed.
-- On tablets the recording header fits, and on phones a portrait video no longer fills the screen.
-- Tag group changes update the group shares, and empty or over-budget transcriptions send a failure notice.
-- WebM audio (`.weba`) is taken from the watch folder.
+- OpenAI shuts down `whisper-1` and the GPT-4o transcribe models on 26 February 2027. Users of these models need to set `TRANSCRIPTION_MODEL=gpt-transcribe` before that date.
+- When Speakr cannot be reached, recordings can be made in the browser. They are uploaded when Speakr is back.
+- `gpt-transcribe` is supported, and `CHUNK_LIMIT` in seconds applies to OpenAI Whisper.
+- The auto-process controls in the admin dashboard work again, and malformed API requests receive a 400 error.
 
-### v0.10.21-alpha
+### v0.11.2
 
-- The API can be used with the user's SSO access token from any app that signs users in through the same single sign-on and supports this, such as Open WebUI, without a copied API token.
-- Ambrose finds people by a first name, a surname, an email or another spelling, and searches every name a person appears under.
-- Sharing and permission fixes for group folders, bulk tags, retention, calendar events and API v1 flags (#586, #589, #591, #598 to #600).
-- Job and upload fixes for merges, retries, failure notices, reused ids and repeated tags (#587, #592, #594 to #597, #601), and summaries cut off by reasoning models are reported as failed.
-- Error pages from transcription services are kept only as a short, redacted summary in logs, webhooks and emails (#593).
+- The new recording dialog has two tabs, Upload files and Record, with the options in groups.
+- Admins can set defaults for user settings.
+- The prompt of a summary is stored with the recording and offered first when the summary is regenerated.
+- Words outside ASCII are found in transcripts.
 
-### v0.10.20-alpha
+### v0.11.1
 
-- Six interface themes, each with every color scheme and dark mode; new accounts start with Cards and Forest Emerald.
-- The recording chat and Inquire are one assistant, Ambrose, with cited answers you can play from and a chat kept per recording until the tab is closed.
-- Folders can be nested (PR #585), and the Regenerate summary dialog shows the prompt that will run and lets you edit it first (#584).
-- `.env` settings can be changed in System Settings (#567), and group shares last only while the group still gives a reason for them (#570, #582).
-- Translation progress in the processing queue, Markdown and Word downloads, and fixes for sharing permissions (#571, #578, #579, #581) and failed summaries (#583).
+- Every column of the user management table can be sorted, and the order holds across pages and with a search.
+- The audit log has a Refresh button, and an export is a snapshot up to the newest event at its start.
+- Every file in the log has an identifier, and stored paths with the original file name are removed from error text.
 
-[Full release notes](https://github.com/murtaza-nasir/speakr/releases/tag/v0.10.22-alpha) · [All releases](https://github.com/murtaza-nasir/speakr/releases)
+
+[Full release notes](https://github.com/murtaza-nasir/speakr/releases/tag/v0.11.3) · [All releases](https://github.com/murtaza-nasir/speakr/releases)
 
 ## Screenshots
 
@@ -293,7 +291,7 @@ Complete documentation is available at **[murtaza-nasir.github.io/speakr](https:
     </td>
     <td align="center">
       <img src="docs/assets/images/screenshots/mobile-transcript.png" alt="Mobile transcript" width="220"/>
-      <br><em>On mobile: transcript in bubble view</em>
+      <br><em>On mobile: transcript with speaker names</em>
     </td>
   </tr>
 </table>

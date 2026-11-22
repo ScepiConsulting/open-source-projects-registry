@@ -12,10 +12,10 @@ The Foundry VTT Development team makes use of GitHub Projects to organize and sc
 Our Project Boards are generally the best way to see everything we're planning to do at the scale of a full software version. If you want to see everything we are planning across the whole version of the software this is where to look.
 
 ### [Current Milestones](https://github.com/foundryvtt/foundryvtt/milestones)
-We use Milestones to compartmentalize the section of a version we we are actively working on. Each milestone displays what work was done in a particular release, rather than a whole version.
+We use Milestones to compartmentalize the section of a version we are actively working on. Each milestone displays what work was done in a particular release, rather than a whole version.
 
 ### [Labels](https://github.com/foundryvtt/foundryvtt/labels)
-Labels are an efficient way to check whether or not someone has already filed a bug report or feature request you may wish to file. In addition, they can be used to browse for issues related to particular parts of the software.
+Labels are an efficient way to check whether someone has already filed a bug report or feature request you may wish to file. In addition, they can be used to browse for issues related to particular parts of the software.
 
 ## Other Important Links
 

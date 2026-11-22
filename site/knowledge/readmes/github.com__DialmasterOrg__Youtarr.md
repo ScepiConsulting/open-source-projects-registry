@@ -1,7 +1,7 @@
 # Youtarr
 
-![Backend Coverage](https://img.shields.io/badge/Backend_Coverage-90%25-brightgreen)
-![Frontend Coverage](https://img.shields.io/badge/Frontend_Coverage-90%25-brightgreen)
+![Backend Coverage](https://img.shields.io/badge/Backend_Coverage-91%25-brightgreen)
+![Frontend Coverage](https://img.shields.io/badge/Frontend_Coverage-91%25-brightgreen)
 ![CI Status](https://github.com/DialmasterOrg/Youtarr/workflows/CI%20-%20Lint%20and%20Test/badge.svg)
 
 Youtarr is a self-hosted YouTube downloader that automatically downloads videos from your favorite channels and playlists. It provides metadata for multiple media servers, mirrors your subscribed YouTube playlists into Plex, Jellyfin, and Emby as native playlists, pulls watch status back from those servers so you can filter your library by what's been watched, and offers optional Plex integration for automatic library refreshes. Learn more at [youtarr.com](https://youtarr.com).
@@ -72,6 +72,7 @@ You'll need Docker, Docker Compose, Git, and a Bash shell (Git Bash on Windows).
 ### Setup & Configuration
 - [Installation Guide](docs/INSTALLATION.md) - Install methods, initial setup, and updating
 - [Usage Guide](docs/USAGE_GUIDE.md) - Step-by-step tutorials for common tasks
+- [Sonarr and Radarr](docs/SONARR_RADARR.md) - Use Youtarr as an indexer and download client for Sonarr and Radarr
 - [Configuration Reference](docs/CONFIG.md) - All configuration options
 - [Environment Variables](docs/ENVIRONMENT_VARIABLES.md) - Docker environment settings
 - [Authentication Setup](docs/AUTHENTICATION.md) - Security and access control

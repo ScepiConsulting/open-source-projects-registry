@@ -40,7 +40,7 @@ Figranium is proudly supported by:
 ## Featured Partners
 
 <div align="center">
-  <a href="https://proxy-seller.com/?utm_source=figranium" target="_blank">
+  <a href="https://proxy-seller.com/?utm_source=github&utm_medium=referral&utm_campaign=partner_promo&utm_term=github&partner=79D3D292E92E431C" target="_blank">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="partner-assets/proxy-seller_white.svg">
       <source media="(prefers-color-scheme: light)" srcset="partner-assets/proxy-seller.svg">
@@ -314,7 +314,7 @@ Figranium includes a built-in scheduler that handles automated Task execution wi
 - [x] **Task proxy rotation toggle** — enable rotation per Task execution.
 - [x] **Spatial editor transition** — spatial block-based Task editor.
 - [ ] **<a href="https://github.com/figranium/figranium/issues/366" target="_blank">Action key combos</a>** — add modifier shortcuts for browser interactions.
-- [ ] **<a href="https://github.com/figranium/figranium/issues/367" target="_blank">Click-and-drag block</a>** — add drag gesture automation.
+- [x] **<a href="https://github.com/figranium/figranium/issues/367" target="_blank">Click-and-drag block</a>** — add drag gesture automation.
 - [x] **Recording controls** — disable automated recording per Task.
 - [x] **File downloads** — download files from target pages and surface them through Cabinets.
 - [x] **Cabinet-backed file workspace** — route downloads into shared Cabinets and consume them from Upload blocks.
@@ -327,7 +327,7 @@ Figranium includes a built-in scheduler that handles automated Task execution wi
 - [ ] **<a href="https://github.com/figranium/figranium/issues/372" target="_blank">Geo-targeted exits</a>** — choose proxy regions for Tasks.
 - [x] **Complete anti-detection coverage** — anti-detection controls across browser executions.
 - [ ] **<a href="https://github.com/figranium/figranium/issues/373" target="_blank">Session recording redaction</a>** — redact sensitive fields from recordings and logs.
-- [ ] **<a href="https://github.com/figranium/figranium/issues/374" target="_blank">Two-factor authentication</a>** — optional TOTP/second-factor support.
+- [x] **<a href="https://github.com/figranium/figranium/issues/374" target="_blank">Two-factor authentication</a>** — optional TOTP/second-factor support.
 - [ ] **<a href="https://github.com/figranium/figranium/issues/375" target="_blank">Automatic self-healing selectors</a>** — recover broken locators after page changes.
 - [x] **<a href="https://github.com/figranium/figranium/issues/365" target="_blank">Multilingual task pages with translate.js</a>** — optionally translate browser-rendered pages before actions and extraction.
 - [ ] **<a href="https://github.com/figranium/figranium/issues/376" target="_blank">AI-assisted fixing</a>** — suggest fixes after failed runs for user approval.

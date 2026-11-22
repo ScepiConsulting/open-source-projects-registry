@@ -528,8 +528,10 @@ interface. Pick only the features you need between the brackets, for example
      - NVIDIA GPU
    * - ``sensors``
      - Battery (Linux)
-   * - ``raid`` / ``smart`` / ``wifi``
-     - RAID, S.M.A.R.T. and Wifi plugins (Linux)
+   * - ``raid`` / ``smart``
+     - RAID and S.M.A.R.T. plugins (Linux)
+   * - ``wifi``
+     - No dependency (kept for backward compatibility)
    * - ``cloud``
      - Cloud instance metadata
    * - ``action``
@@ -644,7 +646,7 @@ Following shells are supported: bash, zsh, tcsh, fish and powershell.
 Requirements 🧩
 ===============
 
-Glances 5 requires **Python 3.10 or higher** (tested up to Python 3.14) and runs on
+Glances 5 requires **Python 3.11 or higher** (tested up to Python 3.15) and runs on
 Linux, macOS, FreeBSD and Windows.
 
 Core dependencies (always installed):
@@ -671,7 +673,7 @@ of ``pyproject.toml`` for the exact versions):
    * - ``browser``
      - ``zeroconf``
    * - ``containers``
-     - ``docker``, ``podman``, ``pylxd`` (and ``packaging``, ``python-dateutil``, ``six``)
+     - ``docker``, ``podman``, ``pylxd`` (and ``python-dateutil``)
    * - ``gpu``
      - ``nvidia-ml-py``
    * - ``sensors``
@@ -681,7 +683,7 @@ of ``pyproject.toml`` for the exact versions):
    * - ``smart``
      - ``pySMART`` [Linux only]
    * - ``wifi``
-     - ``wifi`` [Linux only]
+     - none (kept for backward compatibility)
    * - ``cloud``
      - ``requests``
    * - ``action``
@@ -690,7 +692,7 @@ of ``pyproject.toml`` for the exact versions):
      - ``pygal``
    * - ``export``
      - ``bernhard``, ``clickhouse-connect``, ``elasticsearch``, ``graphitesender``,
-       ``ibmcloudant``, ``influxdb``, ``influxdb-client``, ``influxdb3-python``,
+       ``influxdb``, ``influxdb-client``, ``influxdb3-python``,
        ``kafka-python``, ``nats-py``, ``paho-mqtt``, ``pika``, ``potsdb``,
        ``prometheus_client``, ``psycopg[binary]``, ``pymongo``, ``pyzmq``, ``statsd``,
        ``pycouchdb``

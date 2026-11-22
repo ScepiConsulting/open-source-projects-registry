@@ -7,7 +7,7 @@
 <br>
 
 [![Quality Gates](https://github.com/goniszewski/grimoire/actions/workflows/quality.yml/badge.svg?branch=main)](https://github.com/goniszewski/grimoire/actions/workflows/quality.yml)
-![Release target](https://img.shields.io/badge/release-1.3.1-7c3aed)
+![Release target](https://img.shields.io/badge/release-1.4.0-7c3aed)
 ![Bun 1.x](https://img.shields.io/badge/Bun-1.x-black)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](./LICENSE)
 
@@ -187,7 +187,7 @@ cd daemon
 
 ### Homebrew
 
-Grimoire v1.3.1 is available through Homebrew. The main Grimoire repository
+Grimoire v1.4.0 is available through Homebrew. The main Grimoire repository
 serves as the tap; the explicit URL avoids requiring a separate
 `homebrew-grimoire` repository. Install it with:
 

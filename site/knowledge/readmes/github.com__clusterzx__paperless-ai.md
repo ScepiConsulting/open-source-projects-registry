@@ -9,9 +9,6 @@
 
 Works with **Paperless-ngx 2.x and 3.x**, OpenAI, Anthropic (Claude), **Ollama (fully local)**, Azure OpenAI and every OpenAI-compatible API (DeepSeek, OpenRouter, LiteLLM, vLLM, LM Studio, Gemini, Together, Perplexity, …).
 
-> [!IMPORTANT]
-> **Security notice for 3.x:** in all Paperless-AI versions before 4.0, the setup wizard can be used without logging in. Anyone who can reach such an instance can replace its user account and its configuration (Paperless token, AI provider), and this is being exploited. **Update to 4.0** – it is not affected. If your 3.x instance was reachable from the internet, read [Upgrading from 3.x](#upgrading-from-3x) before you migrate.
-
 > 💡 Just ask:
 > “When did I sign my rental agreement?”
 > “What was the amount of the last electricity bill?”
@@ -21,62 +18,32 @@ Works with **Paperless-ngx 2.x and 3.x**, OpenAI, Anthropic (Claude), **Ollama (
 
 ---
 
-## ✨ What's new in 4.0 – a complete rewrite
-
-Version 4 is rebuilt from scratch with a focus on reliability, speed and low resource usage.
-
-| | 3.x | 4.0 |
-| --- | --- | --- |
-| Architecture | Node.js + separate Python service (Torch, ChromaDB, NLTK) | One Node.js process (TypeScript) |
-| Docker image | several GB | **~135 MB** compressed |
-| RAM in idle | 1–2 GB | **≈ 80–150 MB** (embedding model loaded on demand) |
-| RAG retrieval | one embedding of the first ~100 words per document | **chunked passages**, hybrid **BM25 + vector** search, metadata boosts |
-| RAG answers | not streamed, no references | **streamed**, **cited sources** `[1]`, follow-up questions |
-| Index updates | full re-crawl & re-embed | **incremental** (changed/deleted documents only) |
-| Settings | written to `.env`, container restart required | validated, **applied instantly** – no restart |
-| Paperless-ngx | 2.x | **2.x and 3.x** (API version negotiated automatically, verified against 2.14, 2.20 and 3.2) |
-| Undo | only “forget processing state” | **real undo** – restores the original values in Paperless |
-| Interface | server-rendered pages | **new design**: single-page app, command menu, light/dark + accent colours |
-
-Upgrading from 3.x is automatic: your `data/.env`, user account, processing state, history and token statistics are migrated on first start (the old files are kept untouched) – see [Upgrading from 3.x](#upgrading-from-3x).
-
 ## 🚀 Features
 
 **Automatic processing**
-- Detects new documents (schedule and/or instantly via a Paperless **workflow webhook**)
-- Title, tags, correspondent, document type, document date and **custom fields** (text, long text, number, monetary, date, boolean, URL, select)
-- AI providers: **OpenAI**, **Anthropic (Claude)**, **Ollama**, any **OpenAI-compatible** API (DeepSeek, OpenRouter, LiteLLM, vLLM, LM Studio, Gemini …) and **Azure OpenAI** – reasoning/thinking models included
-- Structured JSON output (JSON schema) with automatic fallback for providers without support
-- Process all documents or only documents with **trigger tags** (optionally removed afterwards), mark processed documents with a tag
-- Restrict the AI to existing tags / correspondents / document types, or to a fixed tag list
-- Optional context from an **external API** (e.g. your customer list) with an optional JavaScript transformation (runs in a separate worker thread with a time limit)
-- Parallel processing, retries with back-off, failed/skipped documents visible on the dashboard; **rate limits** of the AI provider pause the queue instead of failing documents
-- Existing correspondents are kept unless you allow the AI to overwrite them; created tags/correspondents/types are visible to all Paperless users (configurable)
+- Title, tags, correspondent, document type, date and **custom fields** for new documents – on a schedule or instantly via a Paperless **workflow webhook**
+- **OpenAI**, **Anthropic (Claude)**, **Ollama**, **Azure OpenAI** and any **OpenAI-compatible** API – reasoning models included
+- Process everything or only documents with **trigger tags**, skip documents with **exclude tags**; restrict the AI to existing tags, correspondents and document types
+- **Prompt rules** – different prompts and settings per kind of document, e.g. household papers and teaching material in one archive → [Prompt rules](#prompt-rules)
+- Optional context from an **external API** (e.g. your customer list); parallel processing, retries, rate limits pause the queue instead of failing documents
 
-**Ask your archive (RAG)**
-- Hybrid search: SQLite FTS5 (BM25) + compact in-memory vector index (int8)
-- Embeddings: built-in multilingual model (offline, CPU), Ollama, OpenAI, Azure, any OpenAI-compatible API – or keyword-only
-- Understands follow-up questions, filters (date range, correspondent, document type), “latest …” questions and mentioned years/correspondents
-- “How many …?” questions are answered with **exact numbers from Paperless** – not by counting the excerpts the AI sees
-- Answers stream in, cite their sources and link to the documents in Paperless; conversations are kept in your browser
-- Pure semantic **search mode** without AI costs
+**OCR** (optional) – reads scans and photos locally with PaddleOCR before the AI analysis, replaces the Paperless text only when it reads better (with undo), on the CPU or an NVIDIA GPU. → [OCR](#ocr)
 
-![Ask your archive](docs/screenshots/ask.png)
+**Ask your archive** – questions in plain language over all documents: hybrid keyword and vector search, streamed answers with cited sources, exact numbers from Paperless for “how many …?” questions, and a search mode without AI costs. → [Embeddings](#choosing-embeddings-for-ask-your-archive)
 
-**Interactive tools**
-- **Document chat** – ask questions about a single document (long documents are handled automatically)
-- **Manual review** – let the AI suggest metadata and decide yourself what to save
-- **Prompt playground** – test prompts on real documents side by side with the current values, rate and keep prompts
-- **History with undo**, filters and search
-- **Dashboard** with live processing status, coverage, activity, token usage
-- **Logs & diagnostics** – live log stream, connection checks, Paperless API explorer
-- Modern interface: light/dark theme with five accent colours, **⌘K / Ctrl+K command menu** (jump to pages, open documents by number, ask a question), works on mobile
+**Calendar** (optional) – appointments, due dates and deadlines found during the AI analysis, with a private iCal link for your calendar app. → [Calendar](#calendar)
 
-| Manual review | History with undo |
+**Tools** – document chat, manual review, prompt playground, prompt wizard and a prompt library with ratings per model, history with undo, dashboard, live logs and diagnostics; light/dark theme, ⌘K / Ctrl+K command menu, works on mobile.
+
+**Sign-in** – two-factor authentication and [single sign-on](#single-sign-on-openid-connect) with any OpenID Connect provider (Authentik, Keycloak, Authelia …); API keys for webhooks and scripts.
+
+| Ask your archive | Manual review |
 | --- | --- |
-| ![Manual review](docs/screenshots/review.png) | ![History](docs/screenshots/history.png) |
-| **Settings** | **Sign-in** |
-| ![Settings](docs/screenshots/settings.png) | ![Sign-in](docs/screenshots/login.png) |
+| ![Ask your archive](docs/screenshots/ask.png) | ![Manual review](docs/screenshots/review.png) |
+| **History with undo** | **Settings** |
+| ![History](docs/screenshots/history.png) | ![Settings](docs/screenshots/settings.png) |
+
+Release notes: [GitHub Releases](https://github.com/clusterzx/paperless-ai/releases).
 
 ## 🐳 Installation
 
@@ -104,6 +71,24 @@ docker compose up -d
 
 Open `http://<your-server>:3000` – the setup wizard guides you through account, Paperless connection, AI provider and processing options. No restart is needed afterwards.
 
+**Image variants:**
+
+| Tag | For |
+| --- | --- |
+| `latest` (= `latest-cpu`), `4.x.y` | default – amd64 and arm64, OCR and local embeddings on the CPU |
+| `latest-cuda`, `4.x.y-cuda` | NVIDIA GPU for OCR (amd64, CUDA 13 + cuDNN 9). Needs the [NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html) and a driver ≥ 580; falls back to the CPU when no GPU is found |
+
+```yaml
+    image: clusterzx/paperless-ai:latest-cuda
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+```
+
 **Paperless API user:** create a dedicated user in Paperless-ngx with permission to *view* and *change* documents, tags, correspondents, document types and custom fields, and use its API token (Profile → API Auth Token). Only documents this user may change are processed.
 
 ### Upgrading from 3.x
@@ -116,7 +101,7 @@ Keep your data volume and switch the image – everything else happens on the fi
    docker run --rm -v paperless-ai_data:/data -v "$PWD":/backup alpine \
      tar czf /backup/paperless-ai-3x-backup.tgz -C /data .
    ```
-2. **Update `docker-compose.yml`:** use `image: clusterzx/paperless-ai:latest` (or a fixed version such as `4.0.0`), keep the volume `…:/app/data` and the port. Remove the 3.x lines `RAG_SERVICE_URL`, `PUID` and `PGID` (no longer used) and `RAG_SERVICE_ENABLED` (it would lock the setting in the UI).
+2. **Update `docker-compose.yml`:** use `image: clusterzx/paperless-ai:latest` (or a fixed [version tag](https://hub.docker.com/r/clusterzx/paperless-ai/tags)), keep the volume `…:/app/data` and the port. Remove the 3.x lines `RAG_SERVICE_URL`, `PUID` and `PGID` (no longer used) and `RAG_SERVICE_ENABLED` (it would lock the setting in the UI).
 3. **Start:** `docker compose pull && docker compose up -d`. The log (`docker compose logs -f paperless-ai`) shows `Migrated legacy data/.env configuration to data/config.json` and `Imported data from legacy documents.db` with the number of migrated users, documents and history entries.
 4. **Sign in** with your previous username and password and review the settings – everything is prefilled; values set by environment variables are shown locked.
 
@@ -145,6 +130,7 @@ Environment variables **override** stored settings (the UI shows them as locked)
 | --- | --- |
 | `PAPERLESS_AI_PORT` | HTTP port (default `3000`) |
 | `PAPERLESS_AI_DATA_DIR` | data directory (default `./data`, `/app/data` in Docker) |
+| `PAPERLESS_AI_RESET_2FA` | username – switches off two-factor authentication of that account at the next start (phone lost and no recovery codes left); remove it afterwards |
 | `PAPERLESS_API_URL` (or `PAPERLESS_URL`), `PAPERLESS_API_TOKEN` | Paperless-ngx URL (with or without `/api`) and token – `PAPERLESS_API_URL` wins when both are set |
 | `PAPERLESS_PUBLIC_URL` | URL for links opened in the browser (optional) |
 | `AI_PROVIDER` | `openai`, `anthropic`, `ollama`, `custom`, `azure` |
@@ -157,19 +143,92 @@ Environment variables **override** stored settings (the UI shows them as locked)
 | `TOKEN_LIMIT`, `RESPONSE_TOKENS`, `AI_TEMPERATURE`, `AI_TIMEOUT_SECONDS` | model limits |
 | `SCAN_INTERVAL`, `DISABLE_AUTOMATIC_PROCESSING`, `PROCESSING_CONCURRENCY` | scheduling |
 | `PROCESS_PREDEFINED_DOCUMENTS`, `TAGS`, `REMOVE_TRIGGER_TAGS` | only process tagged documents |
+| `EXCLUDE_TAGS` | never process documents with one of these tags automatically (comma-separated) – also not when the Paperless workflow webhook sends them; manual review and the OCR page still work |
 | `ADD_AI_PROCESSED_TAG`, `AI_PROCESSED_TAG_NAME` | mark processed documents |
 | `USE_PROMPT_TAGS`, `PROMPT_TAGS`, `USE_EXISTING_DATA`, `SYSTEM_PROMPT` | prompt |
 | `OVERWRITE_CORRESPONDENT`, `SHARE_CREATED_OBJECTS` | replace existing correspondents (default off); create tags/correspondents/types without owner (default on) |
 | `ACTIVATE_TAGGING`, `ACTIVATE_CORRESPONDENTS`, `ACTIVATE_DOCUMENT_TYPE`, `ACTIVATE_TITLE`, `ACTIVATE_CUSTOM_FIELDS`, `ACTIVATE_DOCUMENT_DATE` | enabled functions |
 | `RESTRICT_TO_EXISTING_TAGS`, `RESTRICT_TO_EXISTING_CORRESPONDENTS`, `RESTRICT_TO_EXISTING_DOCUMENT_TYPES` | restrictions |
 | `CUSTOM_FIELDS` | custom fields (JSON, format of 3.x) |
+| `PROMPT_RULES` | [prompt rules](#prompt-rules) as JSON (locks them in the web interface) |
 | `EXTERNAL_API_ENABLED`, `EXTERNAL_API_URL`, `EXTERNAL_API_METHOD`, `EXTERNAL_API_HEADERS`, `EXTERNAL_API_BODY`, `EXTERNAL_API_TIMEOUT`, `EXTERNAL_API_TRANSFORM` | external data |
 | `RAG_ENABLED` (or `RAG_SERVICE_ENABLED`), `RAG_EMBEDDING_PROVIDER`, `RAG_EMBEDDING_MODEL`, `RAG_QUERY_EXPANSION` | ask your archive |
+| `RAG_QUERY_PROMPT`, `RAG_DOCUMENT_PROMPT` | [embedding prompts](#embedding-prompts) for questions (`{query}`) and passages (`{text}`, `{title}`); empty = automatic |
+| `ACTIVATE_CALENDAR` | find appointments, due dates and deadlines for the calendar (default off) |
+| `OCR_ENABLED`, `OCR_MODE` (`manual`, `missing`, `poor`, `always`), `OCR_WRITE_BACK` | OCR on/off, when it runs automatically, replace the text in Paperless (default on) |
+| `OCR_LANGUAGE` (`latin`, `en`, `multi`, `cyrillic`, `eslav`, `greek`, `arabic`, `devanagari`, `korean`, `thai`, `tamil`, `telugu`), `OCR_QUALITY` (`fast`, `balanced`, `accurate`) | OCR model |
+| `OCR_DEVICE` (`auto`, `cpu`, `cuda`), `OCR_THREADS`, `OCR_MAX_PAGES` | OCR hardware and limits (`0` threads = automatic, `0` pages = all) |
+| `OCR_RELEASE` (`auto`, `document`, `idle`) | When the OCR models are unloaded and their memory is freed: `auto` = on the GPU after each document (before the AI analysis), on the CPU after 10 idle minutes |
 | `API_KEY`, `JWT_SECRET` | secrets (generated automatically when unset; use at least 32 random characters for `JWT_SECRET`) |
 | `LOG_LEVEL`, `LOG_FORMAT=json` | operations |
 | `TRUST_PROXY` | behind a reverse proxy: number of proxy hops (usually `1`) or the proxy addresses – needed for correct client IPs (login rate limit) and secure cookies; off by default |
+| `PAPERLESS_AI_URL` | address of Paperless-AI as the browser opens it (e.g. `https://paperless-ai.example.com`) – used for the single sign-on redirect URI; default: the address of the request |
+| `OIDC_ENABLED`, `OIDC_ISSUER`, `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET` | [single sign-on](#single-sign-on-openid-connect) with an OpenID Connect provider (the secret stays empty for a public client) |
+| `OIDC_ALLOWED_GROUPS`, `OIDC_GROUPS_CLAIM`, `OIDC_SCOPES` | only members of these groups may sign in (comma-separated, empty = everyone the provider lets through); claim with the groups (default `groups`); scopes (default `openid profile email`) |
+| `OIDC_AUTO_CREATE`, `OIDC_USERNAME_CLAIM`, `OIDC_BUTTON_LABEL`, `OIDC_PROVIDER_LOGOUT` | create accounts on the first sign-in (default on), claim for their names (default `preferred_username`), label of the login button, sign out at the provider too (default on) |
+| `PASSWORD_LOGIN` | `false` = sign in with single sign-on only (takes effect only while single sign-on is set up) |
 
 Empty variables (e.g. `OPENAI_API_KEY=` left in a compose file) are ignored, so they never replace what you configured in the web interface.
+
+### OCR
+
+*Settings → OCR* turns OCR on. The modes:
+
+- **No text or poor text** (recommended): before the AI analysis, documents without text or with garbled text (text-quality score below 50) are read with OCR.
+- **Only documents without text**: for archives where Paperless' own OCR is fine.
+- **Every document**: best text for every document, costs time per document.
+- **Manual**: only from the *OCR* page or the API (`POST /api/ocr/run`). The documents are analyzed by the AI afterwards.
+
+The OCR text replaces the text in Paperless only when its text-quality score is higher than that of the existing text – a clean text layer of a digital PDF or well-read print is never replaced by a weaker OCR result (e.g. of handwriting); the AI then analyses the existing text, too. On the *OCR* page you can compare both texts and save the OCR text anyway.
+
+- **Speed:** on a 4-core CPU an A4 page takes about 1–2 s (*Balanced*); *Accurate* reads small print better but is slow without a GPU.
+- **GPU memory:** on the GPU the OCR models are unloaded after each document (*Unload the OCR models: Automatic*), so a local model (Ollama, llama.cpp …) on the same GPU gets all of the memory back. Without such a model choose *After 10 idle minutes*.
+- **Models** (~20 MB) are stored in `data/models/paddleocr` and downloaded once; behind a proxy or offline set `HF_ENDPOINT` to a Hugging Face mirror. ONNX Runtime telemetry is switched off.
+
+### Prompt rules
+
+One prompt rarely fits every document: household papers need a correspondent, a document type and the tax year – teaching material needs a subject, a grade and no correspondent at all. *Prompt library → Prompt rules* analyses matching documents with another prompt from the library and, if wanted, with other settings. The first matching rule wins; all other documents get the system prompt.
+
+- **Conditions** (all that are filled in must match): one of / all of these tags, document type, correspondent, storage path, owner, a custom field (with a value). A rule without conditions applies to every document – useful as the last rule. Paperless can set a routing tag on consumption, e.g. with a workflow or `CONSUMER_SUBDIRS_AS_TAGS`.
+- **Settings per rule**: which fields the AI fills (e.g. no correspondent), which of the configured custom fields, only existing tags / correspondents / document types, a fixed list of allowed tags or document types, and another model of the AI provider (e.g. a larger one for difficult documents).
+- The manual review and the playground show which rule applies to a document, the history and the library which prompt was used. A prompt sent with the webhook (`prompt`) wins over the rules.
+- Rules look at the document as it is when it is analysed: if a trigger tag is a condition and is removed after processing, a later re-run without the tag uses the system prompt.
+
+For Docker deployments the rules can be set with `PROMPT_RULES` – prompts are referred to by their name in the library:
+
+```json
+[
+  { "name": "Teaching material", "prompt": "Teaching material", "match": { "tagsAny": ["Unterricht"] },
+    "overrides": { "functions": { "correspondent": false }, "customFields": ["Subject", "Grade"], "allowedDocumentTypes": ["Worksheet", "Test"] } },
+  { "name": "Household", "prompt": "Household", "match": {} }
+]
+```
+
+### Calendar
+
+*Settings → Processing → Appointments & deadlines* turns the calendar on. From then on the AI analysis also asks for dates the recipient has to act on or attend – appointments (with time), payment due dates, deadlines (cancellation, objection, application) and expiry or renewal dates. They appear on the *Calendar* page with a link to the document; dates you hide stay hidden when the document is analysed again.
+
+- **Earlier documents:** *Search documents* asks only for the dates of documents processed before (last 3 or 12 months, 3 years or all) – one small AI request per document, titles and tags in Paperless stay untouched.
+- **Subscribe:** *Subscribe* shows a private link (`…/api/calendar/feed/<secret>.ics`). Add it in Google Calendar (*Other calendars → From URL*), Apple Calendar (*File → New Calendar Subscription*) or Outlook (*Subscribe from web*). The calendar app must be able to reach Paperless-AI at that address; anyone with the link can read the dates, so a new link can be created at any time.
+
+### Single sign-on (OpenID Connect)
+
+*Settings → Sign-in* connects Paperless-AI to your identity provider (or use the `OIDC_*` variables above). Register Paperless-AI there as a web application (*confidential* client, authorization code flow):
+
+- **Redirect URI:** `https://paperless-ai.example.com/api/auth/oidc/callback` – shown in the settings, together with the **post-logout redirect URI** `https://paperless-ai.example.com/login`
+- **Issuer URL:** the address in front of `/.well-known/openid-configuration` – *Test provider* checks it
+- **Behind a reverse proxy** set `PAPERLESS_AI_URL` (or *Public address* in the settings) to the address your browser uses, so the redirect URI has the right scheme and host
+
+Who may sign in: everyone the provider lets through for this application, or – with *Allowed groups* – only members of these groups. All Paperless-AI accounts have the same rights (settings included), so restrict access at the provider or name the groups. New accounts are created on the first sign-in; with *Create accounts automatically* off, an existing user signs in with the password once and links the account in *Settings → Account*. Once your account is linked you can switch off the password login – on a fresh installation (`PASSWORD_LOGIN=false`) the first single sign-on creates the first account.
+
+| Provider | Notes |
+| --- | --- |
+| Authentik | *Applications → Providers → OAuth2/OpenID Provider*, redirect URI *strict*; issuer `https://authentik.example.com/application/o/<slug>/`. Groups come with the `profile` scope; bind the application to a group or policy to limit access. |
+| Keycloak | Client with *Client authentication* on and *Standard flow*; issuer `https://keycloak.example.com/realms/<realm>`. For groups add a *Group Membership* mapper (claim `groups`, *Full group path* off) to the client's dedicated scope. |
+| Authelia | Client with `redirect_uris`, `require_pkce: true`, `pkce_challenge_method: S256`, `token_endpoint_auth_method: client_secret_basic` and the scopes `openid profile email groups`; set *Scopes* (`OIDC_SCOPES`) to `openid profile email groups`. Issuer `https://auth.example.com`. |
+| Others | Zitadel, Pocket ID, Kanidm, Entra ID, Google … work the same way. Without a client secret the client is treated as a public client (PKCE only). |
+
+Signing in with single sign-on skips the two-factor code of Paperless-AI – use the multi-factor authentication of your provider. Provider down and the password login switched off? Start with `PASSWORD_LOGIN=true` and sign in with an account that has a password.
 
 ### Local models (Ollama)
 
@@ -202,6 +261,14 @@ As a last resort, `NODE_TLS_REJECT_UNAUTHORIZED=0` turns certificate checks off 
 
 Changing the embedding model re-embeds the passages automatically; the keyword search keeps working meanwhile.
 
+#### Embedding prompts
+
+Many embedding models expect a prompt in front of questions and passages. *Settings → Ask your archive* has a field for each: `{query}` stands for the question, `{text}` for the passage and `{title}` for the document title; without a placeholder the text is appended. A bare `{query}` or `{text}` means no prompt.
+
+Left empty, these models get their prompts automatically – each found more with them in both a pure vector search and the complete search of Paperless-AI (German/English test archive): **e5** (`query: ` / `passage: `), **mxbai-embed-large**, **snowflake-arctic-embed** v1/v1.5 and **Qwen3-Embedding**. The built-in local model keeps its prompts as before. *nomic-embed-text*, *EmbeddingGemma*, *snowflake-arctic-embed2* and *e5-…-instruct* get none automatically – the complete search did not get better with them; set them yourself if you like, e.g. EmbeddingGemma `task: search result | query: {query}` and `title: none | text: {text}`.
+
+An index built before this existed keeps working unchanged after an update. If its model now has automatic prompts, the settings offer to switch – all passages are embedded again.
+
 Memory: the vector index keeps one byte per dimension and passage in RAM (a document has about one passage per 1,000 characters) – e.g. 100,000 passages need ≈ 40 MB with the local model (384 dimensions) and ≈ 155 MB with `text-embedding-3-small` (1,536 dimensions).
 
 **Smart search terms** (on by default, `RAG_QUERY_EXPANSION=false` to disable): before searching, the AI adds a few search terms to the question – synonyms, names and translations into the language of your archive. This costs one short extra AI call per question and noticeably improves the hit rate, especially when you ask in a different language than your documents are written in.
@@ -210,10 +277,9 @@ Retrieval quality, measured with `npx tsx e2e/rag-eval/run.ts` (49 German/Englis
 
 | Retrieval | hit@1 | hit@3 | hit@5 |
 | --- | --- | --- | --- |
-| 3.x (emulated) | 52 % | 56 % | 63 % |
-| 4.0 keyword only | 56 % | 70 % | 70 % |
-| 4.0 hybrid, local model | 81 % | 89 % | 93 % |
-| 4.0 hybrid, local model + smart search terms (`qwen2.5:3b` via Ollama) | 85 % | **100 %** | **100 %** |
+| Keyword only | 56 % | 70 % | 70 % |
+| Hybrid, local model | 81 % | 89 % | 93 % |
+| Hybrid, local model + smart search terms (`qwen2.5:3b` via Ollama) | 85 % | **100 %** | **100 %** |
 
 ## 🔌 API
 

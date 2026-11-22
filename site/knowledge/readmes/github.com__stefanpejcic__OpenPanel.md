@@ -80,17 +80,17 @@ OpenPanel is a truly [OS-agnostic](https://www.techtarget.com/whatis/definition/
 <!-- OS_TEST_RESULTS_START -->
 | Operating System | Version | Last Tested | Status | Average install time[^2] | Notes |
 |---|---|---|---|---|---|
-| Ubuntu | 24 | 2026-11-14 14:28 UTC | ❌ Fail | 2m35s | **recommended for AMD CPU** |
-| Ubuntu | 26 | 2026-11-14 12:36 UTC | ❌ Fail | 2m53s |  |
-| Debian | 12 | 2026-11-14 16:21 UTC | ❌ Fail | 1m25s |  |
-| Debian | 13 | 2026-11-14 16:26 UTC | ❌ Fail | 1m59s |  |
-| AlmaLinux | 9.7 | 2026-09-07 11:46 UTC | ✅ Pass | 1m42s | **recommended for ARM CPU** |
-| AlmaLinux | 10 | 2026-11-15 07:00 UTC | ❌ Fail | 14m45s |  |
+| Ubuntu | 24 | 2026-11-22 08:43 UTC | ❌ Fail | 2m30s | **recommended for AMD CPU** |
+| Ubuntu | 26 | 2026-11-22 08:30 UTC | ❌ Fail | 4m36s |  |
+| Debian | 12 | 2026-11-22 08:56 UTC | ❌ Fail | 3m1s |  |
+| Debian | 13 | 2026-11-22 09:09 UTC | ❌ Fail | 2m34s |  |
+| AlmaLinux | 9.7 | 2026-11-22 08:03 UTC | ❌ Fail | 7m59s | **recommended for ARM CPU** |
+| AlmaLinux | 10 | 2026-11-22 07:50 UTC | ❌ Fail | 10m6s |  |
 | OracleLinux | 10 | |  |  |  |
 | RockyLinux | 9.6 | | | |  |
-| RockyLinux | 10 | 2026-11-14 18:18 UTC | ❌ Fail |  |  |
+| RockyLinux | 10 | 2026-11-22 09:23 UTC | ❌ Fail |  |  |
 | CentOS | 9.5 | | | |  |
-| CentOS | 10 | 2026-11-14 10:38 UTC | ❌ Fail | 9m6s |  |
+| CentOS | 10 | 2026-11-22 08:16 UTC | ❌ Fail | 9m0s |  |
 
 <!-- OS_TEST_RESULTS_END -->
 
@@ -150,7 +150,7 @@ Special thanks to all [contributors](https://github.com/stefanpejcic/OpenPanel/g
 
 ## Version
 
-Latest OpenPanel version is: **2.0.24** - [View Changelog](https://openpanel.com/docs/changelog/2.0.24/)
+Latest OpenPanel version is: **2.0.27** - [View Changelog](https://openpanel.com/docs/changelog/2.0.27/)
 
 ## Contribute
 

@@ -1,4 +1,6 @@
-# Home Assistant Time Machine
+# <sup><img src="https://github.com/saihgupr/HomeAssistantTimeMachine/raw/main/images/icon-96.png" width="48" height="48" align="middle" alt="Home Assistant Time Machine" /></sup> Home Assistant Time Machine
+
+[![Release](https://img.shields.io/github/v/release/saihgupr/HomeAssistantTimeMachine?style=flat-square&label=release)](https://github.com/saihgupr/HomeAssistantTimeMachine/releases) [![Docker pulls](https://img.shields.io/badge/Docker_pulls-93.3K-blue?style=flat-square&logo=docker)](https://github.com/saihgupr/HomeAssistantTimeMachine/pkgs/container/homeassistanttimemachine) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow?style=flat-square)](https://github.com/saihgupr/HomeAssistantTimeMachine/blob/main/LICENSE)
 
 Home Assistant Time Machine is a web-based tool that acts as a "Time Machine" for your Home Assistant configuration. Browse YAML backups across automations, scripts, Lovelace dashboards, ESPHome files, and packages, then restore individual items back to your live setup with confidence.
 
@@ -87,6 +89,7 @@ docker run -d \
   -p 54000:54000 \
   -e HOME_ASSISTANT_URL="http://your-ha-instance:8123" \
   -e LONG_LIVED_ACCESS_TOKEN="your-long-lived-access-token" \
+  -e HATM_PASSWORD="choose-a-password" \
   -e ESPHOME_CONFIG_PATH="/path/to/esphome/config" \
   -e THEME="dark" \
   -e DEBUG_LOGS="false" \
@@ -108,6 +111,7 @@ docker run -d \
   -p 54000:54000 \
   -e HOME_ASSISTANT_URL="http://your-ha-instance:8123" \
   -e LONG_LIVED_ACCESS_TOKEN="your-long-lived-access-token" \
+  -e HATM_PASSWORD="choose-a-password" \
   -e ESPHOME_CONFIG_PATH="/path/to/esphome/config" \
   -e THEME="dark" \
   -e DEBUG_LOGS="false" \
@@ -121,6 +125,20 @@ docker run -d \
 Supplying the URL and token keeps credentials out of the UI. These environment variables are optional—if you set them, the settings fields are read-only; if you omit them, you can enter credentials in the web UI instead.
 
 **Alternative:** omit the environment variables, start the container with the same volumes, then visit `http://localhost:54000` to enter credentials in the settings modal. They are stored in `/data/docker-ha-credentials.json`.
+
+#### API Password (Docker and standalone)
+
+Every `/api` call needs a password when the app runs outside Home Assistant (Docker or bare metal). The browser asks once and remembers it for the session. Add-on installs skip this because Home Assistant Ingress already handles the login.
+
+- Username: `hatm` unless you set `HATM_USERNAME`.
+- Mobile and Companion app: the webview does not show the browser password dialog. Open `http://<your-host>:54000/login` once and sign in there. The session cookie lasts 30 days and is invalidated when `HATM_PASSWORD` changes.
+- Password: set `HATM_PASSWORD` in the container environment, or let the app generate one on first start. The generated password is printed once in `docker logs ha-time-machine` and saved to `/data/api-password` inside the container.
+- Need to change it later? Set `HATM_PASSWORD` and restart, or delete `/data/api-password` and restart to get a new generated one. This also signs out existing sessions.
+- Sign out on a shared browser by visiting `/logout`.
+- `HATM_API_AUTH=off` disables the password. Only do that when an authenticating reverse proxy sits in front of the container.
+- Add-on installs can turn the same password on from Settings → Add-ons → Time Machine → Configuration (`api_auth` and `api_auth_password`). It is off by default because Ingress already requires a Home Assistant login.
+- `HATM_ALLOWED_ORIGINS=https://one.example,https://two.example` allows browser clients from those exact origins to call the API. No origins are allowed by default.
+- For a reverse proxy on a subpath, set `HATM_TRUST_PROXY_HEADERS=1` so the app honours `X-Forwarded-Prefix`.
 
 #### Changing Options in Docker
 
@@ -184,7 +202,7 @@ Monitor your backup system health directly in Home Assistant.
 | Attribute | Description | Example |
 | :--- | :--- | :--- |
 | `state` | Current status of the instance | `Online` |
-| `version` | Running version | `2.4.3` |
+| `version` | Running version | `2.5.0` |
 | `backup_count` | Total number of backups stored | `764` |
 | `last_backup` | Timestamp of the last backup | `2026-02-17-000000` |
 | `disk_total_gb` | Total storage space | `111.73` |

@@ -29,7 +29,9 @@ Built-in protections:
 - Requests that change state (uploads, settings, deletions) are only accepted from the app's own origin, so other websites you visit cannot drive your instance.
 - Conversion command templates are read-only on the settings page. Edit `config/settings.yml`, or set `ALLOW_COMMAND_EDITS=true` to edit them in the browser.
 - Secrets (OIDC client secret, webhook token) are never sent to the browser; leave the field empty to keep the stored value.
+- OIDC login uses PKCE (`S256`) by default (`auth_settings.oidc_pkce`), supporting both confidential clients and public clients (no `oidc_client_secret` needed when PKCE is on).
 - `auth_settings.allowed_users` / `allowed_domains` restrict which accounts of your identity provider may log in (both empty = everyone the provider accepts).
+- To report a security vulnerability privately, see [SECURITY.md](SECURITY.md).
 
 | Variable | Default | Purpose |
 |---|---|---|
@@ -50,7 +52,7 @@ FastAPI, vanilla HTML/JS/CSS frontend.
 ### Recommended — Docker (pull from Docker Hub)
 Images (linux/amd64 and linux/arm64, e.g. Raspberry Pi 4/5 and Apple Silicon):
 - `loredcast/filewizard:latest` — all tools
-- `loredcast/filewizard:small` — without TeX, Inkscape and Docling
+- `loredcast/filewizard:small` — without TeX, Inkscape, Docling and Kokoro TTS (keeps Piper TTS)
 - `loredcast/filewizard:cuda` — transcription on NVIDIA GPUs (amd64 only)
 
 Copy [`docker-compose.yml`](docker-compose.yml) from the repo, adjust as needed, then:

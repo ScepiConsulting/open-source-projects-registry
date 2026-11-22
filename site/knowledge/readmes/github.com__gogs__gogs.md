@@ -29,37 +29,48 @@ The Gogs (`/gɑgz/`) project aims to build a simple, stable and extensible self-
 - Ready to get hands dirty? Read our [contributing guide](.github/CONTRIBUTING.md).
 - Hmm... What about APIs? We have experimental support with [documentation](https://gogs.io/api-reference).
 
-## 💌 Features
+## 💌 Highlights
 
 - Code hosting
-  - Git over SSH and HTTP(S), with deploy keys and LFS (local or S3\*).
-  - Migrate and mirror from other code hosts.
-  - Browse, edit, search\* and blame\* code right in the browser.
-  - Rendered Markdown, Jupyter Notebooks and PDFs, with rich diffs\*.
+  - Git over SSH and HTTP(S) with protocol v2, including a built-in SSH server.
+  - SHA-256 repositories, deploy keys and LFS (local or S3\*).
+  - Forks, mirrors and migration from other code hosts, with GitHub two-way sync\*.
+- Code browsing
+  - Browse and edit code in the browser, with blame\*.
+  - Code search within a repository or across all of them.
+  - Rendered Markdown, Jupyter Notebooks, PDFs and Mermaid diagrams.
+  - Rich diffs for Markdown and images.
 - Collaboration
-  - Issues, wikis and pull requests, with inline reviews\* and stacks\*.
+  - Issues with templates and forms.
+  - Pull requests with merge commit, rebase and squash merges, inline reviews\* and stacks\*.
   - Protected branches, with code owners\* and signed commits\*.
-  - Organizations, teams and collaborators.
+  - Wikis, releases and projects\*.
+  - Organizations, teams, collaborators and service accounts\*.
+- Automation
+  - Actions\* and compute\*.
+  - Packages\* and hosting\*.
 - Interface
   - Dashboards, profiles and activity timelines.
-  - Light and dark themes, a command palette\* and over [31 languages](https://crowdin.com/project/gogs).
+  - A command palette for navigation, search and actions.
+  - Light and dark themes, and over [31 languages](https://github.com/gogs/gogs/tree/main/conf/locale).
 - Integrations
   - Webhooks for Slack, Discord, DingTalk and more, plus server-side Git hooks.
   - A REST [API](https://gogs.io/api-reference), GitHub-compatible\*.
 - Security
+  - Passkeys and multi-factor authentication.
   - Sign in with LDAP, SMTP, PAM, reverse proxy, OAuth 2.0\*, OpenID Connect\* or SAML 2.0\*.
-  - Two-factor authentication and passkeys\*.
   - Session management\*, security alerts\* and breached password detection\*.
 - Operations
   - Single binary, Docker or Kubernetes\*, on Linux, macOS, Windows and ARM.
   - PostgreSQL, MySQL or SQLite3.
-  - OpenTelemetry with a built-in trace viewer\*.
+  - OpenTelemetry tracing with a built-in trace viewer, and Prometheus metrics.
+  - Backup and restore from the command line.
 
 <sub>* In development.</sub>
 
 ## 💾 Hardware requirements
 
-- A Raspberry Pi or $5 Digital Ocean Droplet is more than enough to get you started. Some even use 64MB RAM Docker [CaaS](https://www.docker.com/blog/containers-as-a-service-caas/).
+- A Raspberry Pi or $5 Digital Ocean Droplet is more than enough to get you started.
 - 2 CPU cores and 512MB RAM would be the baseline for teamwork.
 - Increase CPU cores when your team size gets significantly larger, memory footprint remains low.
 
@@ -68,10 +79,6 @@ The Gogs (`/gɑgz/`) project aims to build a simple, stable and extensible self-
 - Any modern browser works, with Chrome 111, Edge 111, Firefox 128 and Safari 16.4 (including iOS) as the minimum versions.
 - The UI is mobile-friendly and works on screens as narrow as 375px.
 - WebAssembly SIMD makes syntax highlighting in diffs faster, but is not required.
-
-## 📜 Installation
-
-Please follow [the guide in our documentation](https://gogs.io/getting-started/installation).
 
 ## 🙇‍♂️ Acknowledgments
 
@@ -88,11 +95,6 @@ Other acknowledgments:
 - Thanks [Mintlify](https://mintlify.com) for sponsoring open source documentation plan.
 - Thanks [Crowdin](https://crowdin.com) for sponsoring open source translation plan.
 - Thanks [Buildkite](https://buildkite.com) for sponsoring open source CI/CD plan.
-
-## 👋 Contributors
-
-- See [contributors page](https://github.com/gogs/gogs/graphs/contributors) for top 100 contributors.
-- See [TRANSLATORS](conf/locale/TRANSLATORS) for public list of translators.
 
 ## ⚖️ License
 
