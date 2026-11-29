@@ -31,7 +31,11 @@ Choose an installation method for your platform.
 
 **Windows**
 
-Download and run the Windows installer from the [Releases page](https://github.com/olalie/tapmap/releases).
+Install with WinGet:
+
+    winget install --id TipTeknologiiPraksisAS.TapMap -e
+
+Alternatively, download and run the Windows installer from the [Releases page](https://github.com/olalie/tapmap/releases).
 
 Windows may show a SmartScreen warning the first time you open the installer. See [Windows SmartScreen](#windows-smartscreen).
 
@@ -174,7 +178,7 @@ The system tray and autostart are available for desktop installations, not Docke
 
 TapMap works with the default configuration.
 
-Runtime configuration through environment variables is documented in [Environment Variables](https://olalie.github.io/tapmap/environment-variables/).
+For custom settings, see [Environment Variables](https://olalie.github.io/tapmap/environment-variables/), including [Persistent configuration on Linux](https://olalie.github.io/tapmap/environment-variables/#persistent-configuration-on-linux).
 
 Users running TapMap from source can also adjust settings in `config.py`.
 
@@ -377,17 +381,21 @@ MIT License
 
 ---
 
+
 ## Acknowledgements
 
 Many thanks to the community members who reported bugs, tested pre-release builds, and suggested improvements.
 
 - @zero77 for reporting the Debian Forky startup crash and thoroughly testing diagnostic builds, system tray behavior, and the final fix.
+- @Phil353556 for reporting the Ubuntu 24.04 startup failure and testing the fix.
+- @dylanpulver for the detailed analysis of Linux build compatibility and library conflicts.
 
 - @sersora0986 for reporting the Dash renderer performance issue and testing diagnostic builds to help identify the cause.
 
 - @faxotherapy for reporting macOS compatibility issues and testing Intel builds.  
 - @nafarinha for confirming architecture support and validating macOS behavior.
 
+- @TechStud for reporting Docker image security vulnerabilities and the missing private vulnerability reporting channel.
 - @totti4ever for reporting Docker multi-arch issues and confirming the fix on arm64.  
 - @khadanja for suggesting a Docker-based workaround.
 
@@ -398,3 +406,6 @@ Many thanks to the community members who reported bugs, tested pre-release build
 - @mad-tunes for suggesting optional browser launch control when running TapMap as a service, and configurable cache retention to reduce map clutter on busy systems.
 
 - @forthrin for detailed first-use feedback and suggestions that improved map navigation and overall usability.
+
+- @Zigul1 for reporting the broken MaxMind links in GeoIP Database Management.
+

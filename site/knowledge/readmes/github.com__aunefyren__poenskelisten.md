@@ -29,7 +29,7 @@ Share gift ideas, see which ones are already taken, and avoid the awkward “oh�
 - Organise wishes into categories, and sort or group them on a wishlist
 - Share a wishlist publicly with people who don't have an account
 - Sign in with a password, optionally with MFA (authenticator app), or through single sign-on (OpenID Connect)
-- Let an AI assistant read your wishlists through the built-in MCP server (optional)
+- Let an AI assistant read your wishlists and add, change or delete wishes through the built-in MCP server (optional)
 - Installable as a web app (PWA)
 
 ### Known Limitations
@@ -86,7 +86,7 @@ You can configure Pønskelisten in **three different ways**:
 |-----|-----|-----|-------|--------------|
 | poenskelisten_port | port | port | int | Port to run on (default: `8080`) |
 | poenskelisten_external_url | externalurl | externalurl | string | **Required.** The main URL users open in their browser, e.g. `https://wishlist.example.com`. Used for login, e-mail links, public wishlist links, single sign-on and as the OAuth issuer. If unset, only `http://localhost:<port>` can log in. |
-| poenskelisten_additional_urls | additionalurls | additionalurls | string | Comma-separated extra URLs users can log in from, e.g. `http://192.168.1.10:8080,http://wishlist.lan`. Each must be just scheme, host and port. Links and single sign-on still use `external_url` (the SSO button switches to it). |
+| poenskelisten_additional_urls | additionalurls | additionalurls | string | Comma-separated extra URLs users can log in from, e.g. `http://192.168.1.10:8080,http://wishlist.lan`. Each must be just scheme, host and port. Links and single sign-on still use `external_url` (the SSO button switches to it). Sign-in, MFA, e-mail verification and OAuth consent requests sent from any page not on `external_url` or one of these URLs are refused with `403`, so a page opened on an unlisted address (another hostname, a bare IP) cannot sign in. |
 | poenskelisten_trusted_proxies | trustedproxies | trustedproxies | string | Comma-separated IP addresses or CIDR ranges of your reverse proxy, e.g. `172.18.0.2` or `172.16.0.0/12`. Only these may report a visitor's IP through `X-Forwarded-For`. **Set this when running behind a reverse proxy**, see [Behind a reverse proxy](#behind-a-reverse-proxy). |
 | poenskelisten_environment | environment | environment | string | `production` or `test` |
 | poenskelisten_test_email | testemail | testemail | string | E-mail destination when in `test` |
@@ -135,7 +135,8 @@ You can configure Pønskelisten in **three different ways**:
 Pønskelisten keeps its state in `files/` (config, log and, with SQLite, the database) and wishes/profile pictures in `images/`. Both must be on persistent storage (the Docker volumes below), and `files/` belongs in your backups.
 
 - `config.json` is created on the first run. Values given as startup flags or environment variables are **written back into it** whenever they differ from what's there, so it's always the full picture of your configuration.
-- It holds secrets: the auto-generated `oauth_signing_key` and `private_key`, plus any database, SMTP and OIDC passwords you configure, including ones passed as environment variables. Treat it as sensitive and restrict who can read it.
+- It holds secrets: the auto-generated `oauth_signing_key` and `private_key`, plus any database, SMTP and OIDC passwords you configure, including ones passed as environment variables. Treat it as sensitive. Pønskelisten creates `config.json` and its log readable by its own user only (`0600`) and keeps `files/` closed to other users (`0700`); on every start it tightens `config.json` and `files/` if an older version left them readable. A backup job that reads the folder as a different, non-root user needs to run as the app's user instead.
+- Give `dbpassword`, `smtppassword` and `oidcclientsecret` as environment variables rather than startup flags: any user who can see a process can read its arguments. The app reads these three from its environment itself, on any install, not only in Docker: when set, they override `config.json` and are saved into it. The Docker image's entrypoint doesn't pass them as arguments.
 - Keep the signing keys. If `config.json` is lost or replaced, new keys are generated: everyone is logged out, and connected apps (MCP clients) have to be authorised again.
 
 ### Images and memory
@@ -212,7 +213,7 @@ password login back.
 ## 🤖 MCP server (AI assistants)
 
 Pønskelisten can expose an authenticated **MCP (Model Context Protocol)** endpoint
-so an AI client (e.g. Claude) can read your wishlists on your behalf. It is a full
+so an AI client (e.g. Claude) can read and edit your wishlists on your behalf. It is a full
 OAuth 2.1 setup: the app is its own authorization server, and the MCP endpoint is a
 resource server that only accepts audience-scoped tokens.
 
@@ -222,10 +223,19 @@ Enable it with `mcp_enabled: true` (it's off by default). The endpoint lives at
 (`/oauth/register`), and runs the browser login + consent flow — no manual client
 setup. Set `external_url` to the public HTTPS address the client connects to, since the OAuth issuer and the MCP resource identifier are derived from it.
 
-Current tools are **read-only**: `list_wishlists`, `list_wishes`, `list_groups`
-(gated by the `mcp:wishlists.read` / `mcp:groups.read` scopes you approve on the
-consent screen). Connected apps only ever get access to the MCP endpoint, never to
-the rest of Pønskelisten's API, and app registration is switched off along with MCP. Users can disconnect an app under "Connected apps" on their account page, and admins can revoke any registered client from the admin panel.
+Tools, each gated by a scope you approve on the consent screen:
+
+| Tool | Scope | What it does |
+|------|-------|--------------|
+| `list_wishlists` | `mcp:wishlists.read` | Lists the wishlists you own |
+| `list_wishes` | `mcp:wishlists.read` | Lists the wishes on one of your wishlists |
+| `list_groups` | `mcp:groups.read` | Lists the groups you belong to |
+| `add_wish` | `mcp:wishlists.write` | Adds a wish (name, and optionally a note, link and price) to a wishlist you own or collaborate on |
+| `update_wish` | `mcp:wishlists.write` | Changes a wish's name, note, link or price |
+| `delete_wish` | `mcp:wishlists.write` | Deletes a wish; whoever claimed it is told by e-mail when SMTP is set up |
+
+The write tools follow the same rules as the web app: only a wishlist's owner and its collaborators can change its wishes, names must be at least five characters and unique on the wishlist (ignoring case), prices can't be negative, and links must be `http`/`https`. An app connected before the write tools existed may hold a token without `mcp:wishlists.write`; disconnect and reconnect it to approve the new scope. Connected apps only ever get access to the MCP endpoint, never to
+the rest of Pønskelisten's API, and app registration is switched off along with MCP. Registration is open while MCP is on, so it is bounded: at most 10 redirect URIs of up to 2000 characters each, without a fragment or credentials, and a single-line `client_name` of up to 100 characters. Users can disconnect an app under "Connected apps" on their account page, and admins can revoke any registered client from the admin panel.
 
 ## 🐳 Docker Setup
 
@@ -303,7 +313,7 @@ Remove `generateinvite` after first run to stop generating codes on start up.
 
 ### Behind a reverse proxy
 
-Login, MFA and the OAuth endpoints are rate-limited per visitor IP. Behind a
+Login, MFA, password reset and the OAuth endpoints are rate-limited per visitor IP. Behind a
 reverse proxy, every request reaches Pønskelisten from the proxy's address, so
 set `trustedproxies` to that address for the real visitor IP to be used:
 
@@ -315,6 +325,11 @@ set `trustedproxies` to that address for the real visitor IP to be used:
 Without it, `X-Forwarded-For` is ignored and all visitors share one rate limit,
 and the log warns about this once after startup. Only list proxies you run:
 any address in the list can claim to be any visitor.
+
+Pønskelisten's access log, on its standard output, leaves out query strings and
+the codes some URLs carry: password reset and e-mail verification codes, and
+public wishlist links. Your proxy's access log, if you keep one, may record
+whole URLs, so reset links: keep it as private as the app's data.
 
 ### HTTPS
 

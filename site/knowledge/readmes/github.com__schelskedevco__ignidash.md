@@ -96,13 +96,21 @@ See [Known Limitations](https://www.ignidash.com/help#:~:text=Known%20limitation
 
 ## Self-Hosting with Docker
 
-See [SELF_HOSTING.md](./SELF_HOSTING.md) for how to host Ignidash yourself with Docker.
+Run your own copy of Ignidash with Docker Compose. You need only Git and Docker on the host, not Node.js:
+
+```bash
+git clone https://github.com/schelskedevco/ignidash.git
+cd ignidash
+sh scripts/selfhost.sh --init
+```
+
+Then open http://localhost:3000/signup and create your account. [SELF_HOSTING.md](./SELF_HOSTING.md) covers using Ignidash from other devices or your own domain, upgrades, backups, and troubleshooting.
 
 ## Local Development
 
 ### Prerequisites
 
-- [Node.js 20+](https://nodejs.org/)
+- [Node.js 22+](https://nodejs.org/)
 
 ### Setup
 
@@ -135,11 +143,7 @@ openssl rand -base64 32  # For CONVEX_API_SECRET
 
 ### Syncing Environment Variables
 
-After updating `.env.local`, sync your environment variables to Convex:
-
-```bash
-npm run selfhost -- --sync-only
-```
+Convex functions read their environment variables from the Convex deployment, not from `.env.local`. Set them in the Convex Dashboard or with `npx convex env set`. (Self-hosted Docker deployments sync them automatically; see [SELF_HOSTING.md](./SELF_HOSTING.md).)
 
 ### Running Locally
 
@@ -158,20 +162,43 @@ Open http://localhost:3000 in your browser.
 
 ### Available Scripts
 
-| Command              | Description              |
-| -------------------- | ------------------------ |
-| `npm run dev`        | Start Next.js dev server |
-| `npm run dev:convex` | Start Convex dev server  |
-| `npm run build`      | Production build         |
-| `npm run lint`       | Run ESLint               |
-| `npm run lint:fix`   | Run ESLint with auto-fix |
-| `npm run typecheck`  | TypeScript type checking |
-| `npm run format`     | Format with Prettier     |
-| `npm run test`       | Run Vitest tests         |
+| Command                     | Description                                                  |
+| --------------------------- | ------------------------------------------------------------ |
+| `npm run dev`               | Start Next.js dev server                                     |
+| `npm run dev:convex`        | Start Convex dev server                                      |
+| `npm run build`             | Production build                                             |
+| `npm run lint`              | Run ESLint                                                   |
+| `npm run lint:fix`          | Run ESLint with auto-fix                                     |
+| `npm run typecheck`         | TypeScript type checking                                     |
+| `npm run format`            | Format with Prettier                                         |
+| `npm run test`              | Run Vitest tests                                             |
+| `npm run test:e2e`          | Run Playwright browser tests against the dev server          |
+| `npm run test:selfhost`     | Check self-hosting scripts and Docker Compose configuration  |
+| `npm run test:selfhost:e2e` | Build the Docker images and test every self-hosting scenario |
+| `npm run docker:build`      | Build both Docker images from your working tree as `:local`  |
+
+### Testing Self-Hosting Changes
+
+If you change anything that affects self-hosting (Docker files, `docker-compose.yml`, `scripts/`, Convex functions, or `SELF_HOSTING.md`), run the same checks as CI:
+
+```bash
+npm run test:selfhost       # script and Docker Compose configuration checks (needs Docker)
+npm run test:selfhost:e2e   # builds both images and runs every scenario in SELF_HOSTING.md
+```
+
+The end-to-end run also needs `npx playwright install chromium` and free ports 443, 3000, 3001, 3210, 3211, 3310, 3311, and 6791.
+
+To try your changes as a self-hosted stack:
+
+```bash
+npm run docker:build                    # builds both images from your working tree as :local
+IGNIDASH_TAG=local docker compose up -d
+```
 
 ### Code Style
 
 - ESLint and Prettier run automatically on commit via Husky
+- A secret scan ([gitleaks](https://github.com/gitleaks/gitleaks), rules in `.gitleaks.toml`) runs on commit and in CI. It uses a local `gitleaks` if installed (`brew install gitleaks`), otherwise Docker; without either, the commit hook only warns. Run `npm run test:secrets` after changing the rules.
 - Run `npm run format` to format all files
 - Run `npm run lint:fix` to auto-fix linting issues
 

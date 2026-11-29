@@ -48,6 +48,9 @@ The default log level is moderate. If a different one is desired, please specify
 For bug reports, a trace or debug log report is desirable. Be aware logs can contain secrets. Please censor them before posting.
 Available options are: `error`, `warn`, `info`, `debug` and `trace`.
 
+### JSON logs
+Set `VAULTLS_LOG_FORMAT=json` to emit logs as JSON. Default is plain text.
+
 ### Setting up OIDC
 To set up OIDC you need to create a new client in your authentication provider. For Authelia a configuration could look like this
 ```yaml
@@ -105,6 +108,17 @@ You can create an intermediate TLS CA from the CA tab by selecting its parent CA
 
 When importing an intermediate CA, select the CA that signed it as the parent. A CA with child CAs cannot be deleted; delete its children first.
 
+An intermediate TLS CA can be revoked from the CA tab or via `POST /api/certificates/ca/<id>/revoke`. Revoking it adds the intermediate to its parent's CRL, so every certificate chain through it fails validation. The intermediate's own CRL is frozen: it is no longer re-signed, and the revoked CA can no longer issue certificates (manually, by renewal or via ACME). Certificates it issued are listed with the revoked certificates, marked "Issuer revoked", and are skipped by the expiry watcher; owners whose renew method includes notifying receive a one-time mail. Revocation cannot be undone, and root CAs cannot be revoked (delete them instead).
+
+If `VAULTLS_CRL_DP_URL` is set, intermediate CAs carry a CRL Distribution Point pointing to their parent's CRL. This only applies to intermediates created with this version or later; existing intermediates would have to be re-created to get it. Validators that are configured with local CRL files (e.g. nginx `ssl_crl`) need the CRLs of all CAs in the chain.
+
+### CA Successors and Automatic Renewal
+When creating a TLS CA (or importing one through the API) you can optionally select the CA it replaces as its predecessor. SSH CAs have no predecessor, as SSH certificates are not renewed automatically. The predecessor must be a TLS CA, must not be revoked, must not already have a successor, and the new CA must expire after it. A CA without a predecessor, for example one created before this feature, can be linked once afterwards with `PUT /api/certificates/ca/<id>/predecessor` and the body `{"predecessor_id": <id>}` (admin only). Deleting a CA links its successor to its predecessor, so the chain stays intact.
+
+Automatic renewal no longer uses the latest CA. A certificate is renewed by the newest usable (not revoked, currently valid) successor in the chain of its issuing CA. Without one, its own CA is used if it is valid for the whole validity of the renewed certificate. Otherwise the renewal is rejected; there is no fallback to another CA. Certificates issued by a revoked CA are not renewed. **If you rotate CAs, link the new CA to its predecessor, otherwise certificates of the old CA are not moved to the new one.**
+
+On the first rejected renewal the certificate is marked with a warning in the certificate list (the reason is shown as tooltip) and the owner and all admins receive a mail. The expiry watcher keeps retrying, so creating or linking a successor CA fixes the renewal automatically and clears the warning.
+
 ### TLS Certificate Passwords
 Certificates downloaded come in the PKCS#12 file format. They are a bundle consisting of the public certificate and private key. By default, PKCS#12 passwords are optional and certificates will be generated with no password. On the settings page, the PKCS#12 password requirements can be set with the following options:
 
@@ -131,6 +145,7 @@ openssl pkcs12 -in INFILE.p12 -out OUTFILE.key -nodes -nocerts
 TLS certificates cannot be simply deleted since their validity period is cryptographically encoded in the
 certificate. VaulTLS provides the CRL mechanism to revoke certificates. This file is used by the validation
 side (such as the server for client certificates) to check if the certificate has been revoked.
+A revoked certificate or intermediate CA stays on the CRL (or KRL for SSH) even after it is deleted from VaulTLS.
 CRLs are stored as files under `/app/data/crl/`. They can be downloaded in the CA tab of the frontend and
 can be retrieved from the API under `/api/certificates/ca/<id>/crl`. They do not require authentication to
 be accessed. Furthermore, VaulTLS hosts the CRL file directory under port 2277. This port can be exposed publicly.

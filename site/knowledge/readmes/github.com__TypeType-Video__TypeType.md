@@ -28,6 +28,10 @@ Docker Engine and Docker Compose v2 are required for the self-hosted stack.
 curl -fsSL https://raw.githubusercontent.com/TypeType-Video/TypeType/main/scripts/install-stack.sh | bash
 ```
 
+New installs run the [Go server](https://typetype-video.github.io/Docs-TypeType/self-hosting/go-server), in beta. If your instance still runs the
+Kotlin server, I recommend starting the migration now with `--server go`; `--server kotlin` keeps
+the Kotlin server.
+
 ## Web app
 
 The web app runs in a modern browser on desktop and mobile. It provides
@@ -271,6 +275,7 @@ Each component has its own repository, tests, release cycle, and license. Pull r
 | [TypeType-Android](https://github.com/TypeType-Video/TypeType-Android) | Native Android client | GPL-3.0 |
 | [TypeType-Frontend](https://github.com/TypeType-Video/TypeType-Frontend) | React web client | MIT |
 | [TypeType-Server](https://github.com/TypeType-Video/TypeType-Server) | Kotlin API, extraction, and user data | GPL-3.0 |
+| [TypeType-Server-Go](https://github.com/TypeType-Video/TypeType-Server-Go) | Go API, extraction, and user data (default server, beta) | AGPL-3.0 |
 | [TypeType-Player](https://github.com/TypeType-Video/TypeType-Player) | Browser MSE and SABR playback package | MIT |
 | [TypeType-Token](https://github.com/TypeType-Video/TypeType-Token) | YouTube token, decoder, and session service | MIT |
 | [TypeType-Downloader](https://github.com/TypeType-Video/TypeType-Downloader) | Download jobs, muxing, and artifacts | GPL-3.0-or-later |
@@ -290,7 +295,7 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request.
 
 TypeType is designed to provide a private, self-hosted way to use supported media services. The project does not add telemetry or collect usage data. Instance operators control their own accounts, logs, storage, and network configuration.
 
-TypeType is not affiliated with, funded, authorized, endorsed by, or associated with YouTube, Google LLC, NicoNico, BiliBili, or their affiliates. Trademarks, service marks, trade names, and other intellectual property belong to their respective owners.
+TypeType is not affiliated with, funded, authorized, endorsed by, or associated with YouTube, Google LLC, NicoNico, BiliBili, Twitch, Twitch Interactive, Inc., or their affiliates. Trademarks, service marks, trade names, and other intellectual property belong to their respective owners.
 
 TypeType is open source software built for learning and research purposes.
 

@@ -21,6 +21,7 @@ A Tiny Dashboard for Network UPS Tools
 - Customizable dashboard layout
 - Supports multiple UPS devices
 - Execute commands on UPS devices
+- View and control individually numbered outlets when the NUT driver exposes per-outlet data or commands.
 - Configure settings through a user-friendly UI
 - Manual configuration via YAML file
 - Access NUT server directly via terminal
@@ -85,6 +86,10 @@ pnpm run start:local
 ```
 
 More examples can be found in the [examples](https://github.com/Brandawg93/PeaNUT/tree/main/examples) folder.
+
+### End-to-end tests
+
+With Docker running, install the Playwright browsers with `pnpm exec playwright install`, then run `pnpm test:e2e`. The command runs both authentication modes and generates temporary credentials for the test servers. You can run a single mode with `pnpm test:e2e enabled` or `pnpm test:e2e disabled`.
 
 ## Environment Variables
 

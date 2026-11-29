@@ -11,6 +11,8 @@
 
 A self-hosted, open-source photo management service with automatic face recognition, object detection, and semantic search — powered by modern machine learning.
 
+**[Try the demo](https://demo.librephotos.app/)**: a view-only LibrePhotos with sample photos. The login page signs you in with one click.
+
 ## Repository layout
 
 This is a monorepo that consolidates what was previously five separate repositories.
@@ -68,7 +70,7 @@ Pick the deployment that fits your setup. Step-by-step guides are in the [docume
 
 - **Framework:** [Django 6](https://www.djangoproject.com/) with [Django REST Framework](https://www.django-rest-framework.org/)
 - **Database:** [PostgreSQL](https://www.postgresql.org/)
-- **Task Queue:** [Django-Q2](https://github.com/django-q2/django-q2)
+- **Task Queue:** LibrePhotos' own, in the database (`apps/backend/api/jobs`)
 - **RAW Conversion:** [LibRaw](https://www.libraw.org/) via [rawpy](https://github.com/letmaik/rawpy)
 - **Video Conversion:** [FFmpeg](https://github.com/FFmpeg/FFmpeg)
 - **Exif Support:** [ExifTool](https://github.com/exiftool/exiftool)
@@ -123,7 +125,7 @@ The Docker Compose-based dev environment lives in [`deploy/compose/`](deploy/com
 - 🧪 **Testing**: If you want to help find bugs, use the ```dev``` tag and update it regularly. If you find a bug, open an issue.
 - 🧑‍🤝‍🧑 **Outreach**: Talk about this project with other people and help them to get started too!
 - 🌐 **Translations**: Make LibrePhotos accessible to more people with [weblate](https://hosted.weblate.org/engage/librephotos/).
-- 💸 [**Donate**](https://github.com/sponsors/derneuere) to the developers of LibrePhotos
+- 💸 [**Sponsor**](https://github.com/sponsors/derneuere) Niaz, who maintains LibrePhotos. No investors, no ads: LibrePhotos is funded by the people who use it
 
 ## License
 

@@ -120,7 +120,7 @@ Coming from another product? See how Casdoor compares with [Keycloak](https://ww
 
 ## 📦 Installation
 
-Four supported paths, fastest first. All of them end up at <http://localhost:8000>.
+Four supported paths, fastest first: the all-in-one Docker image, Docker Compose with MySQL, Helm on Kubernetes, and building from source. All of them end up at <http://localhost:8000>.
 
 > Rather not run the server, database and upgrades yourself? [Casdoor Cloud](https://www.casdoor.com/pricing?utm_source=github&utm_medium=readme&utm_content=install) gives you a dedicated Casdoor instance in the region you choose, with flat monthly pricing and no per-user fees.
 
@@ -332,6 +332,22 @@ Casdoor is free and open source. If it saves you time, consider supporting its d
 <a href="https://opencollective.com/casdoor#sponsor"><img src="https://opencollective.com/casdoor/tiers/sponsor.svg?avatarHeight=74" alt="Sponsors on Open Collective"></a>
 
 <a href="https://opencollective.com/casdoor#backer"><img src="https://opencollective.com/casdoor/tiers/backer.svg?avatarHeight=36" alt="Backers on Open Collective"></a>
+
+## 📝 Citation
+
+If you use Casdoor in your research, please cite:
+
+```bibtex
+@article{luo2025perm,
+  title   = {PERM: Streamlining Cloud Authorization With Flexible and Scalable Policy Enforcement},
+  author  = {Luo, Yang and Shen, Qingni and Wu, Zhonghai},
+  journal = {IEEE Transactions on Information Forensics and Security},
+  volume  = {20},
+  pages   = {8481--8496},
+  year    = {2025},
+  doi     = {10.1109/TIFS.2025.3592519}
+}
+```
 
 ## 📄 License
 

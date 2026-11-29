@@ -444,6 +444,38 @@ Save the file and start the containers again to apply changes:
 docker compose up -d
 ```
 
+### Secrets in files (`_FILE`)
+
+Anything set in `.env` ends up in the container configuration, where `docker inspect` shows it in plain text to anyone with access to Docker. These secrets can be read from a file instead: set the same name followed by `_FILE` to the path of the file inside the container, and leave the variable itself unset.
+
+- `POZNOTE_OIDC_CLIENT_SECRET_FILE`
+- `POZNOTE_SETTINGS_PASSWORD_FILE`
+- `POZNOTE_MCP_AUTH_TOKEN_FILE` and `POZNOTE_MCP_AUTH_CLIENT_SECRET_FILE`, to add with their secret to the `mcp-server` service in `docker-compose.yml`: that container only receives the variables listed there
+
+For example, with a Docker Compose secret for the OIDC client secret, in `docker-compose.yml`:
+
+```yaml
+services:
+  webserver:
+    environment:
+      POZNOTE_OIDC_CLIENT_SECRET_FILE: /run/secrets/oidc_client_secret
+    secrets:
+      - oidc_client_secret
+
+secrets:
+  oidc_client_secret:
+    file: ./secrets/oidc_client_secret
+```
+
+Docker Compose mounts the file with the owner and permissions it has on the host, so it must be readable inside the container: by uid 82 for the `webserver` container (uid 1000 with the rootless image), and by uid 1000 for the `mcp-server` container.
+
+```bash
+sudo chown 82:82 secrets/oidc_client_secret
+sudo chmod 400 secrets/oidc_client_secret
+```
+
+A line break at the end of the file is ignored. If the file cannot be read, or if both the variable and its `_FILE` version are set, the container stops at startup with an error that names the variable and the path (see `docker compose logs`), rather than running with an empty secret.
+
 ## Update application
 
 Navigate to your Poznote directory:
@@ -540,6 +572,7 @@ Passwords are managed through the Poznote web interface, not through `.env`:
 - A sign-in lasts 7 days without activity and survives closing the browser. This is what holds an SSO sign-in, which never gets a remember-me cookie, so that an account disabled at the identity provider loses access when its session expires. Set `POZNOTE_SESSION_LIFETIME_DAYS` in `.env` for another whole number of days, from 1 to 400.
 - Changing a password invalidates existing remember-me cookies for that user.
 - **Settings > My Account > Connected devices** lists the browsers currently signed in to your account, with their last activity, and signs out the ones you no longer use.
+- **Settings > My Account > Automatic sign-out** signs you out after a period without using Poznote (a delay in minutes, up to 1440; 0, the default, turns it off), and the login page brings you back to where you were. The open note is saved first. Unlike the Logout button, it keeps the offline copies of your notes in the browser, where nobody can open them without your password; turn on **Erase offline notes on automatic sign-out** to remove them as Logout does. Useful when a browser may stay open on a shared or unlocked computer. It only applies while Poznote is online: the offline version has no inactivity delay, so on a shared computer sign out yourself before leaving.
 
 #### Two-factor authentication
 
@@ -1114,8 +1147,10 @@ A **complete system backup**, including the master configuration (accounts, glob
 
 ```bash
 # Complete system backup via CLI
-tar -czvf poznote-full-backup.tar.gz data/
+sudo tar -czvf poznote-full-backup.tar.gz data/
 ```
+
+Run it with `sudo`: some files in `data/` are private to the container, among them the encryption key `data/.app_secret`. An instance restored without that key can no longer read its saved Git token and AI API keys, which then have to be entered again.
 
 </details>
 
@@ -1452,7 +1487,7 @@ The notes you modified in the last 5 days are kept in each browser where you use
 *   **Settings:** **Settings > Sync & history > Offline notes** sets how many days of notes are kept (5 by default, up to 30, 0 turns offline notes off) and shows what the current browser holds.
 *   **Limits:** at most 300 notes and 50 MB of text, the most recently modified first. Files are kept too: the pictures shown in these notes, and every attachment (PDF, audio, files) of the favorites and the notes kept with **Keep offline**, up to 25 MB each, 400 files and 200 MB in total, and never more than half the free space of the browser. A larger file stays online only, and the note says so when it is opened offline.
 *   **Requirements:** Poznote must be served over HTTPS (browsers keep pages offline only on a secure connection, `http://localhost` also works) and opened once online in the browser, after signing in, for the copy to be made.
-*   **Privacy:** only the notes of your own account are kept, not those of an account or a workspace shared with you. They are stored unencrypted in the browser. Signing out removes them from the browser (changes not sent yet too, after a warning that lists them): on a shared computer, sign out when you leave. Signing out also works without a network, from the offline page: the notes are removed at once, and the session on the server ends the next time Poznote opens online.
+*   **Privacy:** only the notes of your own account are kept, not those of an account or a workspace shared with you. They are stored unencrypted in the browser. Signing out removes them from the browser (changes not sent yet too, after a warning that lists them): on a shared computer, sign out when you leave. Signing out also works without a network, from the offline page: the notes are removed at once, and the session on the server ends the next time Poznote opens online. The automatic sign-out (Settings > My Account) keeps them by default, behind your password, and only applies while Poznote is online: the offline version stays open until you sign out yourself.
 
 </details>
 

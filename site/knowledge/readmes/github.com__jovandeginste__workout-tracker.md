@@ -11,6 +11,9 @@
 
 [![Chat on Matrix](https://matrix.to/img/matrix-badge.svg)](https://matrix.to/#/#workout-tracker:matrix.org)
 
+> [!NOTE]  
+> AI is used as a tool in this project. [Read more](#use-of-ai).
+
 A workout tracking web application for personal use (or family, friends), geared
 towards running and other GPX-based activities
 
@@ -190,7 +193,7 @@ Overview of all your activities, with summaries.
 
 Details of a workout, with:
 
-- a zoomable, dragable map of the GPX track with more details per point
+- a zoomable, draggable map of the GPX track with more details per point
 - many summarized statistics
 - a breakdown per kilometer or per mile
 - track color based on elevation of the segment
@@ -298,6 +301,7 @@ WT_DATABASE_DRIVER="sqlite"
 WT_DSN="./database.db"
 WT_REGISTRATION_DISABLED="false"
 WT_SOCIALS_DISABLED="false"
+WT_LOGIN_CUSTOM_TEXT=""
 WT_DEV="false"
 WT_WORKER_DELAY_SECONDS=60
 WT_OFFLINE="false"
@@ -307,6 +311,29 @@ WT_OFFLINE="false"
 > Setting `WT_OFFLINE` to `true` runs the app without making external geocoding
 > requests (useful for offline environments or to avoid rate limits). In this
 > mode, geocoding functions return nil results.
+
+### Custom login text
+
+You can show a custom message on the login page. The text is written in Markdown
+and rendered to sanitized HTML. Set it in the admin interface under _Application
+settings_, in `workout-tracker.yaml`:
+
+```yaml
+login_custom_text: |
+  Welcome to this instance!
+
+  Please contact the administrator for an account.
+```
+
+or with an environment variable:
+
+```bash
+export WT_LOGIN_CUSTOM_TEXT=$'**Welcome!**\n\nPlease contact the administrator.'
+```
+
+If set, values from the config file or environment take precedence over the
+value stored through the admin interface. Such settings are disabled in the
+admin interface, with a note explaining why.
 
 After starting the server, you can access it at <http://localhost:8080> (the
 default port). A login form is shown.
@@ -365,6 +392,30 @@ curl -sSL -H "Authorization: bearer your-api-key" \
 EOF
 ```
 
+#### Update metadata
+
+You can update the metadata of an existing workout without touching the recorded
+GPS data. Only the fields you send are changed. The supported fields are the
+same as for manual creation.
+
+```bash
+curl -sSL -X PATCH -H "Authorization: bearer your-api-key" \
+  http://localhost:8080/api/v1/workouts/1 \
+  --data @- <<EOF
+{
+  "type": "running",
+  "notes": "Treadmill run"
+}
+EOF
+```
+
+#### Delete
+
+```bash
+curl -sSL -X DELETE -H "Authorization: bearer your-api-key" \
+  http://localhost:8080/api/v1/workouts/1
+```
+
 #### Generic upload of a file
 
 The generic upload endpoint takes the recording as body. Prepend the path with
@@ -379,7 +430,7 @@ curl -sSL -H "Authorization: bearer your-api-key" \
 ```
 
 If you upload FIT files or other file types, including GPX, include a query
-paramter `name`:
+parameter `name`:
 
 ```bash
 curl -sSL -H "Authorization: bearer your-api-key" \
@@ -484,7 +535,17 @@ make clean # Removes build artifacts
 make dev-docker # Runs the server in a docker compose setup
 make dev-docker-sqlite # Runs the server in a docker compose setup with SQLite
 make dev-docker-clean # Removes volumes created by the dev-docker targets
+make reset-testdata # Replaces data/database.db with known users, profiles and workouts
 ```
+
+## Use of AI
+
+AI is used for debugging, code writing, algorithm design and similar tasks. It
+is a tool, not an author.
+
+Every change in this project is either written by a human, or reviewed by a
+human before it is merged. No code, documentation or translation ends up here
+without a person checking it.
 
 ## What is this, technically?
 
@@ -518,7 +579,7 @@ database storage is a single SQLite file.
 The application uses OpenStreetMap and Esri as its map providers and for
 geocoding a GPS coordinate to a location.
 
-## Compatiblity
+## Compatibility
 
 This is a work in progress. If you find any problems, please let us know. The
 application is tested with GPX files from these sources:

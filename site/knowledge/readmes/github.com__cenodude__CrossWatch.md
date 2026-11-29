@@ -73,7 +73,7 @@ When you need more control, Interactive Sync lets you review changes before appl
 
 ## Supported integrations
 
-CW works with Plex, Jellyfin, Emby, Silo, Tofa, SIMKL, Floppy, FlickList, Trakt, WeTrakr, AniList, MyAnimeList (MAL), Kitsu, TMDb, MDBList, PublicMetaDB, PunchPlay, BingeBase, Scrob, Tautulli, Tracearr, Kodi, Nuvio, Stremio and its own local CW Tracker.
+CW works with Plex, Jellyfin, Emby, Silo, Tofa, SIMKL, Floppy, FlickList, Trakt, WeTrakr, AniList, MyAnimeList (MAL), Kitsu, TMDb, MDBList, Movie Paradise, PublicMetaDB, PunchPlay, BingeBase, Scrob, Tautulli, Tracearr, Kodi, Nuvio, Stremio and its own local CW Tracker.
 
 Not every integration supports every feature. Some sync lists and history; others report playback activity. Setup details are in the [wiki](https://wiki.crosswatch.app/).
 
@@ -177,6 +177,10 @@ Recover one tracker as a new instance, or restore only mappings and blocks, cust
 ## Running without the web UI
 
 Add `-e CW_CLI_ONLY=1` to the Docker command, or `CW_CLI_ONLY: "1"` under `environment` in Compose. The API, CLI, webhooks and auth callbacks keep working.
+
+## Memory allocator
+
+The Docker image runs CW with jemalloc, memory used during a sync is returned afterwards. To use the default Python allocator instead, add `-e CW_ALLOCATOR=default` to the Docker command, or `CW_ALLOCATOR: "default"` under `environment` in Compose.
 
 ## Run once and exit
 

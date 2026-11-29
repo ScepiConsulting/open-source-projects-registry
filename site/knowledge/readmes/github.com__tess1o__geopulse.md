@@ -11,7 +11,7 @@
   <a href="#deployment-options"><img src="https://img.shields.io/badge/Install-Options-blue.svg" alt="Installation options"></a>
   <img src="https://img.shields.io/badge/Self--Hosted-Yes-green.svg" alt="Self-Hosted">
   <img src="https://img.shields.io/badge/Privacy-First-green.svg" alt="Privacy First">
-  <img src="https://img.shields.io/badge/Locales-EN%20%7C%20UK%20%7C%20DE%20%7C%20NL-blue.svg" alt="Supported Locales">
+  <img src="https://img.shields.io/badge/Locales-EN%20%7C%20UK%20%7C%20DE%20%7C%20NL%20%7C%20ZH-blue.svg" alt="Supported Locales">
 </p>
 
 GeoPulse transforms raw GPS data from OwnTracks, Overland, Dawarich, GPSLogger, Home Assistant, Traccar, Colota and other sources into a
@@ -53,7 +53,7 @@ Need MQTT support for OwnTracks, Kubernetes, Unraid, Proxmox or bare-metal insta
 - **Open ecosystem:** Works with popular GPS apps (OwnTracks, Overland, GPSLogger, Home Assistant, Colota, Traccar) and tools like Immich, Memos, and Weather.
 - **Full data ownership:** Import historical data and export your data in standard formats anytime.
 - **Lightweight runtime:** Typically under 100MB RAM and under 1% CPU in regular usage.
-- **Accessible & Localized:** Currently available in English, Ukrainian, German and Dutch, ensuring an inclusive experience across different regions.
+- **Accessible & Localized:** Currently available in English, Ukrainian, German, Dutch, and Simplified Chinese, ensuring an inclusive experience across different regions.
 
 ---
 
@@ -243,6 +243,7 @@ Choose the installation path that matches your environment:
 | Helm values reference | Advanced Helm customization | [Helm Values Reference](https://geopulse.cc/docs/getting-started/deployment/helm-deployment) |
 | Manual installation | Bare metal servers or VMs without Docker/Kubernetes | [Manual Installation Guide](https://geopulse.cc/docs/getting-started/deployment/manual-installation) |
 | Environment configuration | Reviewing all runtime settings | [Environment Variables Reference](https://geopulse.cc/docs/getting-started/deployment/environment-variables) |
+| Memory and performance | Small hosts, large histories, memory or connection errors | [Memory and Performance Tuning](https://geopulse.cc/docs/system-administration/configuration/memory-and-performance) |
 
 ### Kubernetes / Helm Quick Install
 
@@ -265,6 +266,7 @@ Or install the signed OCI chart from GHCR: `helm install my-geopulse oci://ghcr.
 ## 📖 Docs & Next Steps
 
 * **New users:** [Quick Start Guide](https://geopulse.cc/docs/getting-started/quick-start)
+* **Questions & troubleshooting:** [FAQ](https://geopulse.cc/docs/faq) | [Memory & Performance Tuning](https://geopulse.cc/docs/system-administration/configuration/memory-and-performance)
 * **GPS setup:** [GPS Sources Overview](https://geopulse.cc/docs/user-guide/gps-sources/overview)
 * **Home Assistant:** [GeoPulse for Home Assistant](https://github.com/tess1o/geopulse-homeassistant)
 * **Deployment:** [Docker](https://geopulse.cc/docs/getting-started/deployment/docker-compose) | [Unraid](https://geopulse.cc/docs/getting-started/deployment/unraid) | [Proxmox](https://geopulse.cc/docs/getting-started/deployment/proxmox-lxc) | [Kubernetes](https://geopulse.cc/docs/getting-started/deployment/kubernetes-helm) | [Manual](https://geopulse.cc/docs/getting-started/deployment/manual-installation) | [Env Variables](https://geopulse.cc/docs/getting-started/deployment/environment-variables)
@@ -278,8 +280,10 @@ Or install the signed OCI chart from GHCR: `helm install my-geopulse oci://ghcr.
 
 GeoPulse is licensed under the **Business Source License 1.1 (BSL 1.1)**.
 
-- Free for personal, educational, and non-commercial use.
-- Commercial use requires a separate commercial license.
+- Free to self-host for personal use: for yourself, your household, family and friends, or a non-profit or educational organization, as long as you don't charge for access.
+- Free for anyone to use for non-production purposes, such as development, testing and evaluation.
+- Use by a for-profit business, or offering GeoPulse to others as a paid hosted (SaaS) service, requires a separate commercial license.
+- Each release becomes available under the GNU AGPL v3.0 (or later) four years after it is published.
 
-See [LICENSE](./LICENSE) for full terms.  
+See [LICENSE](./LICENSE) for full terms and [CONTRIBUTING.md](./CONTRIBUTING.md) for how to contribute.  
 For commercial licensing: `kerriden1@gmail.com`
