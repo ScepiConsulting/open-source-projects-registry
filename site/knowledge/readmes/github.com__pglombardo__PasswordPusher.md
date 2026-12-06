@@ -35,7 +35,7 @@ Use the [hosted service](https://pwpush.com) or run your own instance with Docke
 |---|---|
 | **🔒 Secure by default** | Encrypted storage, optional passphrase, expiry by views and/or time. Sensitive data is removed entirely once expired. |
 | **📋 Full audit trail** | See when links were created, viewed, and by whom (with logins). |
-| **🏠 Self-host or use hosted** | Use [pwpush.com](https://pwpush.com) or deploy your own—Docker, Kubernetes, Helm, or [one-click cloud](#one-click-deploy). |
+| **🏠 Self-host or use hosted** | Use [pwpush.com](https://pwpush.com) or deploy your own—Docker, Kubernetes, [Helm](https://github.com/apnotic/pwpush-helm), or [one-click cloud](#one-click-deploy). Helm chart: [apnotic/pwpush-helm](https://github.com/apnotic/pwpush-helm). Docs: [self-hosted Kubernetes](https://docs.pwpush.com/docs/self-hosted-kubernetes/). |
 | **🌐 Ready for teams** | 31 languages, light/dark theme, JSON API, [official CLI & Chrome Extension](#tools--extensions), and [many integrations](https://docs.pwpush.com/docs/3rd-party-tools/). |
 
 ---
@@ -61,6 +61,7 @@ Interested in supporting Password Pusher? Reach out at [support@pwpush.com](mail
 
 - **Encrypted at rest** — Sensitive data is stored encrypted and deleted when expired.
 - **Expiry controls** — Limit by number of views and/or time; links can require a passphrase.
+- **Hashed API tokens** — API tokens are stored as SHA-256 digests, not plaintext. Existing tokens keep working after upgrade.
 - **Two-factor authentication (MFA)** — TOTP (authenticator apps) with backup codes; admins can require MFA instance-wide with `PWP__REQUIRE_MFA=true`.
 - **Audit logging** — Track what was shared and who viewed it (with optional logins).
 - **Unbranded delivery page** — No logos, superfluous text or unrelated links to confuse push recipients.
@@ -130,6 +131,11 @@ Deploy your own instance without setting up a server. You pay the provider direc
 <table>
   <tr>
     <td align="center" valign="top" width="33%">
+      <a href="https://appdonia.com/self-host/password-pusher"><img alt="Deploy on Appdonia" width="242" height="48" src="https://appdonia.com/images/badges/deploy-on-appdonia.svg"></a><br>
+      <a href="https://appdonia.com/self-host/password-pusher"><strong>Appdonia</strong></a><br>
+      Deploys Password Pusher on a server of your own from the Appdonia app catalog.
+    </td>
+    <td align="center" valign="top" width="33%">
       <a href="https://cloudzy.com/marketplace/password-pusher"><img alt="Deploy on Cloudzy" width="305" height="48" src="https://img.shields.io/badge/Deploy_on-Cloudzy-0EA5E9?style=for-the-badge&logo=cloud&logoColor=white"></a><br>
       <a href="https://cloudzy.com/marketplace/password-pusher"><strong>Cloudzy</strong></a><br>
       Marketplace VPS. Cloudzy handles deployment and infrastructure support.
@@ -139,13 +145,13 @@ Deploy your own instance without setting up a server. You pay the provider direc
       <a href="https://cloud.digitalocean.com/apps/new?repo=https://github.com/pglombardo/PasswordPusher/tree/master"><strong>DigitalOcean App Platform</strong></a><br>
       <a href=".do/deploy.template.yaml"><code>.do/deploy.template.yaml</code></a> builds the production Docker image and attaches Postgres. Replace the two secret placeholders before launch.
     </td>
+  </tr>
+  <tr>
     <td align="center" valign="top" width="33%">
       <a href="https://elest.io/open-source/password"><img alt="Deploy on Elestio" width="215" height="48" src="https://dash.elest.io/deploy-on-elestio.png"></a><br>
       <a href="https://elest.io/open-source/password"><strong>Elestio</strong></a><br>
       Managed hosting on 9 cloud providers. Pick a provider and region; updates and backups are included.
     </td>
-  </tr>
-  <tr>
     <td align="center" valign="top" width="33%">
       <a href="https://www.heroku.com/deploy?template=https://github.com/pglombardo/PasswordPusher"><img alt="Deploy to Heroku" width="221" height="48" src="https://www.herokucdn.com/deploy/button.svg"></a><br>
       <a href="https://www.heroku.com/deploy?template=https://github.com/pglombardo/PasswordPusher"><strong>Heroku</strong></a><br>
@@ -156,18 +162,25 @@ Deploy your own instance without setting up a server. You pay the provider direc
       <a href="https://www.hostinger.com/applications/password-pusher"><strong>Hostinger</strong></a><br>
       One-click Docker deploy on a Hostinger VPS. Hostinger maintains the application template.
     </td>
+  </tr>
+  <tr>
+    <td align="center" valign="top" width="33%">
+      <a href="https://noderings.com/deploy/password-pusher"><img alt="Deploy on NodeRings" height="48" src="https://noderings.com/badges/deploy-on-noderings.svg"></a><br>
+      <a href="https://noderings.com/deploy/password-pusher"><strong>NodeRings</strong></a><br>
+      NodeRings is a VPS marketplace with independent providers. Pick a region and a provider, and Password Pusher is installed on first boot.
+    </td>
     <td align="center" valign="top" width="33%">
       <a href="https://pethost.dev/templates/password-pusher/"><img alt="Deploy on Pethost" width="232" height="48" src="https://pethost.dev/button.svg"></a><br>
       <a href="https://pethost.dev/templates/password-pusher/"><strong>Pethost</strong></a><br>
       A one-click template on a server of your own plan, with SQLite in a volume and nightly backups.
     </td>
-  </tr>
-  <tr>
     <td align="center" valign="top" width="33%">
       <a href="https://www.pikapods.com/pods?run=pwpush"><img alt="Run on PikaPods" width="221" height="48" src="https://www.pikapods.com/static/run-button.svg"></a><br>
       <a href="https://www.pikapods.com/pods?run=pwpush"><strong>PikaPods</strong></a><br>
       Managed pod from their app catalog.
     </td>
+  </tr>
+  <tr>
     <td align="center" valign="top" width="33%">
       <a href="https://podway.io/start?app=password-pusher&amp;ref=docs-pwpush"><img alt="Deploy on Podway" width="226" height="48" src="https://podway.io/img/deploy-on-podway.svg"></a><br>
       <a href="https://podway.io/start?app=password-pusher&amp;ref=docs-pwpush"><strong>Podway</strong></a><br>
@@ -178,17 +191,22 @@ Deploy your own instance without setting up a server. You pay the provider direc
       <a href="https://app.railyard.run/deploy?repo=https://github.com/pglombardo/PasswordPusher"><strong>Railyard</strong></a><br>
       Free, BYO-server PaaS. Deploys to a server in your own DigitalOcean, Hetzner, Vultr or AWS account, reading the Dockerfile here directly.
     </td>
-  </tr>
-  <tr>
     <td align="center" valign="top" width="33%">
       <a href="https://render.com/deploy?repo=https://github.com/pglombardo/PasswordPusher"><img alt="Deploy to Render" width="184" height="48" src="https://render.com/images/deploy-to-render-button.svg"></a><br>
       <a href="https://render.com/deploy?repo=https://github.com/pglombardo/PasswordPusher"><strong>Render</strong></a><br>
       <a href="render.yaml"><code>render.yaml</code></a> builds the production Docker image with Postgres and a disk for uploads.
     </td>
+  </tr>
+  <tr>
     <td align="center" valign="top" width="33%">
       <a href="https://www.simafri.com/en/guides/self-host-password-pusher/"><img alt="Self-host on Simafri" width="216" height="48" src="https://www.simafri.com/assets/img/self-host-on-simafri.svg"></a><br>
       <a href="https://www.simafri.com/en/guides/self-host-password-pusher/"><strong>Simafri</strong></a><br>
       Managed VPS that Simafri runs, with system updates, 24/7 monitoring and encrypted nightly backups, and a tested guide for Docker Compose with PostgreSQL.
+    </td>
+    <td align="center" valign="top" width="33%">
+      <a href="https://weeny.cloud/deploy/password-pusher"><img alt="Deploy on Weeny Cloud" width="232" height="48" src="https://weeny.cloud/deploy-on-weeny-cloud.svg"></a><br>
+      <a href="https://weeny.cloud/recipes/password-pusher"><strong>Weeny Cloud</strong></a><br>
+      Deploy with SQLite and persistent file storage on your own VM.
     </td>
     <td align="center" valign="top" width="33%">
       <a href="https://zop.dev/zopday/app/deploy?image=pglombardo/pwpush:latest&amp;port=5100&amp;name=pwpush&amp;utm_source=github&amp;utm_medium=one_click&amp;utm_content=passwordpusher"><img alt="Deploy to ZopDay" width="225" height="48" src="https://zop.dev/deploytozopday-inkhard.svg"></a><br>
@@ -234,6 +252,61 @@ docker compose up -d
 Open `https://pwpush.example.com`. The Compose file includes persistent storage, health checks, and is suitable for production.
 
 _Note: If you didn't set `TLS_DOMAIN`, uncomment port 5100 and visit the application on http://your-ip:5100_
+
+### Large file uploads
+
+File pushes accept up to **100GB per file** by default (`PWP__FILES__MAX_FILE_SIZE`). Set that to `0` or `unlimited` for no application-level cap. The web form checks the size before upload starts; the server also rejects oversized direct-upload blob creates and JSON API attachments.
+
+Signed **download** URLs expire after 5 minutes (`PWP__FILES__BLOB_URLS_EXPIRE_IN`). Signed **upload** URLs expire after 1 hour (`PWP__FILES__DIRECT_UPLOAD_URLS_EXPIRE_IN`) so large PUTs can finish. Longer download URLs help big downloads complete; they also leave a leaked link valid longer.
+
+**S3-compatible storage** (`PWP__FILES__STORAGE` of `amazon`, `minio`, or the other S3 entries in `config/storage.yml`) uploads large files in parts directly to the bucket. The browser splits each file into parts of `PWP__FILES__MULTIPART_PART_SIZE` (default `16MB`, minimum `10MB`), PUTs parts in parallel (`PWP__FILES__MULTIPART_CONCURRENCY`, default `4`), retries failed parts, and can resume within the same page session. Files smaller than the part size keep the existing single PUT. Local disk, Google Cloud Storage, and Azure Blob are unchanged.
+
+S3-compatible buckets need CORS so the browser can PUT parts and read the `ETag` used to complete the upload:
+
+```json
+{
+  "CORSRules": [
+    {
+      "AllowedOrigins": ["https://pwpush.example.com"],
+      "AllowedMethods": ["PUT", "HEAD", "GET"],
+      "AllowedHeaders": ["*"],
+      "ExposeHeaders": ["ETag", "etag"],
+      "MaxAgeSeconds": 3600
+    }
+  ]
+}
+```
+
+Also add a lifecycle rule that aborts incomplete multipart uploads (for example after 1 day) so cancelled or abandoned uploads do not remain in the bucket:
+
+```json
+{
+  "Rules": [
+    {
+      "ID": "abort-incomplete-multipart-uploads",
+      "Status": "Enabled",
+      "Filter": { "Prefix": "" },
+      "AbortIncompleteMultipartUpload": { "DaysAfterInitiation": 1 }
+    }
+  ]
+}
+```
+
+MinIO example (`mc` against alias `pwpush`):
+
+```bash
+mc mb --ignore-existing pwpush/pwpush-files
+mc cors set pwpush/pwpush-files cors.json
+mc ilm import pwpush/pwpush-files < lifecycle.json
+```
+
+A reverse proxy in front of Puma/Thruster must allow the body through:
+
+- nginx: `client_max_body_size` is the whole request (not each file; the nginx default is 1MB). The example uses `1024G` (nginx has no `T` suffix) so 10 × 100GB API uploads plus multipart overhead fit. Also set `proxy_request_buffering off` and long `proxy_*_timeout` / `client_body_timeout` values. See [containers/examples/pwpush-and-nginx](containers/examples/pwpush-and-nginx). Direct-to-bucket multipart PUTs do not pass through nginx.
+- Thruster (`bin/web`): raise `HTTP_IDLE_TIMEOUT`, `HTTP_READ_TIMEOUT`, and `HTTP_WRITE_TIMEOUT` (defaults 60/30/30 seconds). `MAX_REQUEST_BODY=0` is already unlimited.
+- Cloudflare: typical plans cap HTTP request bodies at 100MB. Direct uploads to S3, GCS, or Azure PUT to the bucket host and skip that cap; local-disk and JSON API uploads that pass through Cloudflare do not.
+
+Azure Blob direct uploads need `azure-blob` 0.10+ (already in this repo). That gem signs SAS URLs as `sv=2024-05-04`, which raises the Put Blob cap from 256MB to 5000 MiB. Larger Azure files still need a later multipart phase.
 
 ### Local development
 

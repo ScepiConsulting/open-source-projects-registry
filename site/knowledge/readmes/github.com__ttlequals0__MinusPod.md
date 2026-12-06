@@ -33,8 +33,8 @@ https://github.com/user-attachments/assets/2078724e-ca79-4368-a901-3817f9a0d213
 
 **Patterns and sponsors**
 - Learned patterns scoped per podcast, network, or globally, with a sponsor list and aliases
-- Opt-in [community pattern](patterns/README.md) sync with one-PR contribution back
-- Scheduled [Pattern Cleanup](https://docs.minuspod.app/pattern-cleanup/) suggests trims, splits, and retirements, with approval and undo
+- [AdSieve (Beta)](https://docs.minuspod.app/adsieve/) patterns. Receive shared ad patterns, vote on them and submit your own. You choose what the instance does, and nothing is sent before you do
+- Scheduled [Pattern Cleanup](https://docs.minuspod.app/pattern-cleanup/) suggests trims, splits, and retirements, with approval and undo, and can fix new patterns automatically
 
 **Publishing**
 - Re-cut RSS feeds per podcast with versioned audio, a replacement sound at each cut, loudness leveling, and lossless MP3 stream copy where the cut allows
@@ -62,7 +62,7 @@ The full pipeline, including the verification pass, sliding windows, pattern lea
 
 ## Requirements
 
-- Docker on an amd64 or arm64 host. An NVIDIA GPU speeds up local transcription but is not required.
+- Docker on an amd64 or arm64 host. An NVIDIA GPU speeds up local transcription but is not required. On an Apple silicon Mac the CPU image runs natively as arm64, but Docker cannot pass the Mac GPU to a container, so transcription runs on the CPU.
 - An LLM: an Anthropic or [OpenRouter](https://openrouter.ai) API key, [Ollama](https://ollama.com) for local inference, a System One credential, or any OpenAI-compatible endpoint. An LLM is optional. Set `LLM_PROVIDER=none` to run without one, as described in [Running without an LLM](https://docs.minuspod.app/llm-providers/#running-without-an-llm). Without an LLM, SponsorBlock covers YouTube feeds only.
 
 Whisper and Parakeet sizing and RAM/VRAM figures are in [Installation](https://docs.minuspod.app/installation/#memory-requirements).
@@ -70,7 +70,11 @@ Whisper and Parakeet sizing and RAM/VRAM figures are in [Installation](https://d
 ## Quick start
 
 ```bash
-# 1. Create environment file
+# 1. Get the compose files (or git clone the repo instead)
+curl -fsSLO https://raw.githubusercontent.com/ttlequals0/MinusPod/main/docker-compose.cpu.yml  # CPU image
+curl -fsSLO https://raw.githubusercontent.com/ttlequals0/MinusPod/main/docker-compose.yml      # NVIDIA GPU image
+
+# 2. Create environment file
 cat > .env << EOF
 ANTHROPIC_API_KEY=your-key-here
 BASE_URL=http://localhost:8000
@@ -78,15 +82,15 @@ MINUSPOD_MASTER_PASSPHRASE=long-random-string-you-will-not-lose
 OPENAI_MODEL=claude-haiku-4-5
 EOF
 
-# 2. Create data directory
+# 3. Create data directory
 mkdir -p data
 
-# 3. Run (pick one)
+# 4. Run (pick one)
 docker compose up -d                              # NVIDIA GPU image
 docker compose -f docker-compose.cpu.yml up -d    # CPU image, no GPU needed
 ```
 
-Open `http://localhost:8000/ui/`, set an application password, and add a feed. The GPU image is amd64 with the NVIDIA container runtime; the CPU image runs natively on amd64 and arm64. Both read the same `.env` and `data/` directory.
+Open `http://localhost:8000/ui/`, set an application password, and add a feed. The GPU image is amd64 with the NVIDIA container runtime; the CPU image runs natively on amd64 and arm64. On Apple silicon Macs, use the CPU image and set `WHISPER_BACKEND=openai-api` for faster transcription (see [Transcription](https://docs.minuspod.app/transcription/)). Both read the same `.env` and `data/` directory. On Windows or macOS with Docker Desktop, follow the [Docker Desktop guide](https://docs.minuspod.app/docker-desktop/) for step-by-step commands.
 
 Adding the first podcast on a phone, from the search to playing it in a podcast app:
 
@@ -99,6 +103,7 @@ https://github.com/user-attachments/assets/8a997cba-20a1-40aa-b437-058d57306f45
 | Topic | |
 |---|---|
 | [Installation](https://docs.minuspod.app/installation/) | Requirements, sizing, quick start, CPU image |
+| [Docker Desktop](https://docs.minuspod.app/docker-desktop/) | Step-by-step setup on Windows and macOS |
 | [Environment variables](https://docs.minuspod.app/environment-variables/) | Every env var |
 | [LLM providers](https://docs.minuspod.app/llm-providers/) | Providers, recommended models, pricing |
 | [Transcription](https://docs.minuspod.app/transcription/) | faster-whisper, Parakeet, remote APIs, [OpenVINO](https://docs.minuspod.app/transcription-openvino/), [AMD ROCm](https://docs.minuspod.app/amd-whisper/) |
@@ -111,11 +116,11 @@ https://github.com/user-attachments/assets/8a997cba-20a1-40aa-b437-058d57306f45
 | [Podcasting 2.0](https://docs.minuspod.app/podcasting-2.0/) | What is emitted, regenerated, and stripped |
 | [Glossary](https://docs.minuspod.app/glossary/) | Terms the app uses |
 
-The [full docs index](https://docs.minuspod.app/) covers the rest: audio cues, community patterns, Pattern Cleanup, System One, failover, local feeds, YouTube feeds, download history, configuration import and export, deployment, releasing, and the [LLM benchmark report](https://docs.minuspod.app/benchmarks/llm/results/).
+The [full docs index](https://docs.minuspod.app/) covers the rest: audio cues, AdSieve (Beta), Pattern Cleanup, System One, failover, local feeds, YouTube feeds, download history, configuration import and export, deployment, releasing, and the [LLM benchmark report](https://docs.minuspod.app/benchmarks/llm/results/).
 
 ## Contributing
 
-Bug reports, feature requests, and pull requests are welcome. Open an issue first for larger changes so we can agree on the approach. See the [contributor guide](https://docs.minuspod.app/contributing/) for development setup, build instructions, and tests. Ad patterns go through [Community Patterns](patterns/README.md) and benchmark results through [Benchmark Contributing](https://docs.minuspod.app/benchmarks/llm/contributing/). Fork-derived features and community bug reports are credited in the CHANGELOG entry that ships them.
+Bug reports, feature requests, and pull requests are welcome. Open an issue first for larger changes so we can agree on the approach. See the [contributor guide](https://docs.minuspod.app/contributing/) for development setup, build instructions, and tests. Ad pattern pull requests are closed; benchmark results through [Benchmark Contributing](https://docs.minuspod.app/benchmarks/llm/contributing/). Fork-derived features and community bug reports are credited in the CHANGELOG entry that ships them.
 
 ## Disclaimer
 

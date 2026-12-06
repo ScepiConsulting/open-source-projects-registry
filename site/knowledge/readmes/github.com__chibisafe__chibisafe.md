@@ -1,93 +1,86 @@
 <p align="center">
-  <img width="234" height="376" src="https://chibisafe.moe/xjoghu.png">
+  <img src="apps/frontend/public/og/site.png" width="900" alt="chibisafe. Your files, your space.">
 </p>
 
-[![GitHub license](https://img.shields.io/badge/license-MIT-blue.svg?style=flat-square)](https://raw.githubusercontent.com/chibisafe/chibisafe/master/LICENSE)
-[![Chat / Support](https://img.shields.io/badge/Chat%20%2F%20Support-discord-7289DA.svg?style=flat-square)](https://discord.gg/5g6vgwn)
-[![Support me](https://img.shields.io/endpoint.svg?url=https%3A%2F%2Fshieldsio-patreon.vercel.app%2Fapi%3Fusername%3Dpitu%26type%3Dpledges&style=flat-square)](https://www.patreon.com/pitu)
-[![Support me](https://img.shields.io/badge/Support-Buy%20me%20a%20coffee-yellow.svg?style=flat-square)](https://www.buymeacoffee.com/kana)
+<p align="center">
+  <a href="#whats-new-in-v7"><img src="https://img.shields.io/badge/chibisafe-v7-4169e1?style=flat-square" alt="chibisafe v7"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue?style=flat-square" alt="MIT license"></a>
+  <a href="https://discord.gg/5g6vgwn"><img src="https://img.shields.io/badge/Chat%20%2F%20Support-Discord-5865F2?style=flat-square&amp;logo=discord&amp;logoColor=white" alt="Chat and support on Discord"></a>
+  <a href="https://www.patreon.com/pitu"><img src="https://img.shields.io/badge/Support-Patreon-ff424d?style=flat-square&amp;logo=patreon&amp;logoColor=white" alt="Support chibisafe on Patreon"></a>
+  <a href="https://buymeacoffee.com/kana"><img src="https://img.shields.io/badge/Support-Buy%20me%20a%20coffee-ffdd00?style=flat-square&amp;logo=buymeacoffee&amp;logoColor=black" alt="Support chibisafe on Buy Me a Coffee"></a>
+</p>
 
-## What is Chibisafe?
-Chibisafe is a file uploader service written in typescript that just works. It's easy to use, easy to deploy, free and open source. It accepts files, photos, documents, anything you imagine and gives you back a shareable link for you to send to others.
+# chibisafe
 
-You can run it in public mode, user accounts mode or invite-only mode. Big files are automatically chunked to minimize network failure and users can create an API key to use the service programatically and hook it to other things.
+[Documentation](https://chibisafe.app/docs/intro) · [Upgrade from v6](https://chibisafe.app/docs/installation/upgrade-from-v6)
 
-The service also comes with a dashboard where you can edit almost every configuration of the instance directly from the UI without having to touch environment or configuration files manually. Control the name, the rate limit, max file size, accepted extensions, meta descriptions, etc directly from our intuitive panel.
+## What is chibisafe?
+
+chibisafe is a self-hosted file library and sharing service. Upload a screenshot, video, document, or archive and get a link you can send to anyone. Organize your files with folders and tags, browse them in a media gallery, or share a collection with one link.
+
+Run it as a personal library, an invite-only instance, or a public uploader. Manage accounts, quotas, upload rules, and instance settings from the dashboard.
 
 _If you fork/deploy your own instance it would mean a lot if you were to keep either the GitHub logo to our repo or a link to it 💖_
 
 ---
+
 <p align="center">
-	<img src="https://repobeats.axiom.co/api/embed/ef349e2a33281ebd0e289a666892597deb08ee1a.svg">
+  <img src="https://repobeats.axiom.co/api/embed/ef349e2a33281ebd0e289a666892597deb08ee1a.svg" alt="chibisafe repository activity">
 </p>
 
-### Features of v6 aka Holo
-- 📄 [Beautiful docs](https://chibisafe.app)
-- 🗄️ [S3 Storage Support](https://github.com/chibisafe/chibisafe/blob/master/docs/s3.md)
-- 📷 Beautiful masonry to browse media files
-- ✨ Chunked uploads for big files
-- 🔗 Share direct links to uploaded files
-- 📂 Albums/Folders with direct links to share
-- 📝 Snippets/Gists creation with direct links to share
-- 🗃️ File management and file tagging
-- 🙋 User management and quotas
-- 🔗 Built-in URL shortener
-- ✉️ Public or Private mode (with invite support)
-- ⬆️ ShareX support out-of-the-box to upload screenshots/screenrecordings from your desktop
-- 📱 iOS shortcut to upload files through the share menu
-- 🌐 Browser extension to upload content from websites easily
-- 🧩 Easily extensible
-- 📖 Open source
-- 🚫 No ads and no tracking (except for IP logging of requests)
+## Features
 
+- 📤 **Drop in a batch.** Upload screenshots, recordings, and archives to your library or drag them straight into a folder or tag.
+- 🖼️ **Browse your media.** Switch between a masonry gallery and a sortable list. Zoom into images, play video and audio, and preview PDFs and text in your browser.
+- 🗂️ **Find and organize files.** Filter by name, type, date, or tag. Nest tags, put the same file in several folders, and update memberships or delete files in bulk.
+- 🔗 **Share one file or a whole folder.** Copy a direct link to the original, or send a browsable folder link with a ZIP download when enabled.
+- 👥 **Choose who gets access.** Keep a personal library, open registration, send single-use invites, or let guests upload.
+- 🎛️ **Set your own limits.** Assign custom roles, set storage quotas, and choose which file extensions and upload sizes your instance accepts.
+- 🛡️ **Moderate from the dashboard.** Quarantine and restore uploads or block individual IP addresses.
+- ⚡ **Upload from the desktop or a script.** Generate a [ShareX config](https://chibisafe.app/docs/integrations/sharex) for screenshots and recordings, or build an uploader with [API keys and the REST API](https://chibisafe.app/docs/integrations/uploads).
+
+## What's new in v7?
+
+- **Rebuilt library and upload queue.** Paste files from the clipboard, resume interrupted uploads, and follow upload progress and thumbnail status.
+- **Collaborative folders and richer shares.** Add collaborators to a folder, set expiry dates on public links, and share links with generated social previews. Sensitive folders can hide previews until the viewer chooses to reveal them.
+- **Source and creator details.** Record a source link or reference, creator, publication date, and notes. Find related uploads by source or creator.
+- **Account and access controls.** Sign in with passkeys, manage active sessions, scope API keys, and review administrative actions in the audit log.
+- **Statistics and automation.** See your library's storage, upload activity, and duplicates. The API also includes an [OAuth-protected MCP server](https://chibisafe.app/docs/integrations/mcp) for scoped access from compatible clients.
+
+---
 
 ## Installing and running chibisafe
-Whichever method you choose to install chibisafe keep in mind that the installation process creates an account named `admin` with the same password. Once you log in the first time make sure to change it! Also we ***highly*** recommend using docker for chibisafe.
+
+We recommend running chibisafe with Docker. Set your initial administrator credentials when configuring a fresh instance.
 
 - [Running chibisafe with Docker](https://chibisafe.app/docs/installation/running-with-docker)
-- [Running chibisafe manually](https://chibisafe.app/docs/installation/running-manually)
-- [Using network storage with chibisafe](https://chibisafe.app/docs/storage/using-network-storage)
+- [Setting up an HTTPS reverse proxy](https://chibisafe.app/docs/installation/reverse-proxy)
+- [Configuring storage and backups](https://chibisafe.app/docs/installation/storage-and-backups)
+- [Upgrading from v6](https://chibisafe.app/docs/installation/upgrade-from-v6)
 
-For more guides and how to set up different aspects of the service [please refer to the guides](https://chibisafe.app/docs/category/installation)
+For more setup guides, see [Install & Upgrade](https://chibisafe.app/docs/category/installation).
 
-### Uploaded file security
+## Development
 
-Uploaded files are untrusted content. The supplied `Caddyfile` and the development server apply these headers to upload responses, including files uploaded before the update:
+See the [development guide](https://chibisafe.app/docs/contributing/development) for local setup, workspace commands, and standalone frontend builds. Local development defaults to `database/local.db` at the repository root.
 
-```http
-Content-Security-Policy: sandbox; script-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'
-X-Content-Type-Options: nosniff
-Access-Control-Allow-Origin: *
-```
+## Architecture
 
-The policy disables scripts and isolates uploaded documents from the application's origin. Anonymous CORS access lets native media viewers load public uploads from that isolated origin. These headers must be scoped to uploaded files so they do not restrict the application or grant CORS access to private API responses.
+See the [architecture guide](https://chibisafe.app/docs/contributing/architecture) for how the frontend, API, and storage fit together.
 
-Existing Docker installations must update their mounted `Caddyfile` and reload or restart Caddy. Updating the application images alone does not replace that file. Custom web servers, CDNs, and S3 storage must apply the same protections to uploaded file responses. Purge any cached upload responses when deploying the change. Blocking upload extensions alone does not protect files already stored.
+- [`apps/frontend`](apps/frontend) builds the React frontend with Vite and Nitro.
+- [`apps/api`](apps/api) defines its database models in [`src/db/schema`](apps/api/src/db/schema) and its Zod HTTP schemas in [`src/schemas`](apps/api/src/schemas).
 
-## Migrate from older versions
+## API and operations
 
-### v5 to v6
+[API and integration guides](https://chibisafe.app/docs/category/integrations) · [Administration guides](https://chibisafe.app/docs/category/administration) · [Troubleshooting](https://chibisafe.app/docs/administration/troubleshooting)
 
-If you come from v5 you might be used to chibisafe exposing 1 single port for you to reverse proxy into nginx/caddy/apache. Starting from v6 this is also the case (although port is now 24424) as long as you run the configuration we provide with docker. Other than configuring your reverse proxy accordingly, all you need to do to migrate is to copy both the `uploads/` and `database/` folders into your new instance folder. Once chibisafe starts it will apply the necessary migrations automatically.
-</details>
-
-> [!CAUTION]
-> Migrating from an older version than v5 to v6 is not possible, so we recommend setting up a new instance instead.
-
-### Screenshots
-<p align="center">
-	
-![msedge_AjPLFovUHQ](https://github.com/chibisafe/chibisafe/assets/7425261/84a8f980-ae11-4f7d-b26c-e8b4e8d8d9f8)
-![msedge_UH0h77QQoc](https://github.com/chibisafe/chibisafe/assets/7425261/199c9f1a-d1ab-4bcf-9842-40bcc12a4a19)
-![msedge_BlsPiNf53x](https://github.com/chibisafe/chibisafe/assets/7425261/5076aa11-268a-4a64-ba6a-b6af721aaead)
-![msedge_iIXnaUohh6](https://github.com/chibisafe/chibisafe/assets/7425261/09f38a44-f615-4698-9006-2e41759c411d)
-
-</p>
+The release workflow attaches `openapi.json` after publishing the tagged image. Use that tag to refresh the API reference and open a guides pull request. [Guides update instructions](https://github.com/chibisafe/guides#update-the-api-reference)
 
 ## Author
 
-**Chibisafe** © [Pitu](https://github.com/Pitu), Released under the [MIT](https://github.com/chibisafe/chibisafe/blob/master/LICENSE) License.<br>
-Authored and maintained by Pitu.
+**chibisafe** © [Pitu](https://github.com/Pitu), Released under the [MIT](https://github.com/chibisafe/chibisafe/blob/master/LICENSE) License.<br>
+Authored and maintained by Pitu. The v7 backend was built by [iCrawl](https://github.com/iCrawl).
 
 <a href="https://github.com/chibisafe/chibisafe/graphs/contributors">
 	<img src="https://contrib.rocks/image?repo=chibisafe/chibisafe" />

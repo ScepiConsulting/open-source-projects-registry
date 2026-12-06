@@ -19,26 +19,29 @@ Ticky is packed with powerful features designed to make your task management sea
 
 - **Projects**: Create and manage projects to group your boards.
 - **Boards**: Create and manage your own Kanban boards. You can even make them favorites to stay atop the list.
-- **Templates**: You can clone boards, therefore allowing you to use boards as templates.
-- **Columns**: Each board can have any amount of columns, all of which are collapsible. You can specify a max card limit, automatically mark the cards within the column as finished and automatically order them.
-- **Cards**: Create, edit, and move task cards between columns with drag-and-drop functionality. At a glance see all important information about a card. Decide where new cards are placed.
+- **Templates**: You can clone boards, therefore allowing you to use boards as templates. Whole projects can be exported as templates too.
+- **Columns**: Each board can have any amount of columns, all of which are collapsible. You can specify a max card limit, automatically mark the cards within the column as finished, or mark them as not ready to be worked on yet (like ideas), which keeps them out of Your work.
+- **Cards**: Create, edit, and move task cards between columns with drag-and-drop functionality. At a glance see all important information about a card. Set the priority, assignees, labels and deadline right when creating one, and decide where new cards are placed.
+- **Card sizes**: Choose compact, default or large cards and columns, each user for their own screen.
+- **Quick actions**: Assign yourself or start and stop your timer straight from a card's menu, with a running timer shown on the card.
 - **Subtasks**: Break down tasks into smaller, manageable subtasks with completion tracking.
 - **Deadline Management**: Set and track deadlines with color-coded indicators.
 - **Time Tracking**: Track time spent on tasks with built-in timer functionality. Additionally view how much time has been spent on a specific column in the stats section.
 - **Labels and Priorities**: Organize tasks with custom labels and priority levels. Label colors are fully customizable.
-- **Attachments**: Upload and manage files associated with tasks.
+- **Attachments**: Upload and manage files associated with tasks, with previews for images. Paste files and screenshots straight into a card.
 - **Reminders**: Set email reminders for tasks.
 - **Card Linking**: Link related cards together (Jira-like).
-- **Activity Tracking**: Monitor all changes and activities on tasks.
+- **Activity Tracking**: Monitor all changes and activities on tasks. Each board has its own activity page with a filter and a burndown chart.
 - **Comments**: Leave comments on cards to discuss and provide other useful information, with files attached.
 - **User Management**: You can add users on the project level or on the board level, choosing between a Member and an Admin role. Also possible to disable user signups.
 - **Admin Panel**: For creating, editing and deleting users as an admin. Mostly for when not using SMTP.
 - **Email Notifications**: Receive notifications for deadlines, and reminders.
 - **Progress**: Track your progress within a board by seeing how many tasks have already been completed.
 - **App-wide Search**: Find cards from other boards based on their unique identificator (like TEST-1), jump directly to them.
+- **Your work**: See the cards due soon or assigned to you, and your running timer, on the home page.
 - **Recent board**: Immediately go back to your most recent board.
 - **Auto-generated avatars** (optional): To make things more colorful.
-- **Able to do run offline**: Ability to run fully offline, disabling the avatar service, having all the files bundled on the server and not using SMTP.
+- **Able to run offline**: Ability to run fully offline, disabling the avatar service, having all the files bundled on the server and not using SMTP.
 - **Dark Mode**: A sleek dark mode for less strain on your eyes.
 - **Snooze Cards**: Reduce clutter by snoozing cards that cannot be worked on just yet.
 - **Repeat Cards**: Automatically repeat cards at specified intervals, perfect for recurring tasks.
@@ -46,6 +49,7 @@ Ticky is packed with powerful features designed to make your task management sea
 - **Completion Confetti**: Feel the satisfaction of completing each task with a bunch of confetti, there to celebrate your success.
 - **Filtering**: Easily find and organize tasks based on various criteria.
 - **Trello import**: You can import your Trello boards, including the ability to map all the assigned members from your Trello board to Ticky users.
+- **Project export and import**: Export a project as a template (its boards with their columns and labels, to share or start new projects from) or as a full backup (also the cards with their comments, attachments, time records and history, and the members), and import it again here or on another Ticky.
 - **API**: Let scripts and agents do everything you can do in the app, with API tokens that are read-only or read and write. See [API](#-api).
 - ... and more!
 
@@ -81,6 +85,14 @@ mkdir ticky-app
 cd ticky-app
 ```
 
+Ticky runs as an unprivileged user (UID 1654) inside its container, so on Linux, create the folder for uploaded files
+and give it to that user (Docker Desktop on Windows and macOS doesn't need this):
+
+```bash
+mkdir -p data/app/uploads
+sudo chown -R 1654:1654 data/app/uploads
+```
+
 **Step 3: Create Configuration File**
 Create a new file called `docker-compose.yaml` in your project folder and copy the following content. **Important**: Replace `your-secure-password` with a strong password of your choice (use the same password in all places where it appears):
 
@@ -95,7 +107,7 @@ services:
       - "4088:8080"
     restart: unless-stopped
     volumes:
-      - ./data/app/uploaded:/app/wwwroot/uploaded
+      - ./data/app/uploads:/app/data/uploads
     environment:
       - DB_HOST=ticky-db
       - DB_NAME=ticky # Database name, can be customized
@@ -173,6 +185,40 @@ If you disabled SMTP, you'll need to create user accounts manually through the A
 - **Port already in use**: Change `4088:8080` to `4089:8080` (or any other available port) in the docker-compose.yaml file
 - **Permission errors**: Make sure Docker Desktop is running and you have proper permissions. In Linux, sudo can be used in front of the commands.
 - **Can't access the app**: Wait a minute after starting - the database needs time to initialize on first run
+- **"Ticky can't write to /app/data/uploads"** in the logs: the uploads folder on the host doesn't belong to the user
+  Ticky runs as. Run `sudo chown -R 1654:1654 data/app/uploads` in your project folder and start Ticky again.
+
+### Upgrading to 2.0
+
+Ticky 2.0 changes where uploaded files live, and no longer runs as root inside its container. Before pulling 2.0, stop
+Ticky and, in your project folder (Linux shown; on Docker Desktop, skip `sudo` and `chown`):
+
+1. Copy the uploaded files to their new folder. This works whether or not `data/app/uploads` exists already, and
+   keeps the old folder until you've checked everything:
+
+   ```bash
+   sudo mkdir -p data/app/uploads
+   ```
+
+   ```bash
+   sudo cp -a data/app/uploaded/. data/app/uploads/
+   ```
+
+2. Give them to the user Ticky now runs as:
+
+   ```bash
+   sudo chown -R 1654:1654 data/app/uploads
+   ```
+
+3. In `docker-compose.yaml`, change the volume `./data/app/uploaded:/app/wwwroot/uploaded` to
+   `./data/app/uploads:/app/data/uploads`.
+
+Then start Ticky as usual. If files are still at the old place, or the folder isn't writable, Ticky doesn't start and
+its logs (`docker logs ticky-app`) say what to change. Once pictures and attachments show up as before, delete the old
+folder with `sudo rm -r data/app/uploaded`.
+
+Database changes are applied on their own, as with every release. 2.0 removes a column that 1.x needs, so to be able
+to go back to 1.x, back up the database (`data/mysql`) before starting 2.0.
 
 ### Manual Setup
 
@@ -238,7 +284,7 @@ Every Ticky instance serves the full reference at `/api/docs`, where you can als
 | Area | Endpoints |
 | --- | --- |
 | **You** | `GET /me` who the token acts as · `GET /me/work` your open assigned cards and running timers · `GET /search?q=` cards on all your boards by name or key, like `TKY-12` |
-| **Projects** | `GET`, `POST /projects` · `GET`, `PATCH`, `DELETE /projects/{id}` · `POST /projects/{id}/boards` · members: `GET`, `POST /projects/{id}/members`, `PATCH`, `DELETE /projects/{id}/members/{userId}` |
+| **Projects** | `GET`, `POST /projects` · `GET`, `PATCH`, `DELETE /projects/{id}` · `POST /projects/{id}/boards` · members: `GET`, `POST /projects/{id}/members`, `PATCH`, `DELETE /projects/{id}/members/{userId}` · `GET /projects/{id}/export?type=Template` or `Full` · `POST /projects/import` (tokens only) |
 | **Boards** | `GET /boards` · `GET`, `PATCH`, `DELETE /boards/{id}` · `GET /boards/{id}/cards` with filters · `GET /boards/{id}/activity` · `POST /boards/{id}/clone` · `PUT`, `DELETE /boards/{id}/favorite` · members: `GET`, `POST /boards/{id}/members`, `PATCH`, `DELETE /boards/{id}/members/{userId}` |
 | **Columns and labels** | `POST /boards/{id}/columns` · `PATCH`, `DELETE /columns/{id}` · `POST /columns/{id}/move` · `POST /boards/{id}/labels` · `PATCH`, `DELETE /labels/{id}` |
 | **Cards** | `POST /cards` · `GET`, `PATCH`, `DELETE /cards/{id}` · `POST /cards/{id}/move` · `GET /cards/{id}/activity` · `POST /cards/{id}/comments` · `PUT`, `DELETE /cards/{id}/assignees/{userId}` · `PUT`, `DELETE /cards/{id}/labels/{labelId}` · `PUT`, `DELETE /cards/{id}/snooze` · `PUT`, `DELETE /cards/{id}/repeat` |

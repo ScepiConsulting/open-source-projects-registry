@@ -18,6 +18,11 @@ command.
 [![License](https://img.shields.io/github/license/yamlresume/yamlresume?style=flat-square)](./LICENSE)
 
 > **News:**
+> [YAMLResume v0.19](https://github.com/yamlresume/yamlresume/releases) adds
+> image-based resume import — turn a screenshot into a schema-valid
+> `resume.yml` with `yamlresume ai import` — plus 10 new curated samples, for
+> 30 total across 13 locales.
+>
 > [YAMLResume v0.18](https://github.com/yamlresume/yamlresume/releases) ships
 > the Typst engine, alongside curated sample resumes in 13 locales and
 > AI-powered generation and translation. Also check out the
@@ -168,10 +173,21 @@ $ yamlresume build resume.yml
 Two PDFs because the default layouts enable both PDF engines; disable one in
 `layouts:` and the other keeps the plain `resume.pdf` name.
 
+Need just one format? Pick the engines to build:
+
+```sh
+yamlresume build resume.yml --engine latex    # only resume.tex (+ resume.tex.pdf)
+yamlresume build resume.yml -e markdown,html  # only resume.md and resume.html
+```
+
+`--engine` accepts `docx`, `html`, `latex`, `markdown`, and `typst`, either
+repeated (`-e latex -e typst`) or comma separated. Outputs from other engines
+are left untouched, so previously generated files are not deleted.
+
 Or get a rebuild on every save, like a web dev server:
 
 ```sh
-yamlresume dev resume.yml
+yamlresume dev resume.yml --engine latex
 ```
 
 Check out the result: [PDF](./docs/static/images/resume.pdf) ·
@@ -182,7 +198,7 @@ Check out the result: [PDF](./docs/static/images/resume.pdf) ·
 ![Software Engineer Page 2](./docs/static/images/resume-2.webp)
 
 Want to start from something real? `yamlresume new --sample <id>` scaffolds one
-of 20 curated resumes, and `yamlresume samples list` shows what is available.
+of 30 curated resumes, and `yamlresume samples list` shows what is available.
 
 ## Features at a Glance
 
@@ -193,8 +209,9 @@ of 20 curated resumes, and `yamlresume samples list` shows what is available.
 - **Great developer experience.** `yamlresume dev` for watch mode,
   `yamlresume doctor` for environment diagnostics, `yamlresume validate` for
   clang-style errors.
-- **AI-powered generation and translation.** Bootstrap a resume from a job
-  title, or translate an existing one, without hand-editing YAML.
+- **AI-powered generation, translation, and import.** Bootstrap a resume from a
+  job title, translate an existing one, or import one from an image, without
+  hand-editing YAML.
 - **Global by default.** 11 languages across 13 locale codes, plus per-template
   typography, paper size, and section ordering.
 
@@ -317,6 +334,15 @@ Or translate an existing resume into another locale without touching the YAML:
 yamlresume ai translate resume.yml resume-ja.yml --to ja
 ```
 
+Or import an existing resume from an image with a vision-capable model:
+
+```sh
+yamlresume ai import screenshot.png resume.yml
+```
+
+Image import currently supports PNG, JPEG, WebP, and GIF. PDF and DOCX support
+are planned for a later phase.
+
 Supported providers include OpenAI, DeepSeek, Kimi, and Ollama. Read the
 [AI documentation](https://yamlresume.dev/docs/ai) for setup details.
 
@@ -345,6 +371,7 @@ See the [locale docs](https://yamlresume.dev/docs/locale) for the full list.
 | [`@yamlresume/samples`](https://www.npmjs.com/package/@yamlresume/samples) | Curated sample resumes in 13 locales. |
 | [`create-yamlresume`](https://yamlresume.dev/docs/ecosystem/create-yamlresume) | Scaffold a new project in one command. |
 | [`json2yamlresume`](https://yamlresume.dev/docs/ecosystem/json2yamlresume) | Convert [JSON Resume](https://jsonresume.org/) files to YAML. |
+| [`rendercv2yamlresume`](https://yamlresume.dev/docs/ecosystem/rendercv2yamlresume) | Convert [RenderCV](https://rendercv.com/) files to YAML. See how the [two compare](https://yamlresume.dev/docs/comparisons/rendercv). |
 | [`yamlresume/action`](https://github.com/marketplace/actions/yamlresume) | Build resumes in GitHub Actions. |
 | [Docker](https://hub.docker.com/r/yamlresume/yamlresume) / [Homebrew](https://formulae.brew.sh/formula/yamlresume) | Install without a local toolchain. |
 
@@ -373,6 +400,17 @@ LaTeX layout and build with Typst instead.
 
 Yes — `npx json2yamlresume` converts a
 [JSON Resume](https://jsonresume.org/) file into YAMLResume format.
+</details>
+
+<details>
+<summary>How does YAMLResume compare to RenderCV?</summary>
+
+Both treat a resume as a text file, but they model it differently. Read the
+[YAMLResume vs RenderCV comparison](https://yamlresume.dev/docs/comparisons/rendercv)
+and the post
+[YAMLResume vs RenderCV: record or document](https://yamlresume.dev/blog/yamlresume-vs-rendercv-record-or-document)
+for the trade-offs. Coming from RenderCV? `npx rendercv2yamlresume` migrates
+your file.
 </details>
 
 <details>

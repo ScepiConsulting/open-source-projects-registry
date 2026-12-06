@@ -26,12 +26,13 @@ Web-UI to display and edit data within multiple different Redis servers.
 It can connect to Redis standalone server, Sentinel based setups and Redis Cluster.
 
 It has support for the following data types to view, add, update and delete data:
-* Strings
-* Lists
-* Sets
-* Sorted Set
-* Streams (Basic support based on HFXBus project from https://github.com/exocet-engineering/hfx-bus, only view/add/delete data)
-* ReJSON documents (Basic support, only for viewing values of ReJSON type keys)
+
+- Strings
+- Lists
+- Sets
+- Sorted Set
+- Streams (Basic support based on HFXBus project from https://github.com/exocet-engineering/hfx-bus, only view/add/delete data)
+- ReJSON documents (Basic support, only for viewing values of ReJSON type keys)
 
 # Usage
 
@@ -107,7 +108,7 @@ Options:
 ```
 
 The connection can be established either via direct connection to redis server or indirect
-via a sentinel instance. Most of this command line parameters map onto configuration params read from 
+via a sentinel instance. Most of this command line parameters map onto configuration params read from
 the config file - see [docs/configuration.md](docs/configuration.md) and [docs/connections.md](docs/connections.md).
 
 ## Configuration
@@ -148,10 +149,10 @@ in the output. The config test does not check if hostnames or ip addresses can b
 More information can be found in the documentation at [docs/configuration.md](docs/configuration.md)
 and [docs/connections.md](docs/connections.md).
 
-*Remark: Errors on image startup with "permission denied" on config files might be caused due to
+_Remark: Errors on image startup with "permission denied" on config files might be caused due to
 wrong runtime users running the image. "docker compose" in recent versions does not pick up the
 user defined inside the Dockerfile and uses some other user, therefor it should be explicit set inside
-the docker-compose.yml file as shown in the example file.*
+the docker-compose.yml file as shown in the example file._
 
 ## Environment Variables
 
@@ -180,6 +181,16 @@ REDIS_CONNECTION_NAME
 REDIS_LABEL
 CLIENT_MAX_BODY_SIZE
 BINARY_AS_HEX
+SSO_ENABLED
+SSO_JWT_SECRET
+SSO_JWT_PUBLIC_KEY
+SSO_JWKS_URI
+SSO_JWKS_CACHE_MAX_AGE
+SSO_JWKS_ALLOW_INSECURE_HTTP
+SSO_JWT_ALGORITHMS
+SSO_ISSUER
+SSO_AUDIENCE
+SSO_SUBJECT
 ```
 
 ## Additional Docker Environment Variables
@@ -224,16 +235,23 @@ SENTINEL_TLS_KEY_FILE
 SENTINEL_TLS_SERVER_NAME
 SENTINELS
 K8S_SIGTERM
+RUNTIME_CONFIG_DIR
 CLUSTERS
 IS_CLUSTER
 CLUSTER_NO_TLS_VALIDATION
 ```
- A (partial) description for the mapping onto the cli params and into the config files can be found
+
+A (partial) description for the mapping onto the cli params and into the config files can be found
 at the [docs/connections.md](docs/connections.md) file.
 
 The `K8S_SIGTERM` variable (default "0") can be set to "1" to work around kubernetes specifics
 to allow pod replacement with zero downtime. More information on how kubernetes handles termination of old pods and the
 setup of new ones can be found within the thread [https://github.com/kubernetes/contrib/issues/1140#issuecomment-290836405]
+
+The container can run with a read-only root filesystem (e.g. `docker run --read-only --tmpfs /tmp ...`).
+If the config directory is not writable, the config files are copied on every start to a writable
+directory, `/tmp/redis-commander/config` by default or the one set with `RUNTIME_CONFIG_DIR`, and used from there.
+Ensure `/tmp` (or the directory set via `RUNTIME_CONFIG_DIR`) is mounted writable (for example as tmpfs/emptyDir).
 
 Hosts can be optionally specified with a comma separated string by setting the `REDIS_HOSTS` environment variable.
 
@@ -242,18 +260,17 @@ After running the container, `redis-commander` will be available at [localhost:8
 ### Using TLS secured connections
 
 Booth connections to the Redis server itself as well as to the Redis Sentinels (if used)
-can be configured to require TLS encryption. With the simples use case just set 
+can be configured to require TLS encryption. With the simples use case just set
 the environment vars `REDIS_TLS=1` and (if sentinels are used) `SENTINEL_TLS=1`
 to enable TLS without further checks and special configurations.
 
 The corresponding command line parameters (starting Redis Commander locally without docker)
 are
 
-```--redis-tls --sentinel-tls```
+`--redis-tls --sentinel-tls`
 
 More complex use cases are documented in the [docs/connections.md](docs/connections.md) file
 at "Configure TLS Support".
-
 
 ### Valid host strings (used for REDIS_HOSTS)
 
@@ -272,10 +289,10 @@ where each host should follow one of these templates:
 
 Connection strings defined with `REDIS_HOSTS` variable do not support TLS connections.
 If remote redis server needs TLS write all connections into a config file instead
-of using `REDIS_HOSTS` (see [docs/connections.md](docs/connections.md) at the end 
+of using `REDIS_HOSTS` (see [docs/connections.md](docs/connections.md) at the end
 within the more complex examples).
 
-This environment variable `REDIS_HOSTS` does not support IPv6 addresses. It supports IPv4 or hostnames only due to ':' 
+This environment variable `REDIS_HOSTS` does not support IPv6 addresses. It supports IPv4 or hostnames only due to ':'
 used as separator within IPv6 addresses and this fields here.
 
 ### With docker-compose
@@ -294,13 +311,13 @@ services:
     image: ghcr.io/joeferner/redis-commander:latest
     restart: always
     environment:
-    - REDIS_HOSTS=local:redis:6379
+      - REDIS_HOSTS=local:redis:6379
     ports:
-    - "8081:8081"
+      - '8081:8081'
     user: redis
 ```
 
-Attention - later version of compose do not honor the "USER" directive from the Dockerfile anymore, 
+Attention - later version of compose do not honor the "USER" directive from the Dockerfile anymore,
 user must be set explicit. Otherwise, "permission denied" errors are shown on startup.
 
 ### Without docker-compose
@@ -352,17 +369,31 @@ containers:
 
 known issues with Kubernetes:
 
-* using REDIS_HOSTS works only with a password-less redis db. You must specify REDIS_HOST on a password
+- using REDIS_HOSTS works only with a password-less redis db. You must specify REDIS_HOST on a password
   protected redis db
-* using REDIS_HOSTS does not work with IPv6 addresses. For connections to IPv6 addresses either use `REDIS_HOST` and `REDIS_PORT`
+- using REDIS_HOSTS does not work with IPv6 addresses. For connections to IPv6 addresses either use `REDIS_HOST` and `REDIS_PORT`
   env var or a custom `config/local.json` configuration file mounted into the redis container.
-
 
 ## Helm chart
 
-You can install the application on any Kubernetes cluster using Helm.
-There is no helm repo available currently, therefore local checkout of helm sources inside 
-this repo is needed:
+You can install the application on any Kubernetes cluster using Helm. The chart is published with
+every release and deploys the image of the same version.
+
+From the OCI registry on ghcr.io (Helm 3.8 or newer):
+
+```sh
+helm -n myspace install redis-web-ui oci://ghcr.io/joeferner/charts/redis-commander
+```
+
+Or from the helm repository:
+
+```sh
+helm repo add redis-commander https://joeferner.github.io/redis-commander/
+helm -n myspace install redis-web-ui redis-commander/redis-commander
+```
+
+Add `--version <version>` to install a specific release. To install the chart from a git checkout
+of this repository (deploys the `latest` image):
 
 ```sh
 helm -n myspace install redis-web-ui ./k8s/helm-chart/redis-commander
@@ -376,17 +407,17 @@ To use the stock Node.js image builder do the following.
 
 1. Open Catalog and select the Node.js template
 1. Specify the name of the application and the URL to the [redis-command github repository](https://github.com/joeferner/redis-commander.git)
-1. Click the ```advanced options``` link
+1. Click the `advanced options` link
 1. (optional) specify the hostname for the route - _if one is not specified it will be generated_
 1. In the Deployment Configuration section
-   * Add ```REDIS_HOST``` environment variable whose value is the name of the redis service - e.g., ```redis```
-   * Add ```REDIS_PORT``` environment variable whose value is the port exposed of the redis service - e.g., ```6379```
-   * Add value from secret generated by the [redis template](https://github.com/sclorg/redis-container/blob/master/examples/redis-persistent-template.json):
-     * name: ```REDIS_PASSWORD```
-     * resource: ```redis```
-     * key: ```database-password```
-1. (optional) specify a label such as ```appl=redis-commander-dev1```
-   * _this label will be applied on all objects created allowing for easy deletion later via:_
+   - Add `REDIS_HOST` environment variable whose value is the name of the redis service - e.g., `redis`
+   - Add `REDIS_PORT` environment variable whose value is the port exposed of the redis service - e.g., `6379`
+   - Add value from secret generated by the [redis template](https://github.com/sclorg/redis-container/blob/master/examples/redis-persistent-template.json):
+     - name: `REDIS_PASSWORD`
+     - resource: `redis`
+     - key: `database-password`
+1. (optional) specify a label such as `appl=redis-commander-dev1`
+   - _this label will be applied on all objects created allowing for easy deletion later via:_
    ```bash
    oc delete all --selector appl=redis-commander-dev1
    ```
@@ -394,18 +425,71 @@ To use the stock Node.js image builder do the following.
 ## Dev Container
 
 1. Open project in VSCode dev container
-1. Run `redis-server` in one terminal
-1. Run `npm ci` then `node bin/redis-commander.js` in another terminal
-1. Clock on http://127.0.0.1:8081 in the terminal
+1. Start Redis with Docker Compose (only the `redis` service, with port 6379 published):
+   ```bash
+   docker compose run -d --rm --name redis-dev -p 6379:6379 redis
+   ```
+1. Run `npm ci`, then start the app in dev mode:
+   ```bash
+   npm run dev -- --redis-host 172.17.0.1
+   ```
+   The dev container uses the host's Docker daemon, so Redis is not on `localhost` inside the
+   container; `172.17.0.1` is the default Docker bridge gateway. When running outside the dev
+   container, use `npm run dev` (defaults to `localhost:6379`).
+1. Click on http://127.0.0.1:8081 in the terminal
+1. Stop Redis when done with `docker stop redis-dev`
+
+The repository is an npm workspace. The published npm package `redis-commander` is
+`packages/server` (server, the current web UI in `web/`, config and the server tests); the root holds
+the shared tooling (ESLint, Prettier, Playwright, TypeScript), the e2e tests, Docker and Helm files
+and the docs. `packages/shared` (TypeScript) holds code for both the server and the web client; it
+may only use the JavaScript standard library, no Node.js or browser APIs. Run all `npm` commands
+from the root, they run the scripts of the packages. `npm run build` type checks with `npx tsc -b`
+(and builds `packages/shared` to its `dist/`), builds the server with esbuild to
+`packages/server/build/` and builds the browser bundle. `packages/shared` is not published to npm:
+the server build contains it as `build/shared/index.js`, the files in `build/lib/` keep the structure
+of `lib/`. The server is still JavaScript until its files are converted to TypeScript. The npm
+package and the Docker image contain the build, not the source; the commands in
+`packages/server/bin/` are small launchers of the build, so run `npm run build` before starting them
+from the repository. `npm test` and `npm run test:e2e` build first.
+
+In dev mode (`tsx watch`, runs the source in `packages/server/lib/` and `packages/shared/src/`
+without a build) the server restarts automatically when its files, the files of `packages/shared` or
+the files in `config/` change (except the `local*.json` files the app writes itself). Frontend files (`packages/server/web/static/`) and server views
+(`packages/server/web/views/`) are read from disk on each request, so a browser refresh is enough to
+pick up changes there. Run `npm run build` only if the browserified client dependencies
+(`readline-browserify`, `cmdparser`, `lossless-json`) change.
+
+Run the tests with `npm test`: the [vitest](https://vitest.dev) tests of `packages/shared`
+(`test/`, type checked by `tsc -b` too) and of the server (`packages/server/test/`). The integration tests of the server start the app as a separate process on a free
+port and need Redis (the one started above): they use database 15 and flush it before each test.
+In the dev container run `REDIS_TEST_HOST=172.17.0.1 npm test`. Set `REDIS_TEST_HOST`,
+`REDIS_TEST_PORT` and `REDIS_TEST_DB` to use another server or database; the tests refuse to flush
+a database that contains keys they did not create. `npm run coverage` runs them with
+[c8](https://github.com/bcoe/c8) and writes a coverage report of the server code to `packages/server/coverage/`
+(open its `index.html`); CI adds it to the summary of the test job.
+
+The end-to-end tests in `e2e/` drive the web UI in Chromium with [Playwright](https://playwright.dev),
+against the same Redis database. Install the browser once with
+`npx playwright install --with-deps chromium`, then run `npm run test:e2e` (in the dev container
+`REDIS_TEST_HOST=172.17.0.1 npm run test:e2e`). Failed tests keep a trace in `test-results/`, open it
+with `npx playwright show-trace <path to trace.zip>`; in CI the report is attached to the workflow run.
+
+Before committing, run `npm run lint` and `npm run format` (Prettier); CI checks both. ESLint
+checks TypeScript files with the type-checked rules of [typescript-eslint](https://typescript-eslint.io). The dev
+container formats files on save. To hide the bulk reformatting commit from `git blame`, run
+`git config blame.ignoreRevsFile .git-blame-ignore-revs` once.
 
 ## Helper Scripts
+
 ### Generate BCrypted password hash
 
-Redis commander allows setting either a plain text password for http authentication or a "bcrypt" 
+Redis commander allows setting either a plain text password for http authentication or a "bcrypt"
 password hash.
-To generate a hashed password the script `bin/bcrypt-password.js` can be used. The parameter "-p" to set password should be given. 
+To generate a hashed password the script `bin/bcrypt-password.js` (in the installed package, `packages/server/bin/` in the repository) can be used. The parameter "-p" to set password should be given.
 
 Usage example:
+
 ```shell script
 $ git clone https://github.com/joeferner/redis-commander.git
 $ cd redis-commander/bin
@@ -415,7 +499,7 @@ $2b$10BQPbC8dlxeEqB/nXOkyjr.tlafGZ28J3ug8sWIMRoeq5LSVOXpl3W
 
 This generated hash can be set inside the config file as "server.httpAuth.passwordHash", as env var "HTTP_PASSWORD_HASH"
 or on the command line as `--http-auth-password-hash`.
-Running inside docker image a file containing this password hash can be set via env var 
+Running inside docker image a file containing this password hash can be set via env var
 `HTTP_PASSWORD_HASH_FILE`
 
 ## Build images based on this one

@@ -24,6 +24,7 @@ Yet another Nginx Web UI, developed by [0xJacky](https://jackyu.cn/), [Hintay](h
 
 [![Deploy on RainYun](https://rainyun-apps.cn-nb1.rains3.com/materials/deploy-on-rainyun-en.svg)](https://app.rainyun.com/apps/rca/store/8035/nginxui_)
 [![Deploy to ZopDay](https://zop.dev/deploytozopday-inkhard.svg)](https://zop.dev/zopday/app/deploy?image=uozi/nginx-ui:latest&port=9000&name=nginx-ui&utm_source=github&utm_medium=one_click&utm_content=nginx-ui)
+[![Self-host on Simafri](https://www.simafri.com/assets/img/self-host-on-simafri.svg)](https://www.simafri.com/en/guides/self-host-nginx-ui/)
 
 </div>
 
@@ -69,6 +70,16 @@ Your support helps us:
 </a>
 
 Thanks to [JetBrains](https://www.jetbrains.com/?from=nginx-ui) for supporting us with free open source licenses.
+
+### Also by the Author
+
+[uTerm](https://uterm.uozi.com/en/) puts servers, coding agents and your Mac in one app for Mac, iPhone and iPad:
+
+- **Servers**: Ghostty-based SSH terminal, SFTP, commands on several hosts, and port forwarding on Mac.
+- **Coding agents**: continue Claude Code, Codex and Antigravity sessions, and approve Claude's plans in the console.
+- **Remote Mac**: use your Mac's terminals, its desktop or a single window from iPhone or iPad.
+
+Open source under AGPL-3.0. Connecting to hosts and controlling a Mac from iPhone or iPad requires uTerm Pro.
 
 
 ## Stargazers over time

@@ -287,6 +287,8 @@ Browse http://localhost:3000/
 [![Deploy on Pethost](https://pethost.dev/button.svg)](https://pethost.dev/templates/rss-bridge/)
 [![Deploy on Podway](https://podway.io/img/deploy-on-podway.svg)](https://podway.io/start?app=rss-bridge&ref=docs-rss-bridge)
 [![Deploy on Cottage](https://cottage.host/badge.svg)](https://cottage.host/deploy/rss-bridge)
+[![Self-host on Simafri](https://www.simafri.com/assets/img/self-host-on-simafri.svg)](https://www.simafri.com/en/guides/self-host-rss-bridge/)
+[![Deploy on NodeRings](https://noderings.com/badges/deploy-on-noderings.svg)](https://noderings.com/deploy/rss-bridge)
 
 The Heroku quick deploy currently does not work. It might work if you fork this repo and
 modify the `repository` in `scalingo.json`. See https://github.com/RSS-Bridge/rss-bridge/issues/2688
@@ -483,6 +485,27 @@ https://github.com/PHPCSStandards/PHP_CodeSniffer/wiki
 
 http://127.0.0.1:9001/
 
+
+### How to create a Pull Request (short version)
+
+The branch name can be anything, in this case it's `fix-362`.
+
+```shell
+git clone git@github.com:RSS-Bridge/rss-bridge.git
+cd rss-bridge/
+
+# From master branch, create a new branch fix-362 and switch into it
+git checkout -b fix-362
+
+echo 'useful change' >> README.md
+git add README.md
+
+# Review changes before commit
+git diff --staged
+
+git commit -m'docs: add useful change'
+git push --set-upstream origin fix-362
+```
 
 ## Explanation
 

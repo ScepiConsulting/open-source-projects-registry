@@ -33,7 +33,7 @@ Listenarr is a fast, feature-rich, cross-platform audiobook management server. B
 - [x] **First-class responsive web interface** that works great on any device (phone, tablet, desktop)
 - [x] **Rich metadata support** with automatic enrichment from Audible and Amazon
 - [x] **External API integration** for searching across multiple torrent and NZB indexers simultaneously
-- [x] **Download management** with support for popular clients (qBittorrent, Transmission, SABnzbd, NZBGet)
+- [x] **Download management** with support for popular clients (qBittorrent, Transmission, Deluge, SABnzbd, NZBGet)
 - [x] **Real-time monitoring** of download progress and status
 - [x] **Intelligent file organization** with customizable naming patterns
 - [ ] **Full localization support** Soon™️
@@ -386,6 +386,13 @@ Supported download clients:
 
 - **qBittorrent** - Popular torrent client with web UI
 - **Transmission** - Cross-platform torrent client
+- **Deluge** - Torrent client via Deluge Web JSON-RPC
+  - Connect to the Web UI port (default `8112`), not the daemon RPC port. Enable
+    Deluge's **Label** plugin when using a category; Listenarr creates missing
+    labels automatically. An optional URL Base supports reverse-proxy prefixes.
+  - **Add paused** lets you start submitted torrents manually in Deluge. An optional
+    **Post-import Category** applies a label after a successful import; leave it
+    blank to keep the current category.
 - **SABnzbd** - Usenet downloader
 - **NZBGet** - Efficient usenet client
 

@@ -59,6 +59,7 @@ A hosting company can run Poznote for you.<br>
 <p>
   <a href="https://www.pikapods.com/pods?run=poznote"><img src="https://www.pikapods.com/static/run-button.svg" alt="Run on PikaPods" height="44"></a>
   <a href="https://calibernode.com/cloud-apps/poznote"><img src="images/run-on-calibernode.svg" alt="Run on Caliber Node" height="44"></a>
+  <a href="https://poznote.werkstatt.site/?ref=poznote"><img src="images/deploy-on-werkstatt.svg" alt="Deploy on Werkstatt" height="44"></a>
 </p>
 
 ### They talk about Poznote
@@ -263,6 +264,7 @@ Don't want to manage a server? A hosting company can run Poznote for you and kee
 <p>
   <a href="https://www.pikapods.com/pods?run=poznote"><img src="https://www.pikapods.com/static/run-button.svg" alt="Run on PikaPods" height="44"></a>
   <a href="https://calibernode.com/cloud-apps/poznote"><img src="images/run-on-calibernode.svg" alt="Run on Caliber Node" height="44"></a>
+  <a href="https://poznote.werkstatt.site/?ref=poznote"><img src="images/deploy-on-werkstatt.svg" alt="Deploy on Werkstatt" height="44"></a>
 </p>
 
 </details>
@@ -515,6 +517,16 @@ docker compose up -d
 
 Your data is preserved in the `./data` directory and will not be affected by the update.
 
+### Upgrading to 7.0
+
+Poznote 7.0 has a single format for text notes: Markdown. The rich text note type is gone, and a Markdown note opens by default in the **Rich text** view, which renders the note as you type and hides the Markdown syntax, so writing feels the same as before.
+
+*   **At the upgrade:** every rich text note is converted to Markdown automatically when the updated container starts, with nothing to do on your side. Titles, tags, folders, attachments and dates stay as they were, and the revisions of each note are converted too. Restoring a backup made before 7.0 converts its notes the same way.
+*   **An automatic backup first:** at the upgrade, before changing anything, Poznote saves a complete backup of every account, with or without rich text notes, in `data/users/{user id}/pre-7.0-html/poznote_backup_before_7.0.zip`. It holds the account as it was in version 6 and can be restored into a 6.x instance. The message shown on the first visit after the upgrade offers to download it. If you go back to version 6 and upgrade again, it is replaced by a new one. It is not created when the disk does not have enough free space.
+*   **The originals are kept:** the HTML of each converted note is saved in `data/users/{user id}/pre-7.0-html/{note id}.html`, with a `report.json` that lists, note by note, what Markdown could not keep. Make a [backup](#backup--export) before upgrading anyway. This folder does not count toward storage quotas and is not included in Poznote backups: once you have checked your notes, you can delete it to free the space.
+*   **What Markdown cannot keep:** table column widths, merged table cells, superscript and subscript. The text itself is always kept.
+*   **Imports:** `.html` files and older Poznote ZIP backups holding `.html` notes are still accepted. Their notes are converted to Markdown as they are imported.
+
 ### Beta versions
 
 Beta versions bring new features before they are released as stable, and are listed as pre-releases on the [releases page](https://github.com/timothepoznanski/poznote/releases). They are published under the `latest-and-beta` tag, which always points to the newest version, beta or stable.
@@ -675,26 +687,15 @@ The full list of limits and the endpoints that manage app passwords are in the [
 
 ## Note types
 
-Poznote has several note types, each tailored for a different way of working. Rich text and Markdown are the two note formats; the others below build on them.
+Poznote has several note types, each tailored for a different way of working. A note is written in Markdown; the other types below build on it. Rich text notes no longer exist since Poznote 7.0, see [Upgrading to 7.0](#upgrading-to-70).
 
 <details>
-<summary><strong>Rich Text Notes</strong></summary>
+<summary><strong>Notes</strong></summary>
 &nbsp;
 
-*   **Editor:** Direct WYSIWYG (What You See Is What You Get) editing.
-*   **Storage:** Saved as `.html` files in the user data directory. Since they are standard HTML, they can be opened directly in any web browser.
-*   **Exclusive Features:**
-    *   **Rich Formatting:** Native support for text colors, highlighting, and standard HTML elements.
-    *   **Interactive UI:** Direct manipulation of elements in the editor.
-</details>
-
-<details>
-<summary><strong>Markdown Notes</strong></summary>
-&nbsp;
-
-*   **Editor:** Markdown syntax editor with real-time preview.
+*   **Editor:** A note opens by default in the **Rich text** view, which renders the note as you type and hides the Markdown syntax. The view button switches to Live preview (the syntax shows on the line being edited), the source editor, the preview or a split view.
 *   **Storage:** Saved as `.md` files in the user data directory.
-*   **Exclusive Features:**
+*   **Features:**
     *   **Mermaid Diagrams:** Native support for generating diagrams (flowcharts, sequence, etc.) via ` ```mermaid ` code blocks.
     *   **Math Equations:** Robust LaTeX support for mathematical formulas using `$ inline $` and `$$ block $$` syntax.
     *   **Portability:** Standard Markdown format compatible with any external editor or static site generator.
@@ -725,7 +726,7 @@ Poznote has several note types, each tailored for a different way of working. Ri
 
 *   **Functionality:** Reuse pre-written content to standardize your documentation, from a full note to a short snippet.
 *   **Setup:** Put the notes you want to reuse in a folder named `Templates` (sub-folders are fine). A workspace named `Templates` works too and is offered from every workspace. The name is also recognized in the language of the interface (`Modèles`, `Vorlagen`, `Plantillas`, `Modelos`, `Шаблоны`, `模板`, `템플릿`, `テンプレート`, `Plantilles`, `Sjablonen`).
-*   **Insert into a note:** Type `/template` (or `/` followed by the template's title) in a rich text or Markdown note and pick a template: its content is pasted at the cursor, converted if the template and the note are not of the same type.
+*   **Insert into a note:** Type `/template` (or `/` followed by the template's title) in a note and pick a template: its content is pasted at the cursor.
 *   **New note from a template:** Duplicate the template note, or duplicate a whole `Templates` folder to start a project with a ready-made folder structure.
 </details>
 
@@ -738,8 +739,8 @@ Poznote has several note types, each tailored for a different way of working. Ri
 *   **Another Day:** The calendar button next to the view controls picks any day, on phones too. Days that already have an entry are marked with a dot; picking one opens its entry, picking another day creates the entry for that date.
 *   **Board View:** Entries are displayed as cards grouped by month, newest first, with a filter to quickly find past entries.
 *   **Journal View:** The scroll button next to the view controls switches to one reading column: every entry with its full content, newest first, loaded as you scroll. The filter works there too. Click an entry, or its pencil, to edit it right there; changes are saved as you type. The tag button next to the pencil turns the entry's tags into an editor: add or remove tags without opening the note.
-*   **Format:** New entries are created as rich text or Markdown notes, depending on the "Diary entry format" setting under **Settings > Diary**.
-*   **Template:** To start every new entry with the same content (headings, checkboxes...), keep that note in a folder named `Templates` of the workspace and pick it with "Diary template" in the menu of the workspace, under **Settings > Workspaces**. Each workspace has its own template, chosen among its own notes. The template is converted when its format differs from the entry's.
+*   **Format:** New entries are notes, written in Markdown.
+*   **Template:** To start every new entry with the same content (headings, checkboxes...), keep that note in a folder named `Templates` of the workspace and pick it with "Diary template" in the menu of the workspace, under **Settings > Workspaces**. Each workspace has its own template, chosen among its own notes.
 </details>
 
 ## Revisions
@@ -751,8 +752,8 @@ Revisions keep earlier versions of a note's content, along with its title and ta
 <br>
 
 *   **History:** the left column lists the note's revisions grouped by day, each one labeled Automatic, Manual, Before AI edit or Before MCP edit. A "Current" badge marks the revisions identical to the current note, and "No change" those identical to the revision before them. Both badges also require the same title and tags.
-*   **Content:** the page opens on this tab, which shows the selected revision itself, rendered. For Markdown notes, a Preview/Source switch sits next to the tabs.
-*   **Changes:** the second tab shows a line-by-line diff, with the changed words highlighted, against the current version, the previous revision or any other revision. The diff is shown Unified or Side by side, unchanged lines are folded (click to expand them), the previous and next change buttons jump from one change to the next, and the added and removed lines are counted. Markdown notes are compared on their source. Rich-text notes are compared on their text, so a change of formatting alone does not show. Above the diff, the tab shows the title change (old → new) and the tags added or removed between the two compared versions.
+*   **Content:** the page opens on this tab, which shows the selected revision itself, rendered. For notes, a Preview/Source switch sits next to the tabs.
+*   **Changes:** the second tab shows a line-by-line diff, with the changed words highlighted, against the current version, the previous revision or any other revision. The diff is shown Unified or Side by side, unchanged lines are folded (click to expand them), the previous and next change buttons jump from one change to the next, and the added and removed lines are counted. Markdown notes are compared on their source. Above the diff, the tab shows the title change (old → new) and the tags added or removed between the two compared versions.
 *   **Actions:** the "Actions" menu holds "Restore this revision", "Save a revision", "Copy content" and "Delete this revision". "Save a revision" saves the current content right away, the other entries act on the selected revision.
 *   **Restoring:** a restore gives the note back the content, the title and the tags of the revision. The state it replaces is not saved: if it matters, save a revision first ("Save a revision" in the Actions menu, or **Ctrl + Alt + S**). A restored title follows the rename rules: if another note of the same folder already has that title, a suffix such as "(1)" is added. A revision saved before tags were recorded has no tags and leaves the note's tags untouched.
 
@@ -790,7 +791,7 @@ The Settings page is split into sections, each one holding the cards that belong
 - **Sidebar:** the order and the colors of the buttons of the left icon rail (a right-click on one of them opens the color picker too), the note age filter, where the notes without a folder are listed, the dimming of the folders you are not working in.
 - **Note content:** the width of the note, attachment previews, the default image border, where a new task is inserted, code blocks, attachments and backlinks at the bottom of a note, spell check, the command menu shortcut, the place of the formatting toolbar.
 - **Markdown:** the default view mode, the views the view button of a note goes through (live preview, rich text, split), the editor font, framed and coloured Markdown.
-- **Diary:** the format, the template and the date format of new entries.
+- **Diary:** the template and the date format of new entries.
 - **Sync & history:** Git Sync, the offline notes, and how long revisions are kept (one automatic revision per day beyond the last 24 hours, and the safety revisions per note).
 - **My Account:** the interface language, the timezone and the date format.
 
@@ -990,6 +991,7 @@ data/
     │   ├── entries/             # User's note files (HTML/MD)
     │   ├── attachments/         # User's attachments
     │   ├── snapshots/           # Earlier versions of the user's notes (revisions)
+    │   ├── pre-7.0-html/        # Rich text notes as they were before the 7.0 upgrade
     │   ├── backgrounds/         # Workspace background images
     │   └── backups/             # Backup archives prepared for download
     ├── 2/                       # User ID 2
@@ -1335,8 +1337,7 @@ A password written on the command line can be read by any user of the machine in
 
 Export individual notes using the **Export** button in the note toolbar:
 
-  - **Rich text notes:** Export to HTML, or to a single HTML file with the images embedded
-  - **Markdown notes:** Export to Markdown, to HTML, or to a single HTML file with the images embedded
+  - **Notes:** Export to Markdown, to HTML, or to a single HTML file with the images embedded
   - **Task lists:** the same options, plus a raw JSON export of the list
 
 </details>
@@ -1371,6 +1372,7 @@ If the upload is not possible at all, the Restore / Import page also offers a fa
 Import one or more HTML, Markdown or text notes directly:
 
   - Supports `.html`, `.md`, `.markdown`, `.txt` and `.json` file types
+  - `.html` files are converted to Markdown
   - Up to 50 files can be selected at once, configurable in Settings > Admin Tools > Import Limits
 
 </details>
@@ -1382,7 +1384,7 @@ Import one or more HTML, Markdown or text notes directly:
 
 Import a ZIP archive containing multiple notes:
 
-  - Supports `.html`, `.md`, `.markdown` or `.txt` file types
+  - Supports `.html`, `.md`, `.markdown` or `.txt` file types, `.html` files being converted to Markdown
   - ZIP archives can contain up to 300 files, configurable in Settings > Admin Tools > Import Limits
   - When importing a ZIP archive, Poznote automatically detects and recreates the folder structure
 
@@ -1407,7 +1409,7 @@ A ZIP can hold up to 300 notes (images and PDF files do not count), a limit an a
 
 **What is carried over**
 
-  - Notes: every `.md` file becomes a Markdown note named after the file, or after the `title` key of its front matter.
+  - Notes: every `.md` file becomes a note named after the file, or after the `title` key of its front matter.
   - Folders: the folder tree of the vault is recreated, subfolders included. When the whole vault sits in a single top-level folder of the ZIP, that folder is skipped.
   - Tags: the `tags` key of the front matter, and a line of `#tags` at the very top of a note. Spaces in a tag become underscores.
   - Front matter: `title`, `folder`, `tags`, `favorite`, `created` and `updated` are read, see [Markdown Front Matter Support](#markdown-front-matter).
@@ -1480,7 +1482,7 @@ Poznote keeps working without a network in two ways: the notes you modified rece
 The notes you modified in the last 5 days are kept in each browser where you use Poznote, and this copy is refreshed after every save. In a classroom, on a train or anywhere without Wi-Fi, open the usual Poznote address: the browser shows the offline version of Poznote, with the same sidebar, editors, toolbar, search and tabs (a double-click or a middle-click opens a note in a new tab, and the tabs open online come back), listing only the notes kept offline.
 
 *   **Signing in:** type the password you last signed in with in this browser, it is checked without the server. If you never typed your password in this browser (SSO, automatic sign-in), the last account used there opens with a **Continue as** button.
-*   **Reading and editing:** Rich text notes, Markdown notes and task lists open in their usual editor, and new notes can be created. The / menu and the right-click menu work too, without the commands that need the server (pictures and files to upload, templates, drawings, links to other notes). Other note types, such as drawings, stay online only. Changes are kept in the browser until they are sent.
+*   **Reading and editing:** Notes and task lists open in their usual editor, and new notes can be created. The / menu and the right-click menu work too, without the commands that need the server (pictures and files to upload, templates, drawings, links to other notes). Other note types, such as drawings, stay online only. Changes are kept in the browser until they are sent.
 *   **Keep offline:** favorites are always kept, and **Keep offline** in the menu of a note or of a folder (subfolders included) keeps it whatever its date, with all its attachments (PDF, audio, files) up to 25 MB each. The same menu of a note says whether it is available offline in this browser, and the Notes and Folders pages mark the notes and folders available offline in this browser. The Notes page can also keep several notes offline at once (or stop), from its bulk actions, and the Folders page has **Keep offline** in the menu of each folder.
 *   **Offline page:** the **Offline** button of the icon sidebar lists the notes and folders kept offline, like the Shares page: folders as a tree with their notes, why each note is kept (kept offline, in a folder kept offline, favorite, modified recently), a filter, and a button to keep a note offline or stop. A warning icon marks a note this browser does not hold yet.
 *   **Back online:** the changes are sent automatically. If a note was also changed on the server in the meantime, both versions are merged when possible, otherwise your offline version is kept as a separate note named "... (offline copy)". A note deleted on the server in the meantime is created again.
@@ -1644,7 +1646,7 @@ Poznote prioritizes simplicity and portability - no complex frameworks, no heavy
 - **Swagger UI** - Interactive API documentation and testing interface
 
 ### Storage
-- **HTML/Markdown files** - Notes are stored as plain HTML or Markdown files in the filesystem
+- **Markdown files** - Text notes are stored as plain Markdown files in the filesystem
 - **SQLite database** - Metadata, tags, relationships, and user data
 - **File attachments** - Stored on the local filesystem, or optionally in an S3-compatible object storage
 

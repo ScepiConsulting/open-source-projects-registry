@@ -151,10 +151,10 @@ docker run --rm -v ~/.dagu:/var/lib/dagu -p 8080:8080 ghcr.io/dagucloud/dagu:lat
 ```sh
 helm repo add dagu https://dagucloud.github.io/dagu
 helm repo update
-helm install dagu dagu/dagu --set persistence.storageClass=<your-rwx-storage-class>
+helm install dagu dagu/dagu
 ```
 
-> Replace `<your-rwx-storage-class>` with a StorageClass that supports `ReadWriteMany`. See [charts/dagu/README.md](./charts/dagu/README.md) for chart configuration.
+> The default runs Dagu in one pod on a `ReadWriteOnce` volume from the cluster's default StorageClass. Distributed mode needs a `ReadWriteMany` StorageClass. See [charts/dagu/README.md](./charts/dagu/README.md) for chart configuration.
 
 The script installers run a guided wizard that can add Dagu to your PATH, set it up as a background service, and create the initial admin account. The Windows installer can add Dagu to your PATH and run it as a Windows service. Homebrew, npm, Scoop, Docker, and Helm install without a wizard. See the [Installation documentation](https://docs.dagu.sh/getting-started/installation/) for all options.
 
@@ -515,6 +515,35 @@ graph LR
 ```
 
 See the [Control Flow](https://docs.dagu.sh/writing-workflows/control-flow) documentation for dependencies, conditions, and repetition.
+
+### Branching
+
+`router.route` runs the steps listed for the value and skips the others.
+
+```yaml
+params:
+  - name: file
+    default: data.csv
+
+steps:
+  - id: route
+    action: router.route
+    with:
+      value: ${params.file}
+      routes:
+        "re:\\.csv$": [load_csv]
+        "re:\\.json$": [load_json]
+
+  - id: load_csv
+    action: log.write
+    with:
+      message: Loading ${params.file} as CSV.
+
+  - id: load_json
+    action: log.write
+    with:
+      message: Loading ${params.file} as JSON.
+```
 
 ### Reuse unchanged results
 
@@ -1024,7 +1053,7 @@ The auth, remote node, Git sync and Vault secrets can also be read from files, s
 | Variable | Default | Description |
 |----------|---------|-------------|
 | `DAGU_SCHEDULER_PORT` | `8090` | Health check port |
-| `DAGU_SCHEDULER_ZOMBIE_DETECTION_INTERVAL` | `45s` | Zombie run detection interval (`0` to disable) |
+| `DAGU_SCHEDULER_ZOMBIE_DETECTION_INTERVAL` | `45s` | Zombie run detection interval (`0` disables the scheduler's check; the coordinator then uses `45s`) |
 | `DAGU_SCHEDULER_LOCK_STALE_THRESHOLD` | `30s` | HA lock stale threshold |
 | `DAGU_QUEUE_ENABLED` | `true` | Enable queue system |
 | `DAGU_SIGNAL_PROPAGATION` | `false` | Forward shutdown signals (`SIGINT`/`SIGTERM`) received by the server or scheduler to the process groups of running DAG-run subprocesses it launched |

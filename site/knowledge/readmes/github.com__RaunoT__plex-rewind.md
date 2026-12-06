@@ -35,7 +35,7 @@ With Tracearr, plays on more than one server can count together, Plex and Jellyf
 - 🔐 Log in with Plex or Jellyfin - secure login and session management with the account you already use for your media server.
 - 🚀 PWA support - installable on mobile devices and desktops.
 - 🐳 Easy deployment - run the application in a containerized environment with [Docker](https://www.docker.com).
-- 🌐 Multi-language support - currently supporting English (UK and US), Estonian, French, German, Italian and Spanish. See [translations](#translations) for more information.
+- 🌐 Multi-language support - currently supporting English (UK and US), Estonian, French, German, Italian, Spanish and Polish. See [translations](#translations) for more information.
 
 Keep an eye on the [issues page](https://github.com/RaunoT/rewindarr/issues) to see what new features have already been requested or to make your own request!
 

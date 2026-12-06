@@ -9,6 +9,7 @@
   [![MySQL](https://img.shields.io/badge/MySQL-4479A1?logo=mysql&logoColor=white)](https://www.mysql.com/)
   [![MariaDB](https://img.shields.io/badge/MariaDB-003545?logo=mariadb&logoColor=white)](https://mariadb.org/)
   [![MongoDB](https://img.shields.io/badge/MongoDB-47A248?logo=mongodb&logoColor=white)](https://www.mongodb.com/)
+  [![SQLite](https://img.shields.io/badge/SQLite-003B57?logo=sqlite&logoColor=white)](https://www.sqlite.org/)
   <br />
   [![Apache 2.0 License](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](LICENSE)
   [![Docker Pulls](https://img.shields.io/docker/pulls/databasus/databasus?color=brightgreen)](https://hub.docker.com/r/databasus/databasus)
@@ -84,7 +85,11 @@ Databasus performs a real restore to confirm backups are usable, not just intact
 
 - **Local storage**: Keep backups on your VPS/server
 - **Cloud storage**: S3, Azure Blob Storage, NAS, FTP, SFTP, Cloudflare R2, Neon Object Storage and more
+- **3-2-1-1-0 rule**: supports three copies on two different media, one off-site, one immutable (switch on Object Lock on the provider side) and zero errors confirmed by restore verification
 - **Secure**: All data stays under your control
+- **Several storages at once**: each backup is copied to every storage of the database. You don't depend on a single cloud or region, and losing one storage does not lose your backups
+
+<img src="assets/databasus-cloud-independence.gif" alt="How backups to several clouds keep Databasus independent of one cloud or region" width="800" loading="lazy"/>
 
 ### 📱 **Notifications** <a href="https://databasus.com/notifiers">(view supported)</a>
 
@@ -116,11 +121,13 @@ Databasus performs a real restore to confirm backups are usable, not just intact
 
 ### 💾 **Supported databases**
 
-- **PostgreSQL**: 12 to 19 (logical), 17 to 19 (physical)
-- **MySQL**: 5.7, 8.0, 8.4, 9 and 26 (logical only)
-- **MariaDB**: 5.5, 10, 11, 12 and 13 (logical only)
-- **MongoDB**: 4.2+, 5, 6, 7, 8 and 9 (logical only)
+- **PostgreSQL**: 12 to 16 (logical), 17 to 19 (logical and physical)
+- **MySQL**: 5.7, 8.0, 8.4, 9 and 26
+- **MariaDB**: 5.5, 10, 11, 12 and 13
+- **MongoDB**: 4.2+, 5, 6, 7, 8 and 9
+- **SQLite**: 3
 - **Managed PostgreSQL**: [Neon](https://databasus.com/faq/neon) and [Supabase](https://databasus.com/faq/supabase)
+- **Files and directories**: when something next to the database also needs a backup, such as code or configs
 
 ### 🐳 **Self-hosted & secure**
 
@@ -294,9 +301,15 @@ docker exec -it databasus ./main --create-user --email="ops@example.com" --passw
 
 Databasus is built to stay recoverable even if its own server is lost or corrupted. It can back itself up and helps you keep the key safe:
 
-**Turn on Databasus backups** in **Databasus settings → Databasus backups**. Databasus then saves an encrypted copy of its internal database every hour to the storages you select. Until you turn them on, you will see a floating reminder once the first database or storage is added.
+<img src="assets/databasus-self-backup.gif" alt="How Databasus restores itself from its own backup" width="800" loading="lazy"/>
 
-**Save the master key separately.** Databasus asks you to download it on your first visit, and it is also stored in `./databasus-data/secret.key`. Without it, neither Databasus backups nor your database backups can be decrypted.
+**Databasus backs itself up by default.** A fresh installation is protected out of the box, so you don't have to think about how to back up Databasus separately.
+
+- **Where it goes:** a copy of the internal database is saved to the same storages as your database backups.
+- **Why it is safe:** the copy is encrypted with the master key, so it can sit next to your other backups.
+- **Choosing storages:** to leave some storages out, exclude them in **Databasus settings → Databasus backups**. To pick the storages yourself, turn off **Back up to every storage** there.
+
+**Save the master key separately.** Databasus asks you to download it on your first visit, and it is also stored in `./databasus-data/secret.key`. Without it, neither Databasus backups nor your database backups can be decrypted. Keep it like the recovery codes of two-factor authentication: in a safe place away from the Databasus server.
 
 Prefer a remote storage over a local disk on the same server.
 
@@ -314,7 +327,9 @@ Before each release, Databasus runs automated checks to reduce the risk of vulne
 - **Restore tests** run full backup-and-restore cycles against real database containers for every supported engine and major version.
 - **Release gates** require tests, builds and security checks to pass. Open critical CodeQL findings in the release analysis block publication.
 
-Regular Codex Security audits from OpenAI complement these release checks. Report vulnerabilities privately using [SECURITY.md](https://github.com/databasus/databasus?tab=security-ov-file#readme); security reports take priority. Fixed vulnerabilities are published as advisories, with CVEs where assigned, on the [repository's Security page](https://github.com/databasus/databasus/security).
+In addition to these release checks, Databasus is regularly audited by penetration testers and AI security tools. Report vulnerabilities privately using [SECURITY.md](https://github.com/databasus/databasus?tab=security-ov-file#readme); security reports take priority.
+
+Fixed vulnerabilities are published as advisories, with CVEs where assigned, on the [repository's Security page](https://github.com/databasus/databasus/security). A public advisory history shows a reliable product that is actively maintained and hardened by real-world use. Every advisory on that page is a hole that was found and closed before attackers got to it. Unaudited tools have nothing to publish, which does not mean they have nothing to fix: nobody has looked yet.
 
 ---
 

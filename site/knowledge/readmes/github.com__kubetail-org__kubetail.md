@@ -219,7 +219,7 @@ And these shared folders:
 
 #### Dependencies
 
-* [Go](https://go.dev/) 1.26
+* [Go](https://go.dev/) 1.27
 * [Node.js](https://nodejs.org/) 26 and [pnpm](https://pnpm.io/)
 * [Tilt](https://tilt.dev/)
 * [Tilt-compatible cluster](https://docs.tilt.dev/choosing_clusters.html) (e.g. [minikube](https://minikube.sigs.k8s.io/docs/), [kind](https://kind.sigs.k8s.io/docs/user/quick-start/), [docker-desktop](https://docs.tilt.dev/choosing_clusters.html#docker-for-desktop))
@@ -335,7 +335,7 @@ Now access the dashboard at [http://localhost:5173](http://localhost:5173). The 
 
 ### Checks
 
-[CONTRIBUTING.md](CONTRIBUTING.md) describes how to test a change and open a pull request. Each component's README has a *Checks* section (for example [dashboard/README.md](dashboard/README.md#checks)): what to run while you work, and what to run before you push. CI runs the full checks on every platform; after you push, watch the pull request's checks and fix what fails. `make vet-<area>`, `test-<area>` and `cover-<area>` check what your change reaches; `FULL=1` runs the full check, as CI does. Run one with `FULL=1` only to reproduce a CI failure: the full desktop checks and `make test-e2e` take minutes.
+[CONTRIBUTING.md](CONTRIBUTING.md) describes how to test a change and open a pull request. Each component's README has a *Checks* section (for example [dashboard/README.md](dashboard/README.md#checks)): what to run while you work, and what to run before you push. CI runs the full checks on every platform; after you push, watch the pull request's checks and fix what fails. `make vet-<area>`, `test-<area>` and `cover-<area>` check what your change reaches; `FULL=1` runs the full check, as CI does. Run several targets in one `make -j -O`, which needs GNU Make 4 or later (macOS ships 3.81); after a fresh `node_modules`, run one web or desktop target alone first. Run one with `FULL=1` only to reproduce a CI failure: the full desktop checks and `make test-e2e` take minutes.
 
 A change in one place can break another component. Also run:
 
@@ -347,8 +347,8 @@ A change in one place can break another component. Also run:
 | `apps/desktop/proto/` or the sidecar's GraphQL schema | `make generate-desktop`, then `make vet-desktop test-desktop` |
 | a `Dockerfile` or a toolchain version | `make lint-repo-toolchains lint-repo-digests` |
 | `.github/` or other YAML | `make lint-repo-yaml` |
-| `scripts/` | `make lint-repo-sh test-repo` |
-| `tools/` | `cd tools && gofmt -l . && go vet ./... && go test ./...`, and `make lint-desktop-shared` for `designsync` or `securitymodel` |
+| `scripts/`, `apps/desktop/scripts/` | `make lint-repo-sh test-repo`, and `make test-tools` for `stress.go` |
+| `tools/` | `make lint-tools vet-tools test-tools`, and `make lint-desktop-shared` for `designsync` or `securitymodel` |
 | Markdown | `make lint-repo-md` |
 | `config/`, `hack/` | CI runs no code job for these: name the checks you ran in the pull request |
 

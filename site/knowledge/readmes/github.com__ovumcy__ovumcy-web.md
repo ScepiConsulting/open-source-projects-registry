@@ -52,7 +52,7 @@ Ovumcy is a menstrual cycle tracker you run on your own server. If the thought o
 
 > ⭐ **If Ovumcy is useful to you, star the repository.** Ovumcy is under active development, and stars are how people looking for a private cycle tracker find it. More ways to help: [Support the Project](#support-the-project).
 
-This README describes the current `main` branch. The latest tagged release is `v2.3.0`.
+This README describes the current `main` branch. The latest tagged release is `v2.4.1`.
 
 ## Contents
 
@@ -60,7 +60,7 @@ This README describes the current `main` branch. The latest tagged release is `v
 - [Demo and Screenshots](#demo-and-screenshots)
 - [Why Ovumcy](#why-ovumcy) · [Features](#features) · [How Predictions Work](#how-predictions-work)
 - [Reminders & Notifications](#reminders--notifications) · [Supported Languages](#supported-languages)
-- [Privacy and Security](#privacy-and-security) · [Short FAQ](#short-faq)
+- [Privacy and Security](#privacy-and-security) · [Official Domains](#official-domains) · [Short FAQ](#short-faq)
 - [Architecture](#architecture) · [Operator CLI](#operator-cli) · [Related Projects](#related-projects)
 - [Development](#development) · [Contributing](#contributing) · [Support the Project](#support-the-project)
 - [Releases](#releases) · [License](#license)
@@ -79,10 +79,10 @@ docker compose up -d
 
 Then open `http://127.0.0.1:8080`.
 
-The compose file pulls the latest tagged release, `ghcr.io/ovumcy/ovumcy-web:v2.3.0`, from GHCR; no GitHub login is needed, and `pull_policy: always` keeps the tag fresh on every restart. The same image is mirrored to Docker Hub as `docker.io/ovumcy/ovumcy-web` under the same tags and at the same digest. Tagged releases from `v0.7.1` onward publish under these names. `:latest` names the newest stable release (a pre-release tag never moves it); `:main` is the moving pre-release channel built from the tip of `main`, signed the same way but not a release, so pin a release tag for anything you rely on. To run a different tag, set `OVUMCY_IMAGE` in `.env` or on the command line:
+The compose file pulls the latest tagged release, `ghcr.io/ovumcy/ovumcy-web:v2.4.1`, from GHCR; no GitHub login is needed, and `pull_policy: always` keeps the tag fresh on every restart. The same image is mirrored to Docker Hub as `docker.io/ovumcy/ovumcy-web` under the same tags and at the same digest. Tagged releases from `v0.7.1` onward publish under these names. `:latest` names the newest stable release (a pre-release tag never moves it); `:main` is the moving pre-release channel built from the tip of `main`, signed the same way but not a release, so pin a release tag for anything you rely on. To run a different tag, set `OVUMCY_IMAGE` in `.env` or on the command line:
 
 ```bash
-OVUMCY_IMAGE=ghcr.io/ovumcy/ovumcy-web:v2.3.0 docker compose up -d
+OVUMCY_IMAGE=ghcr.io/ovumcy/ovumcy-web:v2.4.1 docker compose up -d
 ```
 
 The base compose file binds to loopback. For a deliberate LAN or private-network bind, set `HOST_BIND_ADDRESS` in `.env` to a specific private IP you control; only compose reads it. Inside the container the server listens on `PORT` on every IPv4 interface, which the port publish needs, so leave `LISTEN_ADDRESS` unset under compose.
@@ -108,7 +108,7 @@ Running the image with plain `docker run` (Portainer, Watchtower and Kubernetes 
 docker run -d --name ovumcy --read-only --tmpfs /tmp \
   -p 127.0.0.1:8080:8080 -e SECRET_KEY="$(openssl rand -hex 32)" \
   -v ovumcy_fence:/app/fence -v ovumcy_data:/app/data \
-  ghcr.io/ovumcy/ovumcy-web:v2.3.0
+  ghcr.io/ovumcy/ovumcy-web:v2.4.1
 ```
 
 Keep the `SECRET_KEY` you generate: a recreated container needs the same one. Without a volume at `/app/fence` the fence would sit on the container's writable layer, which every recreation throws away, and the next start would read the database as a restored backup and revoke every local password. From 2.1.0 the image refuses that start instead, naming `CALENDAR_FEED_FENCE_PATH` — see [Calendar Feed Restore Fence](docs/self-hosted.md#calendar-feed-restore-fence).
@@ -124,22 +124,22 @@ Every published image is Cosign-signed (keyless, via GitHub Actions OIDC — no 
 cosign verify \
   --certificate-identity-regexp '^https://github\.com/ovumcy/ovumcy-web/\.github/workflows/docker-image\.yml@refs/tags/v' \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com \
-  ghcr.io/ovumcy/ovumcy-web:v2.3.0
+  ghcr.io/ovumcy/ovumcy-web:v2.4.1
 
 # 2. SLSA build provenance (GitHub attestation)
-gh attestation verify oci://ghcr.io/ovumcy/ovumcy-web:v2.3.0 --repo ovumcy/ovumcy-web
+gh attestation verify oci://ghcr.io/ovumcy/ovumcy-web:v2.4.1 --repo ovumcy/ovumcy-web
 
 # 3. SBOM attached at build time
-docker buildx imagetools inspect ghcr.io/ovumcy/ovumcy-web:v2.3.0 --format '{{ json .SBOM }}'
+docker buildx imagetools inspect ghcr.io/ovumcy/ovumcy-web:v2.4.1 --format '{{ json .SBOM }}'
 ```
 
 The Docker Hub mirror answers to the same checks: substitute `docker.io/ovumcy/ovumcy-web` for the GHCR name. The mirror is a copy of the signed manifest, not a second build; it is signed on Docker Hub itself by the same workflow identity over the same digest, and the release workflow refuses to report the mirror published until it has run the signature check above against Docker Hub. Details: [SECURITY.md](SECURITY.md#verifying-release-authenticity).
 
-The `v2.3.0` tag is mutable and `pull_policy: always` re-pulls it on every restart, so a one-time check does not by itself guarantee later restarts run the same bytes. To pin the exact image you verified, set `OVUMCY_IMAGE` to its digest instead of the tag:
+The `v2.4.1` tag is mutable and `pull_policy: always` re-pulls it on every restart, so a one-time check does not by itself guarantee later restarts run the same bytes. To pin the exact image you verified, set `OVUMCY_IMAGE` to its digest instead of the tag:
 
 ```bash
 # Resolve the digest of the tag you just verified, then pin it in .env:
-docker buildx imagetools inspect ghcr.io/ovumcy/ovumcy-web:v2.3.0 --format '{{ .Manifest.Digest }}'
+docker buildx imagetools inspect ghcr.io/ovumcy/ovumcy-web:v2.4.1 --format '{{ .Manifest.Digest }}'
 # .env → OVUMCY_IMAGE=ghcr.io/ovumcy/ovumcy-web@sha256:<digest>
 ```
 
@@ -254,6 +254,7 @@ Ovumcy trades single-device simplicity for self-hosted control, operator-managed
 - Reminders, three ways: an in-app dashboard banner, webhook reminders to your own self-hosted ntfy/Gotify endpoint, and a private, read-only calendar (`.ics`) subscription.
 - Install it to your phone's home screen — a web app manifest and install prompt, no service worker or offline cache.
 - CSV and JSON export — for backups, for moving your data, or just for looking back.
+- Restore from a JSON export in Settings — it only adds days you don't already have; nothing is overwritten or deleted.
 - Optional OIDC sign-in in hybrid or SSO-only mode, with guarded owner auto-provision and provider logout.
 - Optional TOTP two-factor authentication for owner sign-in, working with any RFC 6238 authenticator app (Google Authenticator, 1Password, Aegis, and the like).
 - Speaks English, Russian, Spanish, French, German, and Italian.
@@ -317,6 +318,17 @@ All six are full first-party UI localizations. Operators set the instance defaul
 
 The security documentation index, the threat model, and the test-enforcement matrix are in [SECURITY.md](SECURITY.md). If you found a security issue, see its [Reporting a Vulnerability](SECURITY.md#reporting-a-vulnerability) section.
 
+## Official Domains
+
+Ovumcy operates only these domains and their subdomains:
+
+- [ovumcy.com](https://ovumcy.com) — the main site and the self-hosted web tracker
+- [ovumcy.app](https://ovumcy.app) — the mobile app site
+- [ovumcy.cloud](https://ovumcy.cloud) — Ovumcy Cloud, the managed sync service
+- [ovumcy.org](https://ovumcy.org) — redirects to ovumcy.com
+
+The source code lives under [github.com/ovumcy](https://github.com/ovumcy). A site on any other domain is not run by Ovumcy, even if it uses the Ovumcy name. To report one that impersonates Ovumcy, email `security@ovumcy.com` (see [SECURITY.md](SECURITY.md#reporting-a-vulnerability)).
+
 ## Short FAQ
 
 ### Does Ovumcy require a cloud account?
@@ -333,7 +345,7 @@ No. No analytics, no ad trackers, no telemetry baked in.
 
 ### Can I export my data?
 
-Yes, and easily. Export to CSV or JSON whenever you like, so your records are always yours to take elsewhere. See [docs/export.md](docs/export.md) for the exact JSON shape, CSV columns, and stability contract.
+Yes, and easily. Export to CSV or JSON whenever you like, so your records are always yours to take elsewhere. A JSON export can be restored from Settings: only days the account doesn't have yet are added. See [docs/export.md](docs/export.md) for the exact JSON shape, CSV columns, the restore rules, and the stability contract.
 
 ### Is there an HTTP API specification?
 
@@ -506,7 +518,7 @@ Want to support Ovumcy with a donation? Crypto options (Bitcoin, Monero, USDT, E
 <a id="roadmap" name="roadmap"></a>
 ## Releases
 
-- Latest tagged release: `v2.3.0`.
+- Latest tagged release: `v2.4.1`.
 - Release notes are published via GitHub Releases and [CHANGELOG.md](CHANGELOG.md).
 - Product planning lives in GitHub Issues and the `Ovumcy Roadmap` project board. This README describes functionality that exists today, not roadmap items.
 
